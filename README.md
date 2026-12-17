@@ -8,15 +8,40 @@ Native Android video player (Kotlin, Jetpack Compose, Media3).
 - Android SDK with `ANDROID_HOME` set, including platform `37.2`, build-tools `37.0.0` and platform-tools
 - An emulator or a phone with USB debugging enabled
 
+## Emulator
+
+Skip this if you use a phone. Run the commands in PowerShell.
+
+Create the emulator once. Use the API 36 image: the API 37 image boot-loops on this setup.
+
+```powershell
+$sdk = $env:ANDROID_HOME
+& "$sdk\cmdline-tools\latest\bin\sdkmanager.bat" "emulator" "system-images;android-36;google_apis;x86_64"
+"no" | & "$sdk\cmdline-tools\latest\bin\avdmanager.bat" create avd -n Pixel_API36 -k "system-images;android-36;google_apis;x86_64" -d pixel_7
+```
+
+Then raise the defaults in `%USERPROFILE%\.android\avd\Pixel_API36.avd\config.ini`, which are too small for video:
+
+```ini
+disk.dataPartition.size=8G
+hw.ramSize=4096
+hw.gpu.enabled=yes
+hw.gpu.mode=auto
+```
+
+Start it:
+
+```powershell
+& "$env:ANDROID_HOME\emulator\emulator.exe" -avd Pixel_API36
+```
+
+On the first start, or after a boot loop, add `-wipe-data` to reset the emulator's storage.
+
 ## Build and launch
 
 Run these from the project root in PowerShell. `adb` is in `%ANDROID_HOME%\platform-tools`.
 
-1. Start the emulator (skip if you use a phone). On the first launch, add `-wipe-data`:
-
-   ```powershell
-   & "$env:ANDROID_HOME\emulator\emulator.exe" -avd Pixel_API36
-   ```
+1. Start the emulator (see above), or connect a phone.
 
 2. Build and install the debug app on the connected device:
 
