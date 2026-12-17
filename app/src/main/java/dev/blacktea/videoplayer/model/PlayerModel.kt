@@ -73,7 +73,15 @@ class PlayerModel(context: Context) {
     }
 
     fun togglePlayPause() {
-        if (isPlaying) exoPlayer.pause() else exoPlayer.play()
+        when {
+            isPlaying -> exoPlayer.pause()
+            // Pressing play on a finished video starts it again from the beginning.
+            exoPlayer.playbackState == Player.STATE_ENDED -> {
+                seekTo(0L)
+                exoPlayer.play()
+            }
+            else -> exoPlayer.play()
+        }
     }
 
     fun seekTo(positionMs: Long) {
