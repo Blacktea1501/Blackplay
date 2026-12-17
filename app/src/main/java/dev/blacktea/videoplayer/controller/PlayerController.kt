@@ -2,6 +2,7 @@ package dev.blacktea.videoplayer.controller
 
 import android.graphics.Bitmap
 import android.net.Uri
+import android.os.SystemClock
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -14,6 +15,9 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 private const val PROGRESS_POLL_MS = 100L
+
+/** The controls hide themselves after this long without any interaction. */
+private const val CONTROLS_AUTO_HIDE_MS = 5000L
 
 // Hold-to-fast-forward: starts at the base speed; dragging right raises it, in 0.1 steps, to the max.
 private const val HOLD_BASE_SPEED = 2f
@@ -64,6 +68,7 @@ class PlayerController(
     private var uriWaitingForPermission: Uri? = null
     private var speedBeforeHold = 1f
     private var wasPausedBeforeHold = false
+    private var lastInteractionMs = SystemClock.elapsedRealtime()
 
     /** The position the seek bar should show: the drag position while dragging. */
     val displayedPositionMs: Long
@@ -74,13 +79,28 @@ class PlayerController(
         scope.launch {
             while (isActive) {
                 if (controlsVisible && model.videoUri != null) model.refreshProgress()
+                if (controlsVisible && isIdle()) controlsVisible = false
                 if (settingsVisible && model.videoUri != null) model.refreshVideoInfo()
                 delay(PROGRESS_POLL_MS)
             }
         }
     }
 
-    fun onVideoPicked(uri: Uri) = model.open(uri)
+    /** Restarts the auto-hide countdown. Every user action calls this. */
+    private fun interacted() {
+        lastInteractionMs = SystemClock.elapsedRealtime()
+    }
+
+    /** True once the user has left the controls alone long enough, and nothing is holding them open. */
+    private fun isIdle(): Boolean {
+        val busy = scrubbing || speedMenuVisible || settingsVisible || holdSpeed != null
+        return !busy && SystemClock.elapsedRealtime() - lastInteractionMs >= CONTROLS_AUTO_HIDE_MS
+    }
+
+    fun onVideoPicked(uri: Uri) {
+        interacted()
+        model.open(uri)
+    }
 
     /**
      * A video opened from another app. A plain file path can only be read with the storage
@@ -107,44 +127,61 @@ class PlayerController(
     }
 
     fun onSurfaceTapped() {
+        interacted()
         controlsVisible = !controlsVisible
     }
 
-    fun onPlayPauseClicked() = model.togglePlayPause()
+    fun onPlayPauseClicked() {
+        interacted()
+        model.togglePlayPause()
+    }
 
-    fun onLoopClicked() = model.toggleLoop()
+    fun onLoopClicked() {
+        interacted()
+        model.toggleLoop()
+    }
 
-    fun onStepClicked(forward: Boolean) = model.stepFrame(forward)
+    fun onStepClicked(forward: Boolean) {
+        interacted()
+        model.stepFrame(forward)
+    }
 
     fun onSkipClicked(forward: Boolean) {
+        interacted()
         val deltaMs = model.skipSeconds * 1000L
         model.skipBy(if (forward) deltaMs else -deltaMs)
     }
 
     fun onSettingsButtonClicked() {
+        interacted()
         settingsVisible = true
     }
 
     fun onSettingsClosed() {
+        interacted()
         settingsVisible = false
     }
 
     fun onSkipSecondsSelected(seconds: Int) = model.changeSkipSeconds(seconds)
 
     fun onSpeedButtonClicked() {
+        interacted()
         speedMenuVisible = !speedMenuVisible
     }
 
     fun onSpeedMenuDismissed() {
+        interacted()
         speedMenuVisible = false
     }
 
     fun onSpeedSelected(speed: Float) {
+        interacted()
         model.changePlaybackSpeed(speed)
         speedMenuVisible = false
     }
 
     fun onHoldStarted() {
+        interacted()
         speedBeforeHold = model.playbackSpeed
         wasPausedBeforeHold = !model.isPlaying
         if (wasPausedBeforeHold) model.togglePlayPause()
@@ -163,6 +200,7 @@ class PlayerController(
 
     fun onHoldEnded() {
         if (holdSpeed == null) return
+        interacted()
         holdSpeed = null
         model.changePlaybackSpeed(speedBeforeHold)
         if (wasPausedBeforeHold && model.isPlaying) model.togglePlayPause()
@@ -175,11 +213,13 @@ class PlayerController(
     }
 
     fun onScrubStarted() {
+        interacted()
         scrubbing = true
         previewFrame = null
     }
 
     fun onScrubChanged(fraction: Float) {
+        interacted()
         scrubFraction = fraction
         // A newer position replaces the previous request.
         previewJob?.cancel()
@@ -190,6 +230,7 @@ class PlayerController(
 
     /** The video only seeks on release; during the drag the preview shows the target. */
     fun onScrubFinished() {
+        interacted()
         previewJob?.cancel()
         model.seekTo((scrubFraction * model.durationMs).toLong())
         scrubbing = false
