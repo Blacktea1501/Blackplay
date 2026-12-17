@@ -103,6 +103,28 @@ Run these from the project root in PowerShell. `adb` is in `%ANDROID_HOME%\platf
 To only build the APK, run `.\gradlew.bat assembleDebug`. It is written to `app/build/outputs/apk/debug`.
 
 
+## Controls and gestures
+
+Tap the video to hide or show the controls.
+
+| Control | What it does |
+|---|---|
+| `Open` (top right) | Pick another video file. |
+| Seek bar | Tap or drag to jump. While dragging, a preview frame and its time show above the bar. The video seeks when you let go. |
+| `‹` / `›` | Step one frame back or forward. Forward is fast; backward is slower because the decoder has to restart. |
+| Play / pause | Pause or resume. At the end of the video it shows a replay icon and restarts from the beginning. |
+| `Loop` (bottom left) | Repeat the video. Filled white when on. |
+| Speed (bottom right) | Pick 0.25x to 2x from a menu. |
+
+| Gesture | What it does |
+|---|---|
+| Tap | Hide or show the controls. |
+| Hold the right half | Play at 2x while you hold. A speed label shows at the top. |
+| Hold, then drag right | Raise the speed from 2x to 4x in 0.1 steps. Drag back left to lower it. Dragging about 30% of the screen width covers the whole range. |
+| Release | Return to the previous speed. A video that was paused pauses again. |
+
+Start the hold a little left of the right edge, so the finger has room to drag right.
+
 ## Architecture
 
 The app follows Model-View-Controller. Source is in `app/src/main/java/dev/blacktea/videoplayer/`.
