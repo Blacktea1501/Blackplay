@@ -39,10 +39,16 @@ class PlayerModel(context: Context) {
         private set
     var playbackSpeed by mutableFloatStateOf(DEFAULT_SPEED)
         private set
+    var isLooping by mutableStateOf(false)
+        private set
 
     private val playerListener = object : Player.Listener {
         override fun onIsPlayingChanged(isPlaying: Boolean) {
             this@PlayerModel.isPlaying = isPlaying
+        }
+
+        override fun onRepeatModeChanged(repeatMode: Int) {
+            isLooping = repeatMode == Player.REPEAT_MODE_ONE
         }
 
         override fun onPlaybackParametersChanged(playbackParameters: PlaybackParameters) {
@@ -77,6 +83,10 @@ class PlayerModel(context: Context) {
 
     fun changePlaybackSpeed(speed: Float) {
         exoPlayer.setPlaybackSpeed(speed)
+    }
+
+    fun toggleLoop() {
+        exoPlayer.repeatMode = if (isLooping) Player.REPEAT_MODE_OFF else Player.REPEAT_MODE_ONE
     }
 
     fun stepFrame(forward: Boolean) = stepper.step(forward)

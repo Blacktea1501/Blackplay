@@ -61,6 +61,8 @@ class PlayerController(
 
     fun onPlayPauseClicked() = model.togglePlayPause()
 
+    fun onLoopClicked() = model.toggleLoop()
+
     fun onStepClicked(forward: Boolean) = model.stepFrame(forward)
 
     fun onSpeedButtonClicked() {

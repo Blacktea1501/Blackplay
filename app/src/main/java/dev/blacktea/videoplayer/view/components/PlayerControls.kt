@@ -25,9 +25,11 @@ fun PlayerControls(
     isPlaying: Boolean,
     scrubbing: Boolean,
     previewFrame: ImageBitmap?,
+    looping: Boolean,
     playbackSpeed: Float,
     availableSpeeds: List<Float>,
     speedMenuVisible: Boolean,
+    onLoopClick: () -> Unit,
     onSpeedButtonClick: () -> Unit,
     onSpeedSelected: (Float) -> Unit,
     onSpeedMenuDismiss: () -> Unit,
@@ -65,6 +67,11 @@ fun PlayerControls(
                 PlayPauseButton(isPlaying = isPlaying, onClick = onPlayPauseClick)
                 StepButton(forward = true, onClick = { onStepClick(true) })
             }
+            LoopButton(
+                looping = looping,
+                onClick = onLoopClick,
+                modifier = Modifier.align(Alignment.CenterStart),
+            )
             SpeedControl(
                 speed = playbackSpeed,
                 availableSpeeds = availableSpeeds,
