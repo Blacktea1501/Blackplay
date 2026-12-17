@@ -31,3 +31,29 @@ Run these from the project root in PowerShell. `adb` is in `%ANDROID_HOME%\platf
    ```
 
 To only build the APK, run `.\gradlew.bat assembleDebug`. It is written to `app/build/outputs/apk/debug`.
+
+
+## Architecture
+
+The app follows Model-View-Controller. Source is in `app/src/main/java/dev/blacktea/videoplayer/`.
+
+| Layer | Package | Role |
+|---|---|---|
+| Model | `model/` | Playback state and operations. `PlayerModel` owns the ExoPlayer, `FrameStepper` and `FramePreviewLoader`. |
+| View | `view/` | Compose UI. `PlayerScreen` draws the state; `view/components/` holds stateless widgets. |
+| Controller | `controller/` | `PlayerController` turns user actions into model changes and holds interaction state (controls shown, seek bar drag, preview frame). |
+
+`MainActivity` creates the model and controller and passes both to `PlayerScreen`.
+
+Data flows in a loop:
+
+1. The user acts on a view component, for example a drag on the seek bar.
+2. The view calls a controller function (`onScrubChanged`). Components never touch the model or controller directly; they only get values and callbacks.
+3. The controller updates the model (`seekTo`) or its own state.
+4. Both expose Compose state, so the view redraws by itself.
+
+Rules:
+
+- The view only reads state and calls controller functions.
+- The model knows nothing about screens or gestures.
+- Shared helpers (for example time formatting) live in `util/`.
