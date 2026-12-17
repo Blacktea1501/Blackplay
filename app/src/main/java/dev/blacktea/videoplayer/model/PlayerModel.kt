@@ -72,6 +72,7 @@ class PlayerModel(context: Context) {
 
     fun open(uri: Uri) {
         if (uri == videoUri) return
+        stepper.cancelPendingSteps()
         videoUri = uri
         positionMs = 0L
         durationMs = 0L
@@ -95,6 +96,7 @@ class PlayerModel(context: Context) {
     }
 
     fun seekTo(positionMs: Long) {
+        stepper.cancelPendingSteps()
         this.positionMs = positionMs
         exoPlayer.seekTo(positionMs)
     }

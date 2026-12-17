@@ -59,6 +59,15 @@ class FrameStepper(private val player: ExoPlayer) {
         if (forward) stepForward() else stepBackward()
     }
 
+    /**
+     * Drops forward steps that were requested but not yet shown. Call when the position jumps
+     * or another video opens: otherwise the next frame to render would count as a step and
+     * pause the player.
+     */
+    fun cancelPendingSteps() {
+        framesToPlay.set(0)
+    }
+
     private fun stepForward() {
         if (player.playbackState == Player.STATE_ENDED) return
         framesToPlay.incrementAndGet()
