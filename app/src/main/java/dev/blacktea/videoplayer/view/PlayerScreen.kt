@@ -63,6 +63,7 @@ fun PlayerScreen(
                     positionMs = controller.displayedPositionMs,
                     durationMs = model.durationMs,
                     isPlaying = model.isPlaying,
+                    hasEnded = model.hasEnded,
                     scrubbing = controller.scrubbing,
                     previewFrame = previewImage,
                     looping = model.isLooping,

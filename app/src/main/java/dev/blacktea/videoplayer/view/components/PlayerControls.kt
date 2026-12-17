@@ -23,6 +23,7 @@ fun PlayerControls(
     positionMs: Long,
     durationMs: Long,
     isPlaying: Boolean,
+    hasEnded: Boolean,
     scrubbing: Boolean,
     previewFrame: ImageBitmap?,
     looping: Boolean,
@@ -64,7 +65,7 @@ fun PlayerControls(
                 modifier = Modifier.align(Alignment.Center),
             ) {
                 StepButton(forward = false, onClick = { onStepClick(false) })
-                PlayPauseButton(isPlaying = isPlaying, onClick = onPlayPauseClick)
+                PlayPauseButton(isPlaying = isPlaying, hasEnded = hasEnded, onClick = onPlayPauseClick)
                 StepButton(forward = true, onClick = { onStepClick(true) })
             }
             LoopButton(

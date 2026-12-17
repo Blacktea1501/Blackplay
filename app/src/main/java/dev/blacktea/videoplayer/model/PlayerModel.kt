@@ -41,10 +41,16 @@ class PlayerModel(context: Context) {
         private set
     var isLooping by mutableStateOf(false)
         private set
+    var hasEnded by mutableStateOf(false)
+        private set
 
     private val playerListener = object : Player.Listener {
         override fun onIsPlayingChanged(isPlaying: Boolean) {
             this@PlayerModel.isPlaying = isPlaying
+        }
+
+        override fun onPlaybackStateChanged(playbackState: Int) {
+            hasEnded = playbackState == Player.STATE_ENDED
         }
 
         override fun onRepeatModeChanged(repeatMode: Int) {

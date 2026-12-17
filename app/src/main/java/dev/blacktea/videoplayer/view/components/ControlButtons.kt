@@ -13,6 +13,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
@@ -46,7 +47,12 @@ fun StepButton(forward: Boolean, onClick: () -> Unit, modifier: Modifier = Modif
 }
 
 @Composable
-fun PlayPauseButton(isPlaying: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun PlayPauseButton(
+    isPlaying: Boolean,
+    hasEnded: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     FilledIconButton(
         onClick = onClick,
         shape = CircleShape,
@@ -68,6 +74,8 @@ fun PlayPauseButton(isPlaying: Boolean, onClick: () -> Unit, modifier: Modifier 
                     )
                 }
             }
+        } else if (hasEnded) {
+            Icon(Icons.Filled.Refresh, contentDescription = "Replay", modifier = Modifier.size(36.dp))
         } else {
             Icon(Icons.Filled.PlayArrow, contentDescription = "Play", modifier = Modifier.size(40.dp))
         }
