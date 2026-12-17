@@ -30,15 +30,17 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // After a recreation the saved screen state restores the video, so only read fresh launches.
-        if (savedInstanceState == null) readVideoFrom(intent)
+        // Read it on every start, not only fresh ones: Android can restart the app while a
+        // permission dialog is open, and the requested video must still open afterwards.
+        // It is cleared once opened, so a later restart does not reopen it.
+        readVideoFrom(intent)
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
         )
         setContent {
             VideoplayerTheme {
-                PlayerApp(externalVideoUri)
+                PlayerApp(externalVideoUri, onExternalVideoOpened = ::forgetExternalVideo)
             }
         }
     }
@@ -50,6 +52,11 @@ class MainActivity : ComponentActivity() {
         readVideoFrom(intent)
     }
 
+    private fun forgetExternalVideo() {
+        externalVideoUri = null
+        setIntent(Intent())
+    }
+
     private fun readVideoFrom(intent: Intent) {
         if (intent.action == Intent.ACTION_VIEW) externalVideoUri = intent.data
     }
@@ -57,7 +64,7 @@ class MainActivity : ComponentActivity() {
 
 /** Wires the model, controller and view together and ties their lifetime to the composition. */
 @Composable
-private fun PlayerApp(externalVideoUri: Uri?) {
+private fun PlayerApp(externalVideoUri: Uri?, onExternalVideoOpened: () -> Unit) {
     val context = LocalContext.current
     val model = remember { PlayerModel(context) }
     val scope = remember { CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate) }
@@ -68,5 +75,10 @@ private fun PlayerApp(externalVideoUri: Uri?) {
             model.release()
         }
     }
-    PlayerScreen(model = model, controller = controller, externalVideoUri = externalVideoUri)
+    PlayerScreen(
+        model = model,
+        controller = controller,
+        externalVideoUri = externalVideoUri,
+        onExternalVideoOpened = onExternalVideoOpened,
+    )
 }

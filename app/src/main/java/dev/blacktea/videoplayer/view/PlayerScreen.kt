@@ -39,6 +39,7 @@ fun PlayerScreen(
     model: PlayerModel,
     controller: PlayerController,
     externalVideoUri: Uri? = null,
+    onExternalVideoOpened: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     // Saved across activity recreation, so the same video is reopened afterwards.
@@ -47,29 +48,31 @@ fun PlayerScreen(
         if (uri != null) pickedUri = uri.toString()
     }
     val openPicker = { picker.launch(arrayOf("video/*")) }
-    // A video opened from another app. A plain file path needs the storage permission first;
-    // content links already come with access, so they play right away.
+    // Platform glue only: the controller decides when the permission is needed and what follows.
     val context = LocalContext.current
-    var uriWaitingForPermission by remember { mutableStateOf<Uri?>(null) }
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        val uri = uriWaitingForPermission
-        uriWaitingForPermission = null
-        if (granted && uri != null) {
-            pickedUri = uri.toString()
-        } else {
+        controller.onPermissionResult(granted)
+    }
+    LaunchedEffect(controller.permissionRequested) {
+        if (controller.permissionRequested) permissionLauncher.launch(VideoReadPermission)
+    }
+    LaunchedEffect(controller.permissionDenied) {
+        if (controller.permissionDenied) {
             Toast.makeText(context, R.string.storage_permission_needed, Toast.LENGTH_LONG).show()
+            controller.onPermissionMessageShown()
         }
     }
-    LaunchedEffect(externalVideoUri) {
-        val uri = externalVideoUri ?: return@LaunchedEffect
-        if (uri.scheme == "file" && !context.hasVideoReadPermission()) {
-            uriWaitingForPermission = uri
-            permissionLauncher.launch(VideoReadPermission)
-        } else {
-            pickedUri = uri.toString()
-        }
-    }
+    // Also keep videos opened some other way (e.g. from another app), so they survive recreation too.
+    LaunchedEffect(model.videoUri) { model.videoUri?.let { pickedUri = it.toString() } }
     LaunchedEffect(pickedUri) { pickedUri?.let { controller.onVideoPicked(it.toUri()) } }
+    // Applied after the restored video, so a video requested by another app wins.
+    LaunchedEffect(externalVideoUri) {
+        externalVideoUri?.let { controller.onExternalVideoReceived(it, context.hasVideoReadPermission()) }
+    }
+    // Once the video from the other app is open, tell the activity to drop the request.
+    LaunchedEffect(model.videoUri, externalVideoUri) {
+        if (externalVideoUri != null && model.videoUri == externalVideoUri) onExternalVideoOpened()
+    }
 
     Box(modifier = modifier.fillMaxSize().background(Color.Black)) {
         if (model.videoUri == null) {

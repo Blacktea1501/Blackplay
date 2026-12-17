@@ -45,11 +45,20 @@ class PlayerController(
     var speedMenuVisible by mutableStateOf(false)
         private set
 
+    /** True while a video waits for the storage permission. The view shows the system dialog. */
+    var permissionRequested by mutableStateOf(false)
+        private set
+
+    /** True when the permission was refused. The view shows a message, then calls [onPermissionMessageShown]. */
+    var permissionDenied by mutableStateOf(false)
+        private set
+
     /** The temporary speed while the screen is held, or null when it is not. */
     var holdSpeed by mutableStateOf<Float?>(null)
         private set
 
     private var previewJob: Job? = null
+    private var uriWaitingForPermission: Uri? = null
     private var speedBeforeHold = 1f
     private var wasPausedBeforeHold = false
 
@@ -68,6 +77,30 @@ class PlayerController(
     }
 
     fun onVideoPicked(uri: Uri) = model.open(uri)
+
+    /**
+     * A video opened from another app. A plain file path can only be read with the storage
+     * permission, so those wait for it; content links already come with access.
+     */
+    fun onExternalVideoReceived(uri: Uri, hasStoragePermission: Boolean) {
+        if (uri.scheme == "file" && !hasStoragePermission) {
+            uriWaitingForPermission = uri
+            permissionRequested = true
+        } else {
+            model.open(uri)
+        }
+    }
+
+    fun onPermissionResult(granted: Boolean) {
+        permissionRequested = false
+        val uri = uriWaitingForPermission
+        uriWaitingForPermission = null
+        if (granted && uri != null) model.open(uri) else permissionDenied = true
+    }
+
+    fun onPermissionMessageShown() {
+        permissionDenied = false
+    }
 
     fun onSurfaceTapped() {
         controlsVisible = !controlsVisible
