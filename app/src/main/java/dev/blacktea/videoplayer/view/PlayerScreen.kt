@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import dev.blacktea.videoplayer.controller.PlayerController
 import dev.blacktea.videoplayer.model.PlayerModel
+import dev.blacktea.videoplayer.view.components.HoldSpeedLabel
 import dev.blacktea.videoplayer.view.components.OpenButton
 import dev.blacktea.videoplayer.view.components.OpenVideoPrompt
 import dev.blacktea.videoplayer.view.components.PlayerControls
@@ -47,7 +48,22 @@ fun PlayerScreen(
         if (model.videoUri == null) {
             OpenVideoPrompt(onClick = openPicker, modifier = Modifier.align(Alignment.Center))
         } else {
-            VideoSurface(player = model.videoPlayer, onTap = controller::onSurfaceTapped)
+            VideoSurface(
+                player = model.videoPlayer,
+                onTap = controller::onSurfaceTapped,
+                onHoldStart = controller::onHoldStarted,
+                onHoldDrag = controller::onHoldDragged,
+                onHoldEnd = controller::onHoldEnded,
+            )
+            controller.holdSpeed?.let { speed ->
+                HoldSpeedLabel(
+                    speed = speed,
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .statusBarsPadding()
+                        .padding(top = 16.dp),
+                )
+            }
             if (controller.controlsVisible) {
                 OpenButton(
                     onClick = openPicker,

@@ -15,6 +15,14 @@ import kotlinx.coroutines.launch
 
 private const val PROGRESS_POLL_MS = 100L
 
+// Hold-to-fast-forward: starts at the base speed; dragging right raises it, in 0.1 steps, to the max.
+private const val HOLD_BASE_SPEED = 2f
+private const val HOLD_MAX_SPEED = 4f
+private const val HOLD_STEPS_PER_UNIT = 10f // steps of 0.1
+
+/** Dragging right this share of the screen width goes from the base speed to the max speed. */
+private const val HOLD_DRAG_RANGE = 0.3f
+
 /**
  * The controller: turns user actions from the view into changes on the [PlayerModel].
  *
@@ -37,7 +45,13 @@ class PlayerController(
     var speedMenuVisible by mutableStateOf(false)
         private set
 
+    /** The temporary speed while the screen is held, or null when it is not. */
+    var holdSpeed by mutableStateOf<Float?>(null)
+        private set
+
     private var previewJob: Job? = null
+    private var speedBeforeHold = 1f
+    private var wasPausedBeforeHold = false
 
     /** The position the seek bar should show: the drag position while dragging. */
     val displayedPositionMs: Long
@@ -76,6 +90,36 @@ class PlayerController(
     fun onSpeedSelected(speed: Float) {
         model.changePlaybackSpeed(speed)
         speedMenuVisible = false
+    }
+
+    fun onHoldStarted() {
+        speedBeforeHold = model.playbackSpeed
+        wasPausedBeforeHold = !model.isPlaying
+        if (wasPausedBeforeHold) model.togglePlayPause()
+        applyHoldSpeed(HOLD_BASE_SPEED)
+    }
+
+    /** [rightFraction] is how far the finger moved right from where it started, as a share of the screen width. */
+    fun onHoldDragged(rightFraction: Float) {
+        if (holdSpeed == null) return
+        val progress = (rightFraction / HOLD_DRAG_RANGE).coerceIn(0f, 1f)
+        val speed = HOLD_BASE_SPEED + progress * (HOLD_MAX_SPEED - HOLD_BASE_SPEED)
+        // Count whole steps and divide once, so the value is the float nearest to e.g. 2.3.
+        val tenths = Math.round(speed * HOLD_STEPS_PER_UNIT)
+        applyHoldSpeed(tenths / HOLD_STEPS_PER_UNIT)
+    }
+
+    fun onHoldEnded() {
+        if (holdSpeed == null) return
+        holdSpeed = null
+        model.changePlaybackSpeed(speedBeforeHold)
+        if (wasPausedBeforeHold && model.isPlaying) model.togglePlayPause()
+    }
+
+    private fun applyHoldSpeed(speed: Float) {
+        if (speed == holdSpeed) return
+        holdSpeed = speed
+        model.changePlaybackSpeed(speed)
     }
 
     fun onScrubStarted() {

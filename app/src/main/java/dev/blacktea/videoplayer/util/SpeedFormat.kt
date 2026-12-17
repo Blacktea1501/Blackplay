@@ -1,7 +1,13 @@
 package dev.blacktea.videoplayer.util
 
-/** Formats a playback speed for display: `1x`, `0.5x`, `1.25x`. */
+import java.math.BigDecimal
+import java.math.RoundingMode
+
+/**
+ * Formats a playback speed for display: `1x`, `0.5x`, `2.3x`.
+ * Rounds to two decimals so float noise such as 2.3000002 never shows.
+ */
 fun formatSpeed(speed: Float): String {
-    val text = if (speed % 1f == 0f) speed.toInt().toString() else speed.toString()
-    return "${text}x"
+    val rounded = BigDecimal(speed.toString()).setScale(2, RoundingMode.HALF_UP).stripTrailingZeros()
+    return "${rounded.toPlainString()}x"
 }
