@@ -37,6 +37,51 @@ Start it:
 
 On the first start, or after a boot loop, add `-wipe-data` to reset the emulator's storage.
 
+## Linux
+
+The commands above are for Windows. On Linux, set up and run the same things like this. These are untested; adjust paths and package names to your distribution.
+
+1. Install JDK 25, for example Temurin through [SDKMAN](https://sdkman.io) (`sdk list java` shows the 25.x identifiers), and set `JAVA_HOME`.
+
+2. Install the Android command-line tools and the SDK:
+
+   ```bash
+   export ANDROID_HOME="$HOME/Android/Sdk"
+   mkdir -p "$ANDROID_HOME/cmdline-tools" /tmp/cmdline
+   curl -L -o /tmp/cmdline.zip https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+   unzip /tmp/cmdline.zip -d /tmp/cmdline
+   mv /tmp/cmdline/cmdline-tools "$ANDROID_HOME/cmdline-tools/latest"
+   export PATH="$PATH:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator"
+
+   yes | sdkmanager --licenses
+   sdkmanager "platform-tools" "platforms;android-37.2" "build-tools;37.0.0" "emulator" "system-images;android-36;google_apis;x86_64"
+   ```
+
+   Add the `export` lines to your shell profile to keep them.
+
+3. Allow hardware acceleration for the emulator. KVM must be available, and your user must be in the `kvm` group (log out and in again after this):
+
+   ```bash
+   sudo adduser "$USER" kvm
+   ls -l /dev/kvm
+   ```
+
+4. Create and start the emulator. Edit `~/.android/avd/Pixel_API36.avd/config.ini` with the same values as in the Emulator section:
+
+   ```bash
+   echo no | avdmanager create avd -n Pixel_API36 -k "system-images;android-36;google_apis;x86_64" -d pixel_7
+   emulator -avd Pixel_API36
+   ```
+
+   If the picture is broken, try software rendering with `-gpu swangle_indirect`.
+
+5. Build, install and start the app from the project root:
+
+   ```bash
+   ./gradlew installDebug
+   adb shell am start -n dev.blacktea.videoplayer/.MainActivity
+   ```
+
 ## Build and launch
 
 Run these from the project root in PowerShell. `adb` is in `%ANDROID_HOME%\platform-tools`.
