@@ -28,6 +28,15 @@ class PlayerSettings(context: Context) {
         prefs.edit().putBoolean(KEY_AUTO_HIDE, enabled).apply()
     }
 
+    /** Whether the controls fade in and out instead of appearing and disappearing at once. */
+    var fadeControls by mutableStateOf(prefs.getBoolean(KEY_FADE, true))
+        private set
+
+    fun changeFadeControls(enabled: Boolean) {
+        fadeControls = enabled
+        prefs.edit().putBoolean(KEY_FADE, enabled).apply()
+    }
+
     /** How many seconds without interaction before the controls hide. */
     var autoHideSeconds by mutableIntStateOf(prefs.getInt(KEY_AUTO_HIDE_SECONDS, DEFAULT_AUTO_HIDE_SECONDS))
         private set
@@ -44,6 +53,7 @@ class PlayerSettings(context: Context) {
         val SKIP_OPTIONS = listOf(5, 10, 15, 30, 60)
         private const val KEY_SKIP_SECONDS = "skip_seconds"
         private const val KEY_AUTO_HIDE = "auto_hide_controls"
+        private const val KEY_FADE = "fade_controls"
         private const val KEY_AUTO_HIDE_SECONDS = "auto_hide_seconds"
     }
 }

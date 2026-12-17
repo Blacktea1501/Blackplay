@@ -162,6 +162,11 @@ class PlayerController(
 
     fun onSkipSecondsSelected(seconds: Int) = model.changeSkipSeconds(seconds)
 
+    fun onFadeToggled(enabled: Boolean) {
+        model.changeFadeControls(enabled)
+        interacted()
+    }
+
     fun onAutoHideSecondsSelected(seconds: Int) {
         model.changeAutoHideSeconds(seconds)
         interacted()

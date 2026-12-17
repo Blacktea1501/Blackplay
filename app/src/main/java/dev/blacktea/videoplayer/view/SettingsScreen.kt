@@ -70,6 +70,13 @@ fun SettingsScreen(model: PlayerModel, controller: PlayerController, modifier: M
                     onCheckedChange = controller::onAutoHideToggled,
                 )
             }
+            item {
+                SwitchRow(
+                    label = "Fade controls in and out",
+                    checked = model.fadeControls,
+                    onCheckedChange = controller::onFadeToggled,
+                )
+            }
             if (model.autoHideControls) {
                 item { SettingsSectionHeader("Hide controls after") }
                 items(PlayerSettings.AUTO_HIDE_OPTIONS) { seconds ->

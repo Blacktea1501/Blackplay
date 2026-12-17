@@ -4,6 +4,12 @@ import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.displayCutoutPadding
@@ -32,6 +38,10 @@ import dev.blacktea.videoplayer.view.components.OpenVideoPrompt
 import dev.blacktea.videoplayer.view.components.PlayerControls
 import dev.blacktea.videoplayer.view.components.PlayerTopBar
 import dev.blacktea.videoplayer.view.components.VideoSurface
+
+/** How long the controls take to fade in and out. Out is slower, so it reads as a gentle fade. */
+private const val CONTROLS_FADE_IN_MS = 200
+private const val CONTROLS_FADE_OUT_MS = 800
 
 /** The player screen. It draws the model's state and forwards every action to the controller. */
 @Composable
@@ -94,42 +104,49 @@ fun PlayerScreen(
                         .padding(top = 72.dp), // below the top bar
                 )
             }
-            if (controller.controlsVisible) {
-                PlayerTopBar(
-                    looping = model.isLooping,
-                    playbackSpeed = model.playbackSpeed,
-                    availableSpeeds = PlayerModel.AVAILABLE_SPEEDS,
-                    speedMenuVisible = controller.speedMenuVisible,
-                    onLoopClick = controller::onLoopClicked,
-                    onSpeedButtonClick = controller::onSpeedButtonClicked,
-                    onSpeedSelected = controller::onSpeedSelected,
-                    onSpeedMenuDismiss = controller::onSpeedMenuDismissed,
-                    onOpenClick = openPicker,
-                    onSettingsClick = controller::onSettingsButtonClicked,
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .statusBarsPadding()
-                        .displayCutoutPadding()
-                        .padding(horizontal = 8.dp, vertical = 4.dp),
-                )
-                val previewBitmap = controller.previewFrame
-                val previewImage = remember(previewBitmap) { previewBitmap?.asImageBitmap() }
-                PlayerControls(
-                    positionMs = controller.displayedPositionMs,
-                    durationMs = model.durationMs,
-                    isPlaying = model.isPlaying,
-                    hasEnded = model.hasEnded,
-                    scrubbing = controller.scrubbing,
-                    previewFrame = previewImage,
-                    skipSeconds = model.skipSeconds,
-                    onSkipClick = controller::onSkipClicked,
-                    onStepClick = controller::onStepClicked,
-                    onPlayPauseClick = controller::onPlayPauseClicked,
-                    onScrubStart = controller::onScrubStarted,
-                    onScrub = controller::onScrubChanged,
-                    onScrubEnd = controller::onScrubFinished,
-                    modifier = Modifier.align(Alignment.BottomCenter),
-                )
+            AnimatedVisibility(
+                visible = controller.controlsVisible,
+                enter = if (model.fadeControls) fadeIn(tween(CONTROLS_FADE_IN_MS)) else EnterTransition.None,
+                exit = if (model.fadeControls) fadeOut(tween(CONTROLS_FADE_OUT_MS)) else ExitTransition.None,
+                modifier = Modifier.fillMaxSize(),
+            ) {
+                Box(modifier = Modifier.fillMaxSize()) {
+                    PlayerTopBar(
+                        looping = model.isLooping,
+                        playbackSpeed = model.playbackSpeed,
+                        availableSpeeds = PlayerModel.AVAILABLE_SPEEDS,
+                        speedMenuVisible = controller.speedMenuVisible,
+                        onLoopClick = controller::onLoopClicked,
+                        onSpeedButtonClick = controller::onSpeedButtonClicked,
+                        onSpeedSelected = controller::onSpeedSelected,
+                        onSpeedMenuDismiss = controller::onSpeedMenuDismissed,
+                        onOpenClick = openPicker,
+                        onSettingsClick = controller::onSettingsButtonClicked,
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .statusBarsPadding()
+                            .displayCutoutPadding()
+                            .padding(horizontal = 8.dp, vertical = 4.dp),
+                    )
+                    val previewBitmap = controller.previewFrame
+                    val previewImage = remember(previewBitmap) { previewBitmap?.asImageBitmap() }
+                    PlayerControls(
+                        positionMs = controller.displayedPositionMs,
+                        durationMs = model.durationMs,
+                        isPlaying = model.isPlaying,
+                        hasEnded = model.hasEnded,
+                        scrubbing = controller.scrubbing,
+                        previewFrame = previewImage,
+                        skipSeconds = model.skipSeconds,
+                        onSkipClick = controller::onSkipClicked,
+                        onStepClick = controller::onStepClicked,
+                        onPlayPauseClick = controller::onPlayPauseClicked,
+                        onScrubStart = controller::onScrubStarted,
+                        onScrub = controller::onScrubChanged,
+                        onScrubEnd = controller::onScrubFinished,
+                        modifier = Modifier.align(Alignment.BottomCenter),
+                    )
+                }
             }
         }
         // The video keeps playing underneath, so the live frame rate on the page is meaningful.
