@@ -2,6 +2,7 @@ package dev.blacktea.videoplayer.view.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.displayCutoutPadding
@@ -24,6 +25,12 @@ fun PlayerControls(
     isPlaying: Boolean,
     scrubbing: Boolean,
     previewFrame: ImageBitmap?,
+    playbackSpeed: Float,
+    availableSpeeds: List<Float>,
+    speedMenuVisible: Boolean,
+    onSpeedButtonClick: () -> Unit,
+    onSpeedSelected: (Float) -> Unit,
+    onSpeedMenuDismiss: () -> Unit,
     onStepClick: (forward: Boolean) -> Unit,
     onPlayPauseClick: () -> Unit,
     onScrubStart: () -> Unit,
@@ -48,14 +55,25 @@ fun PlayerControls(
             onScrub = onScrub,
             onScrubEnd = onScrubEnd,
         )
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(24.dp, Alignment.CenterHorizontally),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            StepButton(forward = false, onClick = { onStepClick(false) })
-            PlayPauseButton(isPlaying = isPlaying, onClick = onPlayPauseClick)
-            StepButton(forward = true, onClick = { onStepClick(true) })
+        Box(modifier = Modifier.fillMaxWidth()) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(24.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.align(Alignment.Center),
+            ) {
+                StepButton(forward = false, onClick = { onStepClick(false) })
+                PlayPauseButton(isPlaying = isPlaying, onClick = onPlayPauseClick)
+                StepButton(forward = true, onClick = { onStepClick(true) })
+            }
+            SpeedControl(
+                speed = playbackSpeed,
+                availableSpeeds = availableSpeeds,
+                menuVisible = speedMenuVisible,
+                onButtonClick = onSpeedButtonClick,
+                onSpeedSelected = onSpeedSelected,
+                onMenuDismiss = onSpeedMenuDismiss,
+                modifier = Modifier.align(Alignment.CenterEnd),
+            )
         }
     }
 }

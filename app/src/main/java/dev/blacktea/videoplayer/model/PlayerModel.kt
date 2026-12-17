@@ -4,11 +4,13 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.net.Uri
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
+import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 
@@ -35,10 +37,16 @@ class PlayerModel(context: Context) {
         private set
     var durationMs by mutableLongStateOf(0L)
         private set
+    var playbackSpeed by mutableFloatStateOf(DEFAULT_SPEED)
+        private set
 
     private val playerListener = object : Player.Listener {
         override fun onIsPlayingChanged(isPlaying: Boolean) {
             this@PlayerModel.isPlaying = isPlaying
+        }
+
+        override fun onPlaybackParametersChanged(playbackParameters: PlaybackParameters) {
+            playbackSpeed = playbackParameters.speed
         }
     }
 
@@ -67,6 +75,10 @@ class PlayerModel(context: Context) {
         exoPlayer.seekTo(positionMs)
     }
 
+    fun changePlaybackSpeed(speed: Float) {
+        exoPlayer.setPlaybackSpeed(speed)
+    }
+
     fun stepFrame(forward: Boolean) = stepper.step(forward)
 
     /** A small preview frame near [positionMs], or null if there is none. */
@@ -76,6 +88,11 @@ class PlayerModel(context: Context) {
     fun refreshProgress() {
         positionMs = exoPlayer.currentPosition
         durationMs = exoPlayer.duration.takeIf { it != C.TIME_UNSET } ?: 0L
+    }
+
+    companion object {
+        const val DEFAULT_SPEED = 1f
+        val AVAILABLE_SPEEDS = listOf(0.25f, 0.5f, 0.75f, 1f, 1.25f, 1.5f, 2f)
     }
 
     fun release() {

@@ -34,6 +34,8 @@ class PlayerController(
         private set
     var previewFrame by mutableStateOf<Bitmap?>(null)
         private set
+    var speedMenuVisible by mutableStateOf(false)
+        private set
 
     private var previewJob: Job? = null
 
@@ -60,6 +62,19 @@ class PlayerController(
     fun onPlayPauseClicked() = model.togglePlayPause()
 
     fun onStepClicked(forward: Boolean) = model.stepFrame(forward)
+
+    fun onSpeedButtonClicked() {
+        speedMenuVisible = !speedMenuVisible
+    }
+
+    fun onSpeedMenuDismissed() {
+        speedMenuVisible = false
+    }
+
+    fun onSpeedSelected(speed: Float) {
+        model.changePlaybackSpeed(speed)
+        speedMenuVisible = false
+    }
 
     fun onScrubStarted() {
         scrubbing = true
