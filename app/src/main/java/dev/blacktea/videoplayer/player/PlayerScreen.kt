@@ -1,8 +1,10 @@
 package dev.blacktea.videoplayer.player
 
+import android.view.View
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.displayCutoutPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -31,6 +33,7 @@ fun PlayerScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val player = remember { ExoPlayer.Builder(context).build() }
     DisposableEffect(player) { onDispose { player.release() } }
+    val stepper = remember(player) { FrameStepper(player) }
 
     var videoUri by rememberSaveable { mutableStateOf<String?>(null) }
 
@@ -46,19 +49,47 @@ fun PlayerScreen(modifier: Modifier = Modifier) {
         player.playWhenReady = true
     }
 
+    // Mirrors the PlayerView controller, so a tap on the video hides or shows our buttons too.
+    var controlsVisible by remember { mutableStateOf(true) }
+
     Box(modifier = modifier.fillMaxSize()) {
         if (videoUri != null) {
             AndroidView(
                 modifier = Modifier.fillMaxSize(),
-                factory = { PlayerView(it).apply { this.player = player } },
+                factory = { ctx ->
+                    PlayerView(ctx).apply {
+                        this.player = player
+                        setControllerVisibilityListener(
+                            PlayerView.ControllerVisibilityListener { visibility ->
+                                controlsVisible = visibility == View.VISIBLE
+                            },
+                        )
+                    }
+                },
             )
-            Button(
-                onClick = openPicker,
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .statusBarsPadding()
-                    .padding(8.dp),
-            ) { Text("Open video") }
+            if (controlsVisible) {
+                Button(
+                    onClick = openPicker,
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .statusBarsPadding()
+                        .padding(8.dp),
+                ) { Text("Open video") }
+                Button(
+                    onClick = { stepper.step(forward = false) },
+                    modifier = Modifier
+                        .align(Alignment.CenterStart)
+                        .displayCutoutPadding()
+                        .padding(start = 24.dp),
+                ) { Text("‹ Frame") }
+                Button(
+                    onClick = { stepper.step(forward = true) },
+                    modifier = Modifier
+                        .align(Alignment.CenterEnd)
+                        .displayCutoutPadding()
+                        .padding(end = 24.dp),
+                ) { Text("Frame ›") }
+            }
         } else {
             Button(onClick = openPicker, modifier = Modifier.align(Alignment.Center)) {
                 Text("Open video")
