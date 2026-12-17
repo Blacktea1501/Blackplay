@@ -105,6 +105,8 @@ To only build the APK, run `.\gradlew.bat assembleDebug`. It is written to `app/
 
 ## Controls and gestures
 
+While a video is open, the status bar (clock, battery) and navigation bar are hidden. Swipe in from the screen edge to show them briefly. They are visible on the settings page.
+
 Tap the video to hide or show the controls. They also hide on their own after 5 seconds without any interaction (the delay can be changed or turned off in settings).
 
 | Control | What it does |

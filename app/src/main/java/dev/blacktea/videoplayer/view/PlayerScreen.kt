@@ -1,5 +1,6 @@
 package dev.blacktea.videoplayer.view
 
+import android.app.Activity
 import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -12,10 +13,12 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.displayCutoutPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.statusBarsIgnoringVisibility
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -28,6 +31,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import dev.blacktea.videoplayer.R
@@ -84,6 +91,15 @@ fun PlayerScreen(
         if (externalVideoUri != null && model.videoUri == externalVideoUri) onExternalVideoOpened()
     }
 
+    // Platform glue only: the controller decides when the bars are hidden.
+    val view = LocalView.current
+    LaunchedEffect(controller.systemBarsHidden) {
+        val window = (view.context as? Activity)?.window ?: return@LaunchedEffect
+        val bars = WindowCompat.getInsetsController(window, view)
+        bars.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        if (controller.systemBarsHidden) bars.hide(WindowInsetsCompat.Type.systemBars()) else bars.show(WindowInsetsCompat.Type.systemBars())
+    }
+
     Box(modifier = modifier.fillMaxSize().background(Color.Black)) {
         if (model.videoUri == null) {
             OpenVideoPrompt(onClick = openPicker, modifier = Modifier.align(Alignment.Center))
@@ -105,7 +121,7 @@ fun PlayerScreen(
                     speed = speed,
                     modifier = Modifier
                         .align(Alignment.TopCenter)
-                        .statusBarsPadding()
+                        .windowInsetsPadding(WindowInsets.statusBarsIgnoringVisibility)
                         .padding(top = 72.dp), // below the top bar
                 )
             }
@@ -129,7 +145,7 @@ fun PlayerScreen(
                         onSettingsClick = controller::onSettingsButtonClicked,
                         modifier = Modifier
                             .align(Alignment.TopEnd)
-                            .statusBarsPadding()
+                            .windowInsetsPadding(WindowInsets.statusBarsIgnoringVisibility)
                             .displayCutoutPadding()
                             .padding(horizontal = 8.dp, vertical = 4.dp),
                     )

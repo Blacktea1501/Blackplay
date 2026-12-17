@@ -82,6 +82,13 @@ class PlayerController(
     private var wasPausedBeforeHold = false
     private var lastInteractionMs = SystemClock.elapsedRealtime()
 
+    /**
+     * Whether the status bar (clock, battery) and navigation bar should be hidden: while a video
+     * is open, except on the settings page. A swipe from the screen edge shows them for a moment.
+     */
+    val systemBarsHidden: Boolean
+        get() = model.videoUri != null && !settingsVisible
+
     /** The position the seek bar should show: the drag position while dragging. */
     val displayedPositionMs: Long
         get() = if (scrubbing) (scrubFraction * model.durationMs).toLong() else model.positionMs
