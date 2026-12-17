@@ -15,7 +15,7 @@ Run these from the project root in PowerShell. `adb` is in `%ANDROID_HOME%\platf
 1. Start the emulator (skip if you use a phone). On the first launch, add `-wipe-data`:
 
    ```powershell
-   & "$env:ANDROID_HOME\emulator\emulator.exe" -avd Pixel_API37
+   & "$env:ANDROID_HOME\emulator\emulator.exe" -avd Pixel_API36
    ```
 
 2. Build and install the debug app on the connected device:
