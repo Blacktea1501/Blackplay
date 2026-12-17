@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">Videoplayer</string>
+    <string name="storage_permission_needed">Allow access to videos to play this file.</string>
 </resources>

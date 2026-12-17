@@ -1,5 +1,7 @@
 package dev.blacktea.videoplayer.view
 
+import android.net.Uri
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -19,8 +21,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
+import dev.blacktea.videoplayer.R
 import dev.blacktea.videoplayer.controller.PlayerController
 import dev.blacktea.videoplayer.model.PlayerModel
 import dev.blacktea.videoplayer.view.components.HoldSpeedLabel
@@ -34,6 +38,7 @@ import dev.blacktea.videoplayer.view.components.VideoSurface
 fun PlayerScreen(
     model: PlayerModel,
     controller: PlayerController,
+    externalVideoUri: Uri? = null,
     modifier: Modifier = Modifier,
 ) {
     // Saved across activity recreation, so the same video is reopened afterwards.
@@ -42,6 +47,28 @@ fun PlayerScreen(
         if (uri != null) pickedUri = uri.toString()
     }
     val openPicker = { picker.launch(arrayOf("video/*")) }
+    // A video opened from another app. A plain file path needs the storage permission first;
+    // content links already come with access, so they play right away.
+    val context = LocalContext.current
+    var uriWaitingForPermission by remember { mutableStateOf<Uri?>(null) }
+    val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        val uri = uriWaitingForPermission
+        uriWaitingForPermission = null
+        if (granted && uri != null) {
+            pickedUri = uri.toString()
+        } else {
+            Toast.makeText(context, R.string.storage_permission_needed, Toast.LENGTH_LONG).show()
+        }
+    }
+    LaunchedEffect(externalVideoUri) {
+        val uri = externalVideoUri ?: return@LaunchedEffect
+        if (uri.scheme == "file" && !context.hasVideoReadPermission()) {
+            uriWaitingForPermission = uri
+            permissionLauncher.launch(VideoReadPermission)
+        } else {
+            pickedUri = uri.toString()
+        }
+    }
     LaunchedEffect(pickedUri) { pickedUri?.let { controller.onVideoPicked(it.toUri()) } }
 
     Box(modifier = modifier.fillMaxSize().background(Color.Black)) {
