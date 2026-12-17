@@ -27,10 +27,11 @@ import androidx.core.net.toUri
 import dev.blacktea.videoplayer.R
 import dev.blacktea.videoplayer.controller.PlayerController
 import dev.blacktea.videoplayer.model.PlayerModel
+import dev.blacktea.videoplayer.model.PlayerSettings
 import dev.blacktea.videoplayer.view.components.HoldSpeedLabel
-import dev.blacktea.videoplayer.view.components.OpenButton
 import dev.blacktea.videoplayer.view.components.OpenVideoPrompt
 import dev.blacktea.videoplayer.view.components.PlayerControls
+import dev.blacktea.videoplayer.view.components.PlayerTopBar
 import dev.blacktea.videoplayer.view.components.VideoSurface
 
 /** The player screen. It draws the model's state and forwards every action to the controller. */
@@ -91,17 +92,31 @@ fun PlayerScreen(
                     modifier = Modifier
                         .align(Alignment.TopCenter)
                         .statusBarsPadding()
-                        .padding(top = 16.dp),
+                        .padding(top = 72.dp), // below the top bar
                 )
             }
             if (controller.controlsVisible) {
-                OpenButton(
-                    onClick = openPicker,
+                PlayerTopBar(
+                    looping = model.isLooping,
+                    playbackSpeed = model.playbackSpeed,
+                    availableSpeeds = PlayerModel.AVAILABLE_SPEEDS,
+                    speedMenuVisible = controller.speedMenuVisible,
+                    skipSeconds = model.skipSeconds,
+                    skipOptions = PlayerSettings.SKIP_OPTIONS,
+                    settingsMenuVisible = controller.settingsMenuVisible,
+                    onLoopClick = controller::onLoopClicked,
+                    onSpeedButtonClick = controller::onSpeedButtonClicked,
+                    onSpeedSelected = controller::onSpeedSelected,
+                    onSpeedMenuDismiss = controller::onSpeedMenuDismissed,
+                    onOpenClick = openPicker,
+                    onSettingsButtonClick = controller::onSettingsButtonClicked,
+                    onSkipSecondsSelected = controller::onSkipSecondsSelected,
+                    onSettingsMenuDismiss = controller::onSettingsMenuDismissed,
                     modifier = Modifier
                         .align(Alignment.TopEnd)
                         .statusBarsPadding()
                         .displayCutoutPadding()
-                        .padding(12.dp),
+                        .padding(horizontal = 8.dp, vertical = 4.dp),
                 )
                 val previewBitmap = controller.previewFrame
                 val previewImage = remember(previewBitmap) { previewBitmap?.asImageBitmap() }
@@ -112,14 +127,8 @@ fun PlayerScreen(
                     hasEnded = model.hasEnded,
                     scrubbing = controller.scrubbing,
                     previewFrame = previewImage,
-                    looping = model.isLooping,
-                    playbackSpeed = model.playbackSpeed,
-                    availableSpeeds = PlayerModel.AVAILABLE_SPEEDS,
-                    speedMenuVisible = controller.speedMenuVisible,
-                    onLoopClick = controller::onLoopClicked,
-                    onSpeedButtonClick = controller::onSpeedButtonClicked,
-                    onSpeedSelected = controller::onSpeedSelected,
-                    onSpeedMenuDismiss = controller::onSpeedMenuDismissed,
+                    skipSeconds = model.skipSeconds,
+                    onSkipClick = controller::onSkipClicked,
                     onStepClick = controller::onStepClicked,
                     onPlayPauseClick = controller::onPlayPauseClicked,
                     onScrubStart = controller::onScrubStarted,

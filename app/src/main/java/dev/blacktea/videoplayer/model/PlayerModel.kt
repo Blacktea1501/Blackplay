@@ -25,6 +25,7 @@ class PlayerModel(context: Context) {
     private val exoPlayer = ExoPlayer.Builder(appContext).build()
     private val stepper = FrameStepper(exoPlayer)
     private var previewLoader: FramePreviewLoader? = null
+    private val settings = PlayerSettings(appContext)
 
     /** The player, read-only, for the view to render its picture. */
     val videoPlayer: Player get() = exoPlayer
@@ -37,6 +38,9 @@ class PlayerModel(context: Context) {
         private set
     var durationMs by mutableLongStateOf(0L)
         private set
+    /** How far the skip buttons jump, in seconds. */
+    val skipSeconds: Int get() = settings.skipSeconds
+
     var playbackSpeed by mutableFloatStateOf(DEFAULT_SPEED)
         private set
     var isLooping by mutableStateOf(false)
@@ -93,6 +97,14 @@ class PlayerModel(context: Context) {
     fun seekTo(positionMs: Long) {
         this.positionMs = positionMs
         exoPlayer.seekTo(positionMs)
+    }
+
+    fun changeSkipSeconds(seconds: Int) = settings.changeSkipSeconds(seconds)
+
+    /** Jumps [deltaMs] from the current position, staying inside the video. */
+    fun skipBy(deltaMs: Long) {
+        val end = exoPlayer.duration.takeIf { it != C.TIME_UNSET } ?: Long.MAX_VALUE
+        seekTo((exoPlayer.currentPosition + deltaMs).coerceIn(0L, end))
     }
 
     fun changePlaybackSpeed(speed: Float) {

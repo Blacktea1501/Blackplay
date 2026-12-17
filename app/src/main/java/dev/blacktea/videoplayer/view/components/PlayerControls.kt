@@ -2,7 +2,6 @@ package dev.blacktea.videoplayer.view.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.displayCutoutPadding
@@ -17,7 +16,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.unit.dp
 
-/** The bottom bar: seek bar on top, frame-step and play/pause buttons below. Holds no state. */
+/** The bottom bar: seek bar on top, skip, frame-step and play/pause buttons below. Holds no state. */
 @Composable
 fun PlayerControls(
     positionMs: Long,
@@ -26,14 +25,8 @@ fun PlayerControls(
     hasEnded: Boolean,
     scrubbing: Boolean,
     previewFrame: ImageBitmap?,
-    looping: Boolean,
-    playbackSpeed: Float,
-    availableSpeeds: List<Float>,
-    speedMenuVisible: Boolean,
-    onLoopClick: () -> Unit,
-    onSpeedButtonClick: () -> Unit,
-    onSpeedSelected: (Float) -> Unit,
-    onSpeedMenuDismiss: () -> Unit,
+    skipSeconds: Int,
+    onSkipClick: (forward: Boolean) -> Unit,
     onStepClick: (forward: Boolean) -> Unit,
     onPlayPauseClick: () -> Unit,
     onScrubStart: () -> Unit,
@@ -58,30 +51,16 @@ fun PlayerControls(
             onScrub = onScrub,
             onScrubEnd = onScrubEnd,
         )
-        Box(modifier = Modifier.fillMaxWidth()) {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(24.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.align(Alignment.Center),
-            ) {
-                StepButton(forward = false, onClick = { onStepClick(false) })
-                PlayPauseButton(isPlaying = isPlaying, hasEnded = hasEnded, onClick = onPlayPauseClick)
-                StepButton(forward = true, onClick = { onStepClick(true) })
-            }
-            LoopButton(
-                looping = looping,
-                onClick = onLoopClick,
-                modifier = Modifier.align(Alignment.CenterStart),
-            )
-            SpeedControl(
-                speed = playbackSpeed,
-                availableSpeeds = availableSpeeds,
-                menuVisible = speedMenuVisible,
-                onButtonClick = onSpeedButtonClick,
-                onSpeedSelected = onSpeedSelected,
-                onMenuDismiss = onSpeedMenuDismiss,
-                modifier = Modifier.align(Alignment.CenterEnd),
-            )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            SkipButton(forward = false, seconds = skipSeconds, onClick = { onSkipClick(false) })
+            StepButton(forward = false, onClick = { onStepClick(false) })
+            PlayPauseButton(isPlaying = isPlaying, hasEnded = hasEnded, onClick = onPlayPauseClick)
+            StepButton(forward = true, onClick = { onStepClick(true) })
+            SkipButton(forward = true, seconds = skipSeconds, onClick = { onSkipClick(true) })
         }
     }
 }

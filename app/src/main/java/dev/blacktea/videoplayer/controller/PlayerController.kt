@@ -44,6 +44,8 @@ class PlayerController(
         private set
     var speedMenuVisible by mutableStateOf(false)
         private set
+    var settingsMenuVisible by mutableStateOf(false)
+        private set
 
     /** True while a video waits for the storage permission. The view shows the system dialog. */
     var permissionRequested by mutableStateOf(false)
@@ -111,6 +113,24 @@ class PlayerController(
     fun onLoopClicked() = model.toggleLoop()
 
     fun onStepClicked(forward: Boolean) = model.stepFrame(forward)
+
+    fun onSkipClicked(forward: Boolean) {
+        val deltaMs = model.skipSeconds * 1000L
+        model.skipBy(if (forward) deltaMs else -deltaMs)
+    }
+
+    fun onSettingsButtonClicked() {
+        settingsMenuVisible = !settingsMenuVisible
+    }
+
+    fun onSettingsMenuDismissed() {
+        settingsMenuVisible = false
+    }
+
+    fun onSkipSecondsSelected(seconds: Int) {
+        model.changeSkipSeconds(seconds)
+        settingsMenuVisible = false
+    }
 
     fun onSpeedButtonClicked() {
         speedMenuVisible = !speedMenuVisible
