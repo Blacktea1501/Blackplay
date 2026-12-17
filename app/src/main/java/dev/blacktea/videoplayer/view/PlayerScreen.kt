@@ -94,6 +94,11 @@ fun PlayerScreen(
                 onHoldStart = controller::onHoldStarted,
                 onHoldDrag = controller::onHoldDragged,
                 onHoldEnd = controller::onHoldEnded,
+                zoom = controller.zoom,
+                panX = controller.panX,
+                panY = controller.panY,
+                onZoomGesture = controller::onZoomGesture,
+                onDoubleTap = controller::onZoomDoubleTapped,
             )
             controller.holdSpeed?.let { speed ->
                 HoldSpeedLabel(

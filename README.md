@@ -121,6 +121,9 @@ Tap the video to hide or show the controls. They also hide on their own after 5 
 | Gesture | What it does |
 |---|---|
 | Tap | Hide or show the controls, with a fade. They hide by themselves after 5 seconds of no interaction (configurable). |
+| Pinch | Zoom in or out, up to 8x. The point under your fingers stays in place. |
+| Drag while zoomed in | Move the picture around. |
+| Double tap | Zoom to 2x at the tapped point, or back to normal when already zoomed. |
 | Hold the right half | Play at 2x while you hold. A speed label shows at the top. |
 | Hold, then drag right | Raise the speed from 2x to 4x in 0.1 steps. Drag back left to lower it. Dragging about 30% of the screen width covers the whole range. |
 | Release | Return to the previous speed. A video that was paused pauses again. |
