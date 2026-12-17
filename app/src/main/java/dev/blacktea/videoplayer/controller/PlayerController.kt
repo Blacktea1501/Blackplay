@@ -44,7 +44,8 @@ class PlayerController(
         private set
     var speedMenuVisible by mutableStateOf(false)
         private set
-    var settingsMenuVisible by mutableStateOf(false)
+    /** True while the settings page (settings and video information) is open. */
+    var settingsVisible by mutableStateOf(false)
         private set
 
     /** True while a video waits for the storage permission. The view shows the system dialog. */
@@ -73,6 +74,7 @@ class PlayerController(
         scope.launch {
             while (isActive) {
                 if (controlsVisible && model.videoUri != null) model.refreshProgress()
+                if (settingsVisible && model.videoUri != null) model.refreshVideoInfo()
                 delay(PROGRESS_POLL_MS)
             }
         }
@@ -120,17 +122,14 @@ class PlayerController(
     }
 
     fun onSettingsButtonClicked() {
-        settingsMenuVisible = !settingsMenuVisible
+        settingsVisible = true
     }
 
-    fun onSettingsMenuDismissed() {
-        settingsMenuVisible = false
+    fun onSettingsClosed() {
+        settingsVisible = false
     }
 
-    fun onSkipSecondsSelected(seconds: Int) {
-        model.changeSkipSeconds(seconds)
-        settingsMenuVisible = false
-    }
+    fun onSkipSecondsSelected(seconds: Int) = model.changeSkipSeconds(seconds)
 
     fun onSpeedButtonClicked() {
         speedMenuVisible = !speedMenuVisible

@@ -7,24 +7,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
-/** The top bar: loop, speed, open another file, and the settings menu. Holds no state. */
+/** The top bar: loop, speed, open another file, and the settings button. Holds no state. */
 @Composable
 fun PlayerTopBar(
     looping: Boolean,
     playbackSpeed: Float,
     availableSpeeds: List<Float>,
     speedMenuVisible: Boolean,
-    skipSeconds: Int,
-    skipOptions: List<Int>,
-    settingsMenuVisible: Boolean,
     onLoopClick: () -> Unit,
     onSpeedButtonClick: () -> Unit,
     onSpeedSelected: (Float) -> Unit,
     onSpeedMenuDismiss: () -> Unit,
     onOpenClick: () -> Unit,
-    onSettingsButtonClick: () -> Unit,
-    onSkipSecondsSelected: (Int) -> Unit,
-    onSettingsMenuDismiss: () -> Unit,
+    onSettingsClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Row(
@@ -42,13 +37,6 @@ fun PlayerTopBar(
             onMenuDismiss = onSpeedMenuDismiss,
         )
         OpenButton(onClick = onOpenClick)
-        SettingsMenu(
-            skipSeconds = skipSeconds,
-            skipOptions = skipOptions,
-            menuVisible = settingsMenuVisible,
-            onButtonClick = onSettingsButtonClick,
-            onSkipSecondsSelected = onSkipSecondsSelected,
-            onMenuDismiss = onSettingsMenuDismiss,
-        )
+        SettingsButton(onClick = onSettingsClick)
     }
 }

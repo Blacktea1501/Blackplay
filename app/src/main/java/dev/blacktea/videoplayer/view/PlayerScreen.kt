@@ -27,7 +27,6 @@ import androidx.core.net.toUri
 import dev.blacktea.videoplayer.R
 import dev.blacktea.videoplayer.controller.PlayerController
 import dev.blacktea.videoplayer.model.PlayerModel
-import dev.blacktea.videoplayer.model.PlayerSettings
 import dev.blacktea.videoplayer.view.components.HoldSpeedLabel
 import dev.blacktea.videoplayer.view.components.OpenVideoPrompt
 import dev.blacktea.videoplayer.view.components.PlayerControls
@@ -101,17 +100,12 @@ fun PlayerScreen(
                     playbackSpeed = model.playbackSpeed,
                     availableSpeeds = PlayerModel.AVAILABLE_SPEEDS,
                     speedMenuVisible = controller.speedMenuVisible,
-                    skipSeconds = model.skipSeconds,
-                    skipOptions = PlayerSettings.SKIP_OPTIONS,
-                    settingsMenuVisible = controller.settingsMenuVisible,
                     onLoopClick = controller::onLoopClicked,
                     onSpeedButtonClick = controller::onSpeedButtonClicked,
                     onSpeedSelected = controller::onSpeedSelected,
                     onSpeedMenuDismiss = controller::onSpeedMenuDismissed,
                     onOpenClick = openPicker,
-                    onSettingsButtonClick = controller::onSettingsButtonClicked,
-                    onSkipSecondsSelected = controller::onSkipSecondsSelected,
-                    onSettingsMenuDismiss = controller::onSettingsMenuDismissed,
+                    onSettingsClick = controller::onSettingsButtonClicked,
                     modifier = Modifier
                         .align(Alignment.TopEnd)
                         .statusBarsPadding()
@@ -138,5 +132,7 @@ fun PlayerScreen(
                 )
             }
         }
+        // The video keeps playing underneath, so the live frame rate on the page is meaningful.
+        if (controller.settingsVisible) SettingsScreen(model = model, controller = controller)
     }
 }

@@ -112,7 +112,7 @@ Tap the video to hide or show the controls.
 | `Loop` (top bar) | Repeat the video. Filled white when on. |
 | Speed (top bar) | Pick 0.25x to 2x from a menu. |
 | `Open` (top bar) | Pick another video file. |
-| `⋮` (top bar) | Settings menu. Sets the skip interval: 5, 10, 15, 30 or 60 seconds. The choice is saved. |
+| `⋮` (top bar) | Opens the settings page, a scrolling list. Sets the skip interval (5, 10, 15, 30 or 60 seconds, saved) and shows video information: resolution, file and playing frame rate, dropped frames, codecs, decoder, bitrate, dynamic range, duration and audio details. Back returns to the player. |
 | Seek bar | Tap or drag to jump. While dragging, a preview frame and its time show above the bar. The video seeks when you let go. |
 | `-10` / `+10` | Skip back or forward by the skip interval (the number on the buttons). |
 | `‹` / `›` | Step one frame back or forward. Forward is fast; backward is slower because the decoder has to restart. |
