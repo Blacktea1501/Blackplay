@@ -1,4 +1,4 @@
-package dev.blacktea.videoplayer.player.ui
+package dev.blacktea.videoplayer.view.components
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource

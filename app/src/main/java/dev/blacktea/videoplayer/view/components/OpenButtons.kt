@@ -1,4 +1,4 @@
-package dev.blacktea.videoplayer.player.ui
+package dev.blacktea.videoplayer.view.components
 
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
@@ -6,7 +6,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import dev.blacktea.videoplayer.ui.theme.OverlayColor
+import dev.blacktea.videoplayer.view.theme.OverlayColor
 
 /** Small button shown over the video, to switch to another file. */
 @Composable

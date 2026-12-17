@@ -1,4 +1,4 @@
-package dev.blacktea.videoplayer.player.ui
+package dev.blacktea.videoplayer.view.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -20,7 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import dev.blacktea.videoplayer.ui.theme.OverlayColor
+import dev.blacktea.videoplayer.view.theme.OverlayColor
 
 @Composable
 fun StepButton(forward: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {

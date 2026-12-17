@@ -1,4 +1,4 @@
-package dev.blacktea.videoplayer.player.ui
+package dev.blacktea.videoplayer.view.components
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background

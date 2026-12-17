@@ -1,4 +1,4 @@
-package dev.blacktea.videoplayer.ui.theme
+package dev.blacktea.videoplayer.view.theme
 
 import androidx.compose.ui.graphics.Color
 

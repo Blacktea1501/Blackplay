@@ -1,4 +1,4 @@
-package dev.blacktea.videoplayer.player
+package dev.blacktea.videoplayer.model
 
 import android.media.MediaFormat
 import android.os.Handler

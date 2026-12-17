@@ -1,4 +1,4 @@
-package dev.blacktea.videoplayer.player.preview
+package dev.blacktea.videoplayer.model
 
 import android.content.Context
 import android.graphics.Bitmap
