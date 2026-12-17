@@ -2,6 +2,7 @@ package dev.blacktea.videoplayer.model
 
 import android.content.Context
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
 
@@ -18,9 +19,31 @@ class PlayerSettings(context: Context) {
         prefs.edit().putInt(KEY_SKIP_SECONDS, seconds).apply()
     }
 
+    /** Whether the controls hide themselves after a few seconds without interaction. */
+    var autoHideControls by mutableStateOf(prefs.getBoolean(KEY_AUTO_HIDE, true))
+        private set
+
+    fun changeAutoHideControls(enabled: Boolean) {
+        autoHideControls = enabled
+        prefs.edit().putBoolean(KEY_AUTO_HIDE, enabled).apply()
+    }
+
+    /** How many seconds without interaction before the controls hide. */
+    var autoHideSeconds by mutableIntStateOf(prefs.getInt(KEY_AUTO_HIDE_SECONDS, DEFAULT_AUTO_HIDE_SECONDS))
+        private set
+
+    fun changeAutoHideSeconds(seconds: Int) {
+        autoHideSeconds = seconds
+        prefs.edit().putInt(KEY_AUTO_HIDE_SECONDS, seconds).apply()
+    }
+
     companion object {
+        const val DEFAULT_AUTO_HIDE_SECONDS = 5
+        val AUTO_HIDE_OPTIONS = listOf(3, 5, 10, 15, 30)
         const val DEFAULT_SKIP_SECONDS = 10
         val SKIP_OPTIONS = listOf(5, 10, 15, 30, 60)
         private const val KEY_SKIP_SECONDS = "skip_seconds"
+        private const val KEY_AUTO_HIDE = "auto_hide_controls"
+        private const val KEY_AUTO_HIDE_SECONDS = "auto_hide_seconds"
     }
 }

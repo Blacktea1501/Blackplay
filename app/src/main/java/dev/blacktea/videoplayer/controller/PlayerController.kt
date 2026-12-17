@@ -16,9 +16,6 @@ import kotlinx.coroutines.launch
 
 private const val PROGRESS_POLL_MS = 100L
 
-/** The controls hide themselves after this long without any interaction. */
-private const val CONTROLS_AUTO_HIDE_MS = 5000L
-
 // Hold-to-fast-forward: starts at the base speed; dragging right raises it, in 0.1 steps, to the max.
 private const val HOLD_BASE_SPEED = 2f
 private const val HOLD_MAX_SPEED = 4f
@@ -93,8 +90,9 @@ class PlayerController(
 
     /** True once the user has left the controls alone long enough, and nothing is holding them open. */
     private fun isIdle(): Boolean {
+        if (!model.autoHideControls) return false
         val busy = scrubbing || speedMenuVisible || settingsVisible || holdSpeed != null
-        return !busy && SystemClock.elapsedRealtime() - lastInteractionMs >= CONTROLS_AUTO_HIDE_MS
+        return !busy && SystemClock.elapsedRealtime() - lastInteractionMs >= model.autoHideSeconds * 1000L
     }
 
     fun onVideoPicked(uri: Uri) {
@@ -163,6 +161,16 @@ class PlayerController(
     }
 
     fun onSkipSecondsSelected(seconds: Int) = model.changeSkipSeconds(seconds)
+
+    fun onAutoHideSecondsSelected(seconds: Int) {
+        model.changeAutoHideSeconds(seconds)
+        interacted()
+    }
+
+    fun onAutoHideToggled(enabled: Boolean) {
+        model.changeAutoHideControls(enabled)
+        interacted()
+    }
 
     fun onSpeedButtonClicked() {
         interacted()

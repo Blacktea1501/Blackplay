@@ -49,6 +49,8 @@ class PlayerModel(context: Context) {
         private set
     /** How far the skip buttons jump, in seconds. */
     val skipSeconds: Int get() = settings.skipSeconds
+    val autoHideControls: Boolean get() = settings.autoHideControls
+    val autoHideSeconds: Int get() = settings.autoHideSeconds
 
     var playbackSpeed by mutableFloatStateOf(DEFAULT_SPEED)
         private set
@@ -125,6 +127,10 @@ class PlayerModel(context: Context) {
     }
 
     fun changeSkipSeconds(seconds: Int) = settings.changeSkipSeconds(seconds)
+
+    fun changeAutoHideControls(enabled: Boolean) = settings.changeAutoHideControls(enabled)
+
+    fun changeAutoHideSeconds(seconds: Int) = settings.changeAutoHideSeconds(seconds)
 
     /** Jumps [deltaMs] from the current position, staying inside the video. */
     fun skipBy(deltaMs: Long) {

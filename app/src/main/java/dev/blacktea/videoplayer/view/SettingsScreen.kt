@@ -36,6 +36,7 @@ import dev.blacktea.videoplayer.util.formatTime
 import dev.blacktea.videoplayer.view.components.InfoRow
 import dev.blacktea.videoplayer.view.components.RadioRow
 import dev.blacktea.videoplayer.view.components.SettingsSectionHeader
+import dev.blacktea.videoplayer.view.components.SwitchRow
 
 /** The settings page: a scrolling list of settings, then information about the open video. */
 @Composable
@@ -61,6 +62,25 @@ fun SettingsScreen(model: PlayerModel, controller: PlayerController, modifier: M
         }
 
         LazyColumn {
+            item { SettingsSectionHeader("Controls") }
+            item {
+                SwitchRow(
+                    label = "Hide controls automatically",
+                    checked = model.autoHideControls,
+                    onCheckedChange = controller::onAutoHideToggled,
+                )
+            }
+            if (model.autoHideControls) {
+                item { SettingsSectionHeader("Hide controls after") }
+                items(PlayerSettings.AUTO_HIDE_OPTIONS) { seconds ->
+                    RadioRow(
+                        label = "$seconds seconds",
+                        selected = seconds == model.autoHideSeconds,
+                        onClick = { controller.onAutoHideSecondsSelected(seconds) },
+                    )
+                }
+            }
+
             item { SettingsSectionHeader("Skip interval") }
             items(PlayerSettings.SKIP_OPTIONS) { seconds ->
                 RadioRow(
