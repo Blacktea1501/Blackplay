@@ -1,0 +1,83 @@
+package dev.blacktea.videoplayer.controller
+
+import android.graphics.Bitmap
+import android.net.Uri
+import dev.blacktea.videoplayer.model.PlayerModel
+import dev.blacktea.videoplayer.model.VideoInfo
+
+/** A [PlayerModel] with no player behind it: plain fields the tests set, and a log of what the controller asked for. */
+class FakePlayerModel : PlayerModel {
+    override var hasVideo = true
+    override val videoUri: Uri? = null
+    override var isPlaying = true
+    override var positionMs = 0L
+    override var durationMs = 100_000L
+    override var playbackSpeed = 1f
+    override var isLooping = false
+    override var hasEnded = false
+    override val videoInfo: VideoInfo? = null
+    override var videoAspectRatio: Float? = 16f / 9f
+    override var skipSeconds = 10
+    override var autoHideControls = true
+    override var autoHideSeconds = 5
+    override var fadeControls = true
+
+    var playPauseToggles = 0
+    var loopToggles = 0
+    val seeks = mutableListOf<Long>()
+    val skips = mutableListOf<Long>()
+    val steps = mutableListOf<Boolean>()
+    var progressRefreshes = 0
+
+    override fun open(uri: Uri) = Unit
+
+    override fun togglePlayPause() {
+        playPauseToggles++
+        isPlaying = !isPlaying
+    }
+
+    override fun seekTo(positionMs: Long) {
+        seeks += positionMs
+    }
+
+    override fun skipBy(deltaMs: Long) {
+        skips += deltaMs
+    }
+
+    override fun changePlaybackSpeed(speed: Float) {
+        playbackSpeed = speed
+    }
+
+    override fun toggleLoop() {
+        loopToggles++
+        isLooping = !isLooping
+    }
+
+    override fun stepFrame(forward: Boolean) {
+        steps += forward
+    }
+
+    override fun changeSkipSeconds(seconds: Int) {
+        skipSeconds = seconds
+    }
+
+    override fun changeAutoHideControls(enabled: Boolean) {
+        autoHideControls = enabled
+    }
+
+    override fun changeAutoHideSeconds(seconds: Int) {
+        autoHideSeconds = seconds
+    }
+
+    override fun changeFadeControls(enabled: Boolean) {
+        fadeControls = enabled
+    }
+
+    override suspend fun previewFrameAt(positionMs: Long): Bitmap? = null
+
+    override fun refreshProgress() {
+        progressRefreshes++
+    }
+
+    override fun refreshVideoInfo() = Unit
+}

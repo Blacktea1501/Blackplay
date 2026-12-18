@@ -1,0 +1,117 @@
+package dev.blacktea.videoplayer.controller
+
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.currentTime
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class AutoHideTest {
+    private val model = FakePlayerModel()
+
+    /** A controller whose clock is the test's virtual time, so waiting costs nothing. */
+    private fun TestScope.newController() = PlayerController(model, backgroundScope, clock = { currentTime })
+
+    private suspend fun TestScope.waitMs(ms: Long) {
+        advanceTimeBy(ms)
+        runCurrent()
+    }
+
+    @Test
+    fun `controls hide after the idle time`() = runTest {
+        val controller = newController()
+        waitMs(4_900)
+        assertTrue(controller.controlsVisible)
+        waitMs(300)
+        assertFalse(controller.controlsVisible)
+    }
+
+    @Test
+    fun `uses the delay from the settings`() = runTest {
+        model.autoHideSeconds = 15
+        val controller = newController()
+        waitMs(14_900)
+        assertTrue(controller.controlsVisible)
+        waitMs(300)
+        assertFalse(controller.controlsVisible)
+    }
+
+    @Test
+    fun `controls stay when auto-hide is off`() = runTest {
+        model.autoHideControls = false
+        val controller = newController()
+        waitMs(60_000)
+        assertTrue(controller.controlsVisible)
+    }
+
+    @Test
+    fun `an interaction restarts the countdown`() = runTest {
+        val controller = newController()
+        waitMs(4_000)
+        controller.onLoopClicked()
+        waitMs(4_000)
+        assertTrue(controller.controlsVisible)
+        waitMs(1_200)
+        assertFalse(controller.controlsVisible)
+    }
+
+    @Test
+    fun `controls stay while the seek bar is dragged`() = runTest {
+        val controller = newController()
+        controller.onScrubStarted()
+        waitMs(20_000)
+        assertTrue(controller.controlsVisible)
+        controller.onScrubFinished()
+        waitMs(5_200)
+        assertFalse(controller.controlsVisible)
+    }
+
+    @Test
+    fun `controls stay while the speed menu is open`() = runTest {
+        val controller = newController()
+        controller.onSpeedButtonClicked()
+        waitMs(20_000)
+        assertTrue(controller.controlsVisible)
+    }
+
+    @Test
+    fun `controls stay while the settings page is open`() = runTest {
+        val controller = newController()
+        controller.onSettingsButtonClicked()
+        waitMs(20_000)
+        assertTrue(controller.controlsVisible)
+    }
+
+    @Test
+    fun `controls stay while the screen is held`() = runTest {
+        val controller = newController()
+        controller.onHoldStarted()
+        waitMs(20_000)
+        assertTrue(controller.controlsVisible)
+    }
+
+    @Test
+    fun `tapping the picture toggles the controls`() = runTest {
+        val controller = newController()
+        controller.onSurfaceTapped()
+        assertFalse(controller.controlsVisible)
+        controller.onSurfaceTapped()
+        assertTrue(controller.controlsVisible)
+    }
+
+    @Test
+    fun `progress is only refreshed while the controls are visible`() = runTest {
+        val controller = newController()
+        waitMs(1_000)
+        assertTrue(model.progressRefreshes > 0)
+        controller.onSurfaceTapped() // hidden
+        val before = model.progressRefreshes
+        waitMs(1_000)
+        assertTrue(model.progressRefreshes == before)
+    }
+}

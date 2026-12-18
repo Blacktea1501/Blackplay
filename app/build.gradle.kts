@@ -21,6 +21,10 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Lets Gradle measure which lines the unit tests run: createDebugUnitTestCoverageReport.
+            enableUnitTestCoverage = true
+        }
         release {
             isMinifyEnabled = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
@@ -52,12 +56,10 @@ dependencies {
 
     // Local unit tests: plain JVM, no device needed.
     testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
 
     // Instrumented tests: run on the emulator or a device.
-    androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.androidx.test.runner)
-    androidTestImplementation(libs.androidx.compose.ui.test.junit4)
-    debugImplementation(libs.androidx.compose.ui.test.manifest)
 }
 

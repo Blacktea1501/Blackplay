@@ -16,7 +16,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import dev.blacktea.videoplayer.controller.PlayerController
-import dev.blacktea.videoplayer.model.PlayerModel
+import dev.blacktea.videoplayer.model.ExoPlayerModel
 import dev.blacktea.videoplayer.view.PlayerScreen
 import dev.blacktea.videoplayer.view.theme.VideoplayerTheme
 import kotlinx.coroutines.CoroutineScope
@@ -66,7 +66,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun PlayerApp(externalVideoUri: Uri?, onExternalVideoOpened: () -> Unit) {
     val context = LocalContext.current
-    val model = remember { PlayerModel(context) }
+    val model = remember { ExoPlayerModel(context) }
     val scope = remember { CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate) }
     val controller = remember { PlayerController(model, scope) }
     DisposableEffect(Unit) {
@@ -77,6 +77,7 @@ private fun PlayerApp(externalVideoUri: Uri?, onExternalVideoOpened: () -> Unit)
     }
     PlayerScreen(
         model = model,
+        player = model.videoPlayer,
         controller = controller,
         externalVideoUri = externalVideoUri,
         onExternalVideoOpened = onExternalVideoOpened,

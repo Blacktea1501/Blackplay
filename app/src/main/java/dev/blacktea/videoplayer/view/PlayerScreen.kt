@@ -39,6 +39,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
+import androidx.media3.common.Player
 import dev.blacktea.videoplayer.R
 import dev.blacktea.videoplayer.controller.PlayerController
 import dev.blacktea.videoplayer.model.PlayerModel
@@ -56,6 +57,7 @@ private const val CONTROLS_FADE_OUT_MS = 800
 @Composable
 fun PlayerScreen(
     model: PlayerModel,
+    player: Player,
     controller: PlayerController,
     externalVideoUri: Uri? = null,
     onExternalVideoOpened: () -> Unit = {},
@@ -79,6 +81,8 @@ fun PlayerScreen(
         if (controller.permissionDenied) {
             Toast.makeText(context, R.string.storage_permission_needed, Toast.LENGTH_LONG).show()
             controller.onPermissionMessageShown()
+            // The request is over, so a later request for the same video is a new one.
+            onExternalVideoOpened()
         }
     }
     // Also keep videos opened some other way (e.g. from another app), so they survive recreation too.
@@ -113,7 +117,7 @@ fun PlayerScreen(
             OpenVideoPrompt(onClick = openPicker, modifier = Modifier.align(Alignment.Center))
         } else {
             VideoSurface(
-                player = model.videoPlayer,
+                player = player,
                 onTap = controller::onSurfaceTapped,
                 onHoldStart = controller::onHoldStarted,
                 onHoldDrag = controller::onHoldDragged,

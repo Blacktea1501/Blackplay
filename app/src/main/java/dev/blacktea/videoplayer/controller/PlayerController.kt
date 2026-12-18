@@ -38,6 +38,8 @@ private const val HOLD_DRAG_RANGE = 0.3f
 class PlayerController(
     private val model: PlayerModel,
     private val scope: CoroutineScope,
+    /** The time in milliseconds, for the auto-hide countdown. Tests pass their own. */
+    private val clock: () -> Long = SystemClock::elapsedRealtime,
 ) {
     var controlsVisible by mutableStateOf(true)
         private set
@@ -79,18 +81,18 @@ class PlayerController(
     private var uriWaitingForPermission: Uri? = null
     private var speedBeforeHold = 1f
     private var wasPausedBeforeHold = false
-    private var lastInteractionMs = SystemClock.elapsedRealtime()
+    private var lastInteractionMs = clock()
 
     /**
      * Whether the status bar (clock, battery) and navigation bar should be hidden: while a video
      * is open, except on the settings page. A swipe from the screen edge shows them for a moment.
      */
     val systemBarsHidden: Boolean
-        get() = model.videoUri != null && !settingsVisible
+        get() = model.hasVideo && !settingsVisible
 
     /** Whether the screen should stay on: while a video is open, so no screen saver or timeout interrupts it. */
     val keepScreenOn: Boolean
-        get() = model.videoUri != null
+        get() = model.hasVideo
 
     /** The position the seek bar should show: the drag position while dragging. */
     val displayedPositionMs: Long
@@ -100,9 +102,9 @@ class PlayerController(
         // Keeps the model's position current, but only while someone can see it.
         scope.launch {
             while (isActive) {
-                if (controlsVisible && model.videoUri != null) model.refreshProgress()
+                if (controlsVisible && model.hasVideo) model.refreshProgress()
                 if (controlsVisible && isIdle()) controlsVisible = false
-                if (settingsVisible && model.videoUri != null) model.refreshVideoInfo()
+                if (settingsVisible && model.hasVideo) model.refreshVideoInfo()
                 delay(PROGRESS_POLL_MS)
             }
         }
@@ -110,14 +112,14 @@ class PlayerController(
 
     /** Restarts the auto-hide countdown. Every user action calls this. */
     private fun interacted() {
-        lastInteractionMs = SystemClock.elapsedRealtime()
+        lastInteractionMs = clock()
     }
 
     /** True once the user has left the controls alone long enough, and nothing is holding them open. */
     private fun isIdle(): Boolean {
         if (!model.autoHideControls) return false
         val busy = scrubbing || speedMenuVisible || settingsVisible || holdSpeed != null
-        return !busy && SystemClock.elapsedRealtime() - lastInteractionMs >= model.autoHideSeconds * 1000L
+        return !busy && clock() - lastInteractionMs >= model.autoHideSeconds * 1000L
     }
 
     fun onVideoPicked(uri: Uri) {

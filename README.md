@@ -105,17 +105,46 @@ To only build the APK, run `.\gradlew.bat assembleDebug`. It is written to `app/
 
 ## Tests
 
-Tests use JUnit 4. Compose UI tests use the Compose test rule.
+Tests use JUnit 4. They cover the business logic, not the screens: the controller (auto-hide, hold speed, zoom, skip, seek bar), the formatting helpers and the saved settings. Drawing code is left out.
 
 | Kind | Where | Runs on | Command |
 |---|---|---|---|
 | Unit tests | `app/src/test/` | The computer (JVM), no device needed | `.\gradlew.bat testDebugUnitTest` |
 | Instrumented tests | `app/src/androidTest/` | The emulator or a connected phone | `.\gradlew.bat connectedDebugAndroidTest` |
 
+The controller tests run against `FakePlayerModel`, a stand-in for the real model, so they need no ExoPlayer. Time is virtual, so waiting 5 seconds in a test takes no time.
+
 Reports are written to `app/build/reports/tests/testDebugUnitTest` and `app/build/reports/androidTests/connected`.
 Running the instrumented tests removes the app from the device afterwards, so run `.\gradlew.bat installDebug` again to use it.
 
-Put pure logic (formatting, math) in unit tests. Put anything that needs a `Context` or the screen in instrumented tests.
+Put pure logic in unit tests. Put anything that needs a `Context` (such as saved settings) in instrumented tests.
+
+### Coverage
+
+Line coverage of the unit tests, measured with JaCoCo:
+
+| Package | Lines covered | Coverage |
+|---|---|---|
+| `controller` | 133 / 160 | 83% |
+| `util` | 34 / 44 | 77% |
+| `model` | 2 / 219 | 1% |
+| `view` (all) | 0 / 589 | 0% |
+| **All** | **169 / 1051** | **16%** |
+
+The business logic in `controller` and `util` is well covered (82% together). `model` is mostly code that talks to ExoPlayer, and `view` is drawing code, so neither is unit tested on purpose. The saved settings in `model` are covered by instrumented tests, which this report does not include.
+
+These numbers are from the day this section was written. To measure the current state:
+
+```powershell
+.\gradlew.bat createDebugUnitTestCoverageReport
+python scripts/coverage_summary.py
+```
+
+The HTML report, with every line colored covered or not, is at `app/build/reports/coverage/test/debug/index.html`. GitHub Actions shows the same table in each run's summary and attaches the report as `coverage-report`.
+
+### Continuous integration
+
+GitHub Actions runs the unit tests on every push to `main` and on every pull request (`.github/workflows/unit-tests.yml`). If a run fails, the test report is attached to it as `unit-test-report`.
 
 ## Controls and gestures
 
@@ -152,7 +181,7 @@ The app follows Model-View-Controller. Source is in `app/src/main/java/dev/black
 
 | Layer | Package | Role |
 |---|---|---|
-| Model | `model/` | Playback state and operations. `PlayerModel` owns the ExoPlayer, `FrameStepper` and `FramePreviewLoader`. |
+| Model | `model/` | Playback state and operations. `PlayerModel` is the interface the controller uses; `ExoPlayerModel` implements it and owns the ExoPlayer, `FrameStepper` and `FramePreviewLoader`. |
 | View | `view/` | Compose UI. `PlayerScreen` draws the state; `view/components/` holds stateless widgets. |
 | Controller | `controller/` | `PlayerController` turns user actions into model changes and holds interaction state (controls shown, seek bar drag, preview frame). |
 
