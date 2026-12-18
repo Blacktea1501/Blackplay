@@ -16,8 +16,11 @@ import androidx.media3.exoplayer.analytics.AnalyticsListener
  */
 class ExoPlayerModel(context: Context) : PlayerModel {
     private val appContext = context.applicationContext
-    private val exoPlayer = ExoPlayer.Builder(appContext).build()
-    private val stepper = FrameStepper(exoPlayer)
+    /** The player, read-only for the view to render its picture. Inside this class it is the full [ExoPlayer]. */
+    val videoPlayer: Player
+        field = ExoPlayer.Builder(appContext).build()
+
+    private val stepper = FrameStepper(videoPlayer)
     private val settings = PlayerSettings(appContext)
     private var decoderName: String? = null
 
@@ -26,13 +29,10 @@ class ExoPlayerModel(context: Context) : PlayerModel {
     private var lastSampleMs = 0L
     private var renderedFps = 0f
 
-    /** The player, read-only, for the view to render its picture. */
-    val videoPlayer: Player get() = exoPlayer
-
     /** Width divided by height of the picture as shown, or null until the video size is known. */
     override val videoAspectRatio: Float?
         get() {
-            val size = exoPlayer.videoSize
+            val size = videoPlayer.videoSize
             if (size.width == 0 || size.height == 0) return null
             return size.width * size.pixelWidthHeightRatio / size.height
         }
@@ -82,8 +82,8 @@ class ExoPlayerModel(context: Context) : PlayerModel {
     }
 
     init {
-        exoPlayer.addListener(playerListener)
-        exoPlayer.addAnalyticsListener(object : AnalyticsListener {
+        videoPlayer.addListener(playerListener)
+        videoPlayer.addAnalyticsListener(object : AnalyticsListener {
             override fun onVideoDecoderInitialized(
                 eventTime: AnalyticsListener.EventTime,
                 decoderName: String,
@@ -101,15 +101,15 @@ class ExoPlayerModel(context: Context) : PlayerModel {
         videoUri = uri
         positionMs = 0L
         durationMs = 0L
-        exoPlayer.setMediaItem(MediaItem.fromUri(uri))
-        exoPlayer.prepare()
-        exoPlayer.playWhenReady = true
+        videoPlayer.setMediaItem(MediaItem.fromUri(uri))
+        videoPlayer.prepare()
+        videoPlayer.playWhenReady = true
     }
 
     override fun close() {
         stepper.cancelPendingSteps()
-        exoPlayer.stop()
-        exoPlayer.clearMediaItems()
+        videoPlayer.stop()
+        videoPlayer.clearMediaItems()
         videoUri = null
         videoInfo = null
         positionMs = 0L
@@ -119,20 +119,20 @@ class ExoPlayerModel(context: Context) : PlayerModel {
 
     override fun togglePlayPause() {
         when {
-            isPlaying -> exoPlayer.pause()
+            isPlaying -> videoPlayer.pause()
             // Pressing play on a finished video starts it again from the beginning.
-            exoPlayer.playbackState == Player.STATE_ENDED -> {
+            videoPlayer.playbackState == Player.STATE_ENDED -> {
                 seekTo(0L)
-                exoPlayer.play()
+                videoPlayer.play()
             }
-            else -> exoPlayer.play()
+            else -> videoPlayer.play()
         }
     }
 
     override fun seekTo(positionMs: Long) {
         stepper.cancelPendingSteps()
         this.positionMs = positionMs
-        exoPlayer.seekTo(positionMs)
+        videoPlayer.seekTo(positionMs)
     }
 
     override fun changeSkipSeconds(seconds: Int) = settings.changeSkipSeconds(seconds)
@@ -147,16 +147,16 @@ class ExoPlayerModel(context: Context) : PlayerModel {
 
     /** Jumps [deltaMs] from the current position, staying inside the video. */
     override fun skipBy(deltaMs: Long) {
-        val end = exoPlayer.duration.takeIf { it != C.TIME_UNSET } ?: Long.MAX_VALUE
-        seekTo((exoPlayer.currentPosition + deltaMs).coerceIn(0L, end))
+        val end = videoPlayer.duration.takeIf { it != C.TIME_UNSET } ?: Long.MAX_VALUE
+        seekTo((videoPlayer.currentPosition + deltaMs).coerceIn(0L, end))
     }
 
     override fun changePlaybackSpeed(speed: Float) {
-        exoPlayer.setPlaybackSpeed(speed)
+        videoPlayer.setPlaybackSpeed(speed)
     }
 
     override fun toggleLoop() {
-        exoPlayer.repeatMode = if (isLooping) Player.REPEAT_MODE_OFF else Player.REPEAT_MODE_ONE
+        videoPlayer.repeatMode = if (isLooping) Player.REPEAT_MODE_OFF else Player.REPEAT_MODE_ONE
     }
 
     override fun stepFrame(forward: Boolean) = stepper.step(forward)
@@ -164,25 +164,24 @@ class ExoPlayerModel(context: Context) : PlayerModel {
     override fun changeScrubbingMode(enabled: Boolean) {
         if (enabled) {
             // Tuned for a dragged seek bar: no audio, no waiting for frames that will be replaced.
-            exoPlayer.setScrubbingModeParameters(
+            videoPlayer.scrubbingModeParameters =
                 ScrubbingModeParameters.Builder()
                     .setDisabledTrackTypes(setOf(C.TRACK_TYPE_AUDIO))
                     .setShouldIncreaseCodecOperatingRate(true)
                     .setAllowSkippingMediaCodecFlush(true)
                     .setAllowSkippingKeyFrameReset(true)
                     .setUseDecodeOnlyFlag(true)
-                    .build(),
-            )
+                    .build()
         }
-        exoPlayer.setScrubbingModeEnabled(enabled)
+        videoPlayer.isScrubbingModeEnabled = enabled
         // Scrubbing seeks land on the nearest keyframe. Frame-exact again once it ends.
-        exoPlayer.setSeekParameters(if (enabled) SeekParameters.CLOSEST_SYNC else SeekParameters.EXACT)
+        videoPlayer.setSeekParameters(if (enabled) SeekParameters.CLOSEST_SYNC else SeekParameters.EXACT)
     }
 
     /** Copies the engine's position and duration into the observable state. */
     override fun refreshProgress() {
-        positionMs = exoPlayer.currentPosition
-        durationMs = exoPlayer.duration.takeIf { it != C.TIME_UNSET } ?: 0L
+        positionMs = videoPlayer.currentPosition
+        durationMs = videoPlayer.duration.takeIf { it != C.TIME_UNSET } ?: 0L
     }
 
     private companion object {
@@ -191,13 +190,13 @@ class ExoPlayerModel(context: Context) : PlayerModel {
 
     /** Reads the video's details and the real frame rate from the player. Cheap enough to call often. */
     override fun refreshVideoInfo() {
-        val video = exoPlayer.videoFormat
+        val video = videoPlayer.videoFormat
         if (video == null) {
             videoInfo = null
             return
         }
-        val audio = exoPlayer.audioFormat
-        val counters = exoPlayer.videoDecoderCounters?.also { it.ensureUpdated() }
+        val audio = videoPlayer.audioFormat
+        val counters = videoPlayer.videoDecoderCounters?.also { it.ensureUpdated() }
 
         val now = SystemClock.elapsedRealtime()
         val rendered = counters?.renderedOutputBufferCount ?: 0
@@ -233,7 +232,7 @@ class ExoPlayerModel(context: Context) : PlayerModel {
     }
 
     fun release() {
-        exoPlayer.removeListener(playerListener)
-        exoPlayer.release()
+        videoPlayer.removeListener(playerListener)
+        videoPlayer.release()
     }
 }

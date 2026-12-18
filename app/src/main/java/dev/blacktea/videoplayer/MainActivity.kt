@@ -46,13 +46,13 @@ class MainActivity : ComponentActivity() {
     // Called instead of onCreate when the app is already open and another app opens a video in it.
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        setIntent(intent)
+        this.intent = intent
         readVideoFrom(intent)
     }
 
     private fun forgetExternalVideo() {
         externalVideoUri = null
-        setIntent(Intent())
+        intent = Intent()
     }
 
     private fun readVideoFrom(intent: Intent) {
