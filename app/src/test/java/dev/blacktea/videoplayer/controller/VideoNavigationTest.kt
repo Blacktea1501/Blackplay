@@ -127,3 +127,26 @@ class VideoNavigationTest {
         assertFalse(controller.libraryRequested)
     }
 }
+
+/** What the player does when videos are deleted from the library. */
+class VideosRemovedTest {
+    private val model = FakePlayerModel()
+
+    private fun TestScope.newController() = PlayerController(model, backgroundScope, clock = { 0L }, playlist = { emptyList() })
+
+    @Test
+    fun `the open video closes when it was trashed`() = runTest {
+        val controller = newController()
+        model.videoId = 2
+        controller.onVideosRemoved(setOf(1L, 2L))
+        assertFalse(model.hasVideo)
+    }
+
+    @Test
+    fun `the open video stays when another one was trashed`() = runTest {
+        val controller = newController()
+        model.videoId = 3
+        controller.onVideosRemoved(setOf(1L, 2L))
+        assertTrue(model.hasVideo)
+    }
+}

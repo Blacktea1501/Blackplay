@@ -19,6 +19,8 @@ data class VideoItem(
     val height: Int,
     /** The name of the folder the file is in, e.g. "Movies". */
     val folder: String,
+    /** The folder's path inside the storage, e.g. "Movies/Holiday/". Empty when Android does not tell (before Android 10). */
+    val relativePath: String = "",
 ) {
     /** The link ExoPlayer opens. Built on demand, so the data class can be created without Android. */
     val uri: Uri get() = ContentUris.withAppendedId(videoCollectionUri(), id)

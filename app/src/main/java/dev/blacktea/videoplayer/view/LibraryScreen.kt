@@ -1,6 +1,11 @@
 package dev.blacktea.videoplayer.view
 
+import android.app.Activity
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.IntentSenderRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -15,6 +20,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -44,6 +50,9 @@ fun LibraryScreen(
 ) {
     // Back from a folder goes up to the folders. Registered here, so it wins over the player's back handlers.
     BackHandler(enabled = controller.folder != null, onBack = controller::onFolderClosed)
+    // Back while videos are picked only cancels the picking. Registered last, so it wins over the folder one.
+    BackHandler(enabled = controller.selecting, onBack = controller::onSelectionCleared)
+    ChangeRequestEffects(controller)
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -52,7 +61,29 @@ fun LibraryScreen(
             .displayCutoutPadding()
             .imePadding(),
     ) {
-        SearchBar(controller = controller, onBack = if (controller.folder != null) controller::onFolderClosed else onClose)
+        if (controller.selecting) {
+            SelectionBar(
+                countText = "${controller.selectedIds.size} selected",
+                allSelected = controller.videos.all { it.id in controller.selectedIds },
+                onClose = controller::onSelectionCleared,
+                onSelectAll = controller::onSelectAllClicked,
+                onMove = controller::onMoveClicked,
+                onDelete = controller::onDeleteClicked,
+            )
+        } else {
+            SearchBar(controller = controller, onBack = if (controller.folder != null) controller::onFolderClosed else onClose)
+        }
+        if (controller.moveDialogVisible) {
+            val destinations = controller.moveDestinations
+            MoveFolderDialog(
+                folders = destinations.map { FolderOption(it.label, controller.destinationDetails(it)) },
+                nameState = controller.newFolderState,
+                canCreate = controller.canCreateFolder,
+                onFolderChosen = { controller.onMoveDestinationChosen(destinations[it]) },
+                onCreate = controller::onNewFolderConfirmed,
+                onDismiss = controller::onMoveDialogDismissed,
+            )
+        }
         val header: @Composable () -> Unit = { LibraryHeader(controller = controller, onClose = onClose, onBrowseFiles = onBrowseFiles) }
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
             when {
@@ -88,7 +119,7 @@ fun LibraryScreen(
                 }
                 // A new grid for each level, so every folder opens at its top.
                 else -> key(controller.folder, controller.showingFolders) {
-                    LibraryGrid(controller = controller, header = header) {
+                    LibraryGrid(controller = controller, header = header, dragSelectVideos = !controller.showingFolders && controller.canSelect) {
                         if (controller.showingFolders) {
                             items(controller.folderItems, key = { "folder:${it.name}" }) { folder ->
                                 FolderCard(
@@ -105,13 +136,38 @@ fun LibraryScreen(
                                     durationText = formatTime(video.durationMs),
                                     details = formatVideoDetails(video.width, video.height, video.sizeBytes),
                                     loadThumbnail = { controller.thumbnailFor(video) },
-                                    onClick = { onOpenVideo(video) },
+                                    onClick = { if (controller.onVideoClicked(video)) onOpenVideo(video) },
+                                    selecting = controller.selecting,
+                                    selected = video.id in controller.selectedIds,
                                 )
                             }
                         }
                     }
                 }
             }
+        }
+    }
+}
+
+/**
+ * Platform glue only: shows Android's permission dialog for a waiting move or delete, tells the
+ * controller the answer, and shows the controller's notes as toasts. The controller decides everything else.
+ */
+@Composable
+private fun ChangeRequestEffects(controller: LibraryController) {
+    val context = LocalContext.current
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
+        controller.onRequestResult(result.resultCode == Activity.RESULT_OK)
+    }
+    LaunchedEffect(controller.request) {
+        if (controller.request == null) return@LaunchedEffect
+        val sender = controller.requestSender()
+        if (sender != null) launcher.launch(IntentSenderRequest.Builder(sender).build()) else controller.onRequestResult(false)
+    }
+    LaunchedEffect(controller.message) {
+        controller.message?.let {
+            Toast.makeText(context, it, Toast.LENGTH_LONG).show()
+            controller.onMessageShown()
         }
     }
 }
@@ -270,7 +326,12 @@ private fun SortMenu(controller: LibraryController, button: @Composable () -> Un
 
 /** The grid under the search box. Its first item is [header]; [content] adds the cards. */
 @Composable
-private fun LibraryGrid(controller: LibraryController, header: @Composable () -> Unit, content: LazyGridScope.() -> Unit) {
+private fun LibraryGrid(
+    controller: LibraryController,
+    header: @Composable () -> Unit,
+    dragSelectVideos: Boolean,
+    content: LazyGridScope.() -> Unit,
+) {
     val navigationBarHeight = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val gridState = rememberLazyGridState()
     // The grid only reports where it is; the controller decides when the header counts as scrolled away.
@@ -285,7 +346,7 @@ private fun LibraryGrid(controller: LibraryController, header: @Composable () ->
         contentPadding = PaddingValues(start = GRID_SIDE_PADDING, end = GRID_SIDE_PADDING, top = 0.dp, bottom = 16.dp + navigationBarHeight),
         horizontalArrangement = Arrangement.spacedBy(14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize().dragSelect(gridState, enabled = dragSelectVideos) { key -> (key as? Long)?.let(controller::onVideoHeld) },
     ) {
         // Item 0, as the controller expects. It spans every column and ignores the grid's side padding.
         item(key = HEADER_KEY, span = { GridItemSpan(maxLineSpan) }) {

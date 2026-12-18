@@ -199,6 +199,12 @@ class PlayerController(
         permissionRequested = true
     }
 
+    /** Videos went to the trash. If the open one is among them, it closes and the library shows. */
+    fun onVideosRemoved(ids: Set<Long>) {
+        val open = model.videoId ?: return
+        if (open in ids) onBackPressed()
+    }
+
     /** Back while a video is on screen: the video closes and the library shows. */
     fun onBackPressed() {
         if (!model.hasVideo) return

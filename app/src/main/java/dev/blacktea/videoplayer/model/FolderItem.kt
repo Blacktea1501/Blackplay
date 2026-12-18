@@ -9,4 +9,7 @@ data class FolderItem(
     val videoCount: Int,
     /** The video whose picture stands for the folder: the newest one. */
     val cover: VideoItem,
-)
+) {
+    /** Where the folder is in the storage, e.g. "Movies/Holiday/", taken from the cover video. Empty when unknown. */
+    val path: String get() = cover.relativePath
+}

@@ -1,6 +1,8 @@
 package dev.blacktea.videoplayer.model
 
+import android.content.ContentValues
 import android.content.Context
+import android.content.IntentSender
 import android.graphics.Bitmap
 import android.os.Build
 import android.provider.MediaStore
@@ -24,16 +26,19 @@ class MediaStoreVideoLibrary(context: Context) : VideoLibrary {
     }
 
     override suspend fun loadVideos(): List<VideoItem> = withContext(Dispatchers.IO) {
-        val columns = arrayOf(
-            MediaStore.Video.Media._ID,
-            MediaStore.Video.Media.DISPLAY_NAME,
-            MediaStore.Video.Media.DURATION,
-            MediaStore.Video.Media.SIZE,
-            MediaStore.Video.Media.DATE_ADDED,
-            MediaStore.Video.Media.WIDTH,
-            MediaStore.Video.Media.HEIGHT,
-            MediaStore.Video.Media.BUCKET_DISPLAY_NAME,
-        )
+        // The folder path column exists from Android 10.
+        val hasPath = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
+        val columns = buildList {
+            add(MediaStore.Video.Media._ID)
+            add(MediaStore.Video.Media.DISPLAY_NAME)
+            add(MediaStore.Video.Media.DURATION)
+            add(MediaStore.Video.Media.SIZE)
+            add(MediaStore.Video.Media.DATE_ADDED)
+            add(MediaStore.Video.Media.WIDTH)
+            add(MediaStore.Video.Media.HEIGHT)
+            add(MediaStore.Video.Media.BUCKET_DISPLAY_NAME)
+            if (hasPath) add(MediaStore.MediaColumns.RELATIVE_PATH)
+        }.toTypedArray()
         val videos = mutableListOf<VideoItem>()
         try {
             resolver.query(videoCollectionUri(), columns, null, null, null)?.use { cursor ->
@@ -45,6 +50,7 @@ class MediaStoreVideoLibrary(context: Context) : VideoLibrary {
                 val width = cursor.getColumnIndexOrThrow(MediaStore.Video.Media.WIDTH)
                 val height = cursor.getColumnIndexOrThrow(MediaStore.Video.Media.HEIGHT)
                 val folder = cursor.getColumnIndexOrThrow(MediaStore.Video.Media.BUCKET_DISPLAY_NAME)
+                val path = if (hasPath) cursor.getColumnIndexOrThrow(MediaStore.MediaColumns.RELATIVE_PATH) else -1
                 while (cursor.moveToNext()) {
                     videos += VideoItem(
                         id = cursor.getLong(id),
@@ -55,6 +61,7 @@ class MediaStoreVideoLibrary(context: Context) : VideoLibrary {
                         width = cursor.getInt(width),
                         height = cursor.getInt(height),
                         folder = cursor.getString(folder) ?: "",
+                        relativePath = if (path >= 0) cursor.getString(path) ?: "" else "",
                     )
                 }
             }
@@ -62,6 +69,35 @@ class MediaStoreVideoLibrary(context: Context) : VideoLibrary {
             // The permission was taken away while the app runs: show an empty library.
         }
         videos
+    }
+
+    override val canManage: Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
+
+    override fun trashRequest(videos: List<VideoItem>): IntentSender? =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && videos.isNotEmpty()) {
+            MediaStore.createTrashRequest(resolver, videos.map { it.uri }, true).intentSender
+        } else {
+            null
+        }
+
+    override fun writeRequest(videos: List<VideoItem>): IntentSender? =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && videos.isNotEmpty()) {
+            MediaStore.createWriteRequest(resolver, videos.map { it.uri }).intentSender
+        } else {
+            null
+        }
+
+    override suspend fun move(videos: List<VideoItem>, relativePath: String): Int = withContext(Dispatchers.IO) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return@withContext 0
+        val values = ContentValues().apply { put(MediaStore.MediaColumns.RELATIVE_PATH, relativePath) }
+        videos.count { video ->
+            try {
+                resolver.update(video.uri, values, null, null) > 0
+            } catch (e: Exception) {
+                // Android refuses folders that videos may not live in, and files it may not change.
+                false
+            }
+        }
     }
 
     override suspend fun thumbnailFor(video: VideoItem): Bitmap? {

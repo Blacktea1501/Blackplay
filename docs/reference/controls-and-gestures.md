@@ -40,7 +40,7 @@ Start the hold a little left of the right edge, so the finger has room to drag r
 
 ## Opening videos
 
-- The library is the home screen: a searchable grid of the videos on the device. See [Library](../features/library.md).
+- The library is the home screen: a searchable grid of the videos on the device. Holding a video card starts select mode, with Move and Delete. See [Library](../features/library.md).
 - Back (the back gesture) closes the video and shows the library. In the library over a video it returns to the video, and on the settings page it returns to the player.
 - The app is offered in Android's "Open with" list for videos. See [Open with and permissions](../features/open-with-and-permissions.md).
 

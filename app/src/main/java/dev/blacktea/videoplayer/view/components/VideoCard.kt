@@ -3,8 +3,10 @@ package dev.blacktea.videoplayer.view.components
 import android.graphics.Bitmap
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -19,6 +21,7 @@ import dev.blacktea.videoplayer.view.theme.LibraryCardColor
 /**
  * One video in the library grid: its picture with the length in a corner, then the title and details.
  * The picture is loaded on demand by [loadThumbnail], so a long list only loads what is on screen.
+ * While videos are being picked ([selecting]) every card shows a round mark, filled with a tick when [selected].
  */
 @Composable
 fun VideoCard(
@@ -28,6 +31,8 @@ fun VideoCard(
     loadThumbnail: suspend () -> Bitmap?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    selecting: Boolean = false,
+    selected: Boolean = false,
 ) {
     val thumbnail by produceState<Bitmap?>(initialValue = null, key1 = title, key2 = durationText) {
         value = loadThumbnail()
@@ -60,6 +65,8 @@ fun VideoCard(
                     modifier = Modifier.align(Alignment.Center).size(40.dp),
                 )
             }
+            if (selected) Box(modifier = Modifier.fillMaxSize().background(Color.White.copy(alpha = 0.22f)))
+            if (selecting) SelectionMark(selected = selected, modifier = Modifier.align(Alignment.TopStart).padding(8.dp))
             if (durationText.isNotEmpty()) {
                 Text(
                     text = durationText,
@@ -92,5 +99,20 @@ fun VideoCard(
                 modifier = Modifier.padding(start = 2.dp, end = 2.dp, top = 2.dp, bottom = 4.dp),
             )
         }
+    }
+}
+
+/** The round mark in the corner of a card while videos are being picked. */
+@Composable
+private fun SelectionMark(selected: Boolean, modifier: Modifier = Modifier) {
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = modifier
+            .size(24.dp)
+            .clip(CircleShape)
+            .background(if (selected) Color.White else Color.Black.copy(alpha = 0.45f))
+            .border(2.dp, Color.White, CircleShape),
+    ) {
+        if (selected) Icon(Icons.Filled.Check, contentDescription = "Selected", tint = Color.Black, modifier = Modifier.size(16.dp))
     }
 }

@@ -38,6 +38,9 @@ All in [`view/components/`](../../app/src/main/java/dev/blacktea/videoplayer/vie
 | `OpenButton` | OpenButtons.kt | The `Library` button in the top bar. |
 | `VideoCard` | VideoCard.kt | One video in the library grid: thumbnail, length, title, details. |
 | `LibrarySearchField`, `LibraryMessage` | LibraryControls.kt | The search box and the empty-state message. |
+| `SelectionBar` | SelectionBar.kt | The bar that replaces the search row while videos are picked: close, count, All/None, Move, Delete. |
+| `dragSelect` | DragSelect.kt | A modifier for the library grid: hold and drag across cards to pick them. |
+| `MoveFolderDialog` | MoveFolderDialog.kt | The `Move to` dialog: folders to choose from and a field for a new one. |
 | `FolderCard` | FolderCard.kt | A folder in the library grid: a stacked picture, the name and the video count. |
 | `SettingsButton` | SettingsButton.kt | The three-dot button. |
 | `SettingsSectionHeader`, `InfoRow`, `RadioRow`, `SwitchRow` | SettingsRows.kt | Rows of the settings page. |

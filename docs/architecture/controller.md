@@ -2,7 +2,7 @@
 
 [Docs home](../README.md) › Architecture › Controller
 
-There are two controllers. `LibraryController` ([LibraryController.kt](../../app/src/main/java/dev/blacktea/videoplayer/controller/LibraryController.kt)) runs the [library](../features/library.md): it loads the list and works out which videos to show for the search, folder and sort order. The rest of this page is about `PlayerController` in [PlayerController.kt](../../app/src/main/java/dev/blacktea/videoplayer/controller/PlayerController.kt). It turns user actions into changes on the [model](model.md) and holds the state of the interaction, which belongs to neither the video nor the drawing code.
+There are two controllers. `LibraryController` ([LibraryController.kt](../../app/src/main/java/dev/blacktea/videoplayer/controller/LibraryController.kt)) runs the [library](../features/library.md): it loads the list, works out which videos to show for the search, folder and sort order, and runs select mode with move and delete. The rest of this page is about `PlayerController` in [PlayerController.kt](../../app/src/main/java/dev/blacktea/videoplayer/controller/PlayerController.kt). It turns user actions into changes on the [model](model.md) and holds the state of the interaction, which belongs to neither the video nor the drawing code.
 
 ```kotlin
 PlayerController(
@@ -48,7 +48,7 @@ The view calls these. Each starts with `on` and is named after the user's action
 | Group | Functions |
 |---|---|
 | Opening | `onVideoPicked`, `onExternalVideoReceived`, `onPermissionResult`, `onPermissionMessageShown`, `onAppStarted` |
-| Library | `onLibraryClicked`, `onLibraryClosed`, `onBrowseFilesClicked`, `onPickerLaunched`, `onAllowAccessClicked`, `onBackPressed` |
+| Library | `onLibraryClicked`, `onLibraryClosed`, `onBrowseFilesClicked`, `onPickerLaunched`, `onAllowAccessClicked`, `onBackPressed`, `onVideosRemoved` (closes the open video when the library trashed it) |
 | Surface | `onSurfaceTapped`, `onZoomGesture`, `onZoomDoubleTapped`, `onHoldStarted`, `onHoldDragged`, `onHoldEnded` |
 | Buttons | `onPlayPauseClicked`, `onLoopClicked`, `onStepClicked`, `onSkipClicked`, `onPreviousClicked`, `onNextClicked`, `onSettingsButtonClicked`, `onSettingsClosed` |
 | Speed menu | `onSpeedButtonClicked`, `onSpeedMenuDismissed`, `onSpeedSelected` |

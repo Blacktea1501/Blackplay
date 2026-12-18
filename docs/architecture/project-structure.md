@@ -27,7 +27,7 @@ Use this page to find the file for a thing. For how the pieces fit together, rea
 | `model/VideoInfo.kt` | Model | Data for the [settings page](../features/settings-and-video-info.md). |
 | `model/VideoItem.kt`, `model/VideoLibrary.kt`, `model/MediaStoreVideoLibrary.kt` | Model | The [library](../features/library.md): one video, the interface, and the MediaStore implementation with thumbnails. |
 | `controller/PlayerController.kt` | Controller | All user actions and interaction state. See [Controller](controller.md). |
-| `controller/LibraryController.kt` | Controller | Library list, search, folder and sort. |
+| `controller/LibraryController.kt`, `controller/LibraryRequest.kt` | Controller | Library list, search, folder and sort; select mode, move and delete. |
 | `view/PlayerScreen.kt` | View | The main screen. See [View](view.md). |
 | `view/LibraryScreen.kt` | View | The video gallery. |
 | `view/SettingsScreen.kt` | View | The settings page. |
