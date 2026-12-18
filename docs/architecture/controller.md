@@ -25,6 +25,7 @@ Observable from views, changeable only by the controller.
 | `settingsVisible` | The settings page is open. | [Settings and video info](../features/settings-and-video-info.md) |
 | `holdSpeed` | The temporary speed while holding, or null. | [Speed and the hold gesture](../features/speed-and-hold-gesture.md) |
 | `zoom`, `panX`, `panY` | How far the picture is zoomed and moved. | [Zoom](../features/zoom.md) |
+| `pictureInPictureActive` | The app is a floating window. | [Picture in picture](../features/picture-in-picture.md) |
 | `libraryRequested`, `pickerRequested` | The library was asked for over a video, and the system file picker should open. | [Library](../features/library.md) |
 | `permissionRequested`, `permissionDenied` | Storage permission flow. | [Open with and permissions](../features/open-with-and-permissions.md) |
 
@@ -36,6 +37,7 @@ Derived values, read-only:
 | `libraryVisible` | True when the library is on screen: always with no video open, or when asked for over a video. |
 | `systemBarsHidden` | True while a video is on screen, except on the settings page and in the library. |
 | `keepScreenOn` | True while a video is on screen. |
+| `canEnterPictureInPicture`, `pictureInPictureAspectRatio` | Whether leaving the app shrinks it to a floating window, and its shape. |
 
 See [System bars and screen on](../features/system-bars-and-screen-on.md).
 

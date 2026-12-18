@@ -26,6 +26,11 @@ private const val HOLD_STEPS_PER_UNIT = 10f // steps of 0.1
 /** Dragging right this share of the screen width goes from the base speed to the max speed. */
 private const val HOLD_DRAG_RANGE = 0.3f
 
+// Floating window: Android only accepts shapes between about 1:2.39 and 2.39:1.
+private const val DEFAULT_PIP_ASPECT = 16f / 9f
+private const val MIN_PIP_ASPECT = 1f / 2.39f
+private const val MAX_PIP_ASPECT = 2.39f
+
 /**
  * The controller: turns user actions from the view into changes on the [PlayerModel].
  *
@@ -79,6 +84,10 @@ class PlayerController(
     var panY by mutableFloatStateOf(0f)
         private set
 
+    /** True while the app shows as a small floating window over other apps. The view hides all controls then. */
+    var pictureInPictureActive by mutableStateOf(false)
+        private set
+
     /** The temporary speed while the screen is held, or null when it is not. */
     var holdSpeed by mutableStateOf<Float?>(null)
         private set
@@ -106,6 +115,17 @@ class PlayerController(
     /** Whether the screen should stay on: while a video is on screen, so no screen saver or timeout interrupts it. */
     val keepScreenOn: Boolean
         get() = model.hasVideo && !libraryVisible
+
+    /**
+     * Whether leaving the app should shrink it to a floating window: only while a video is playing
+     * on screen, not in the library or on the settings page, and not while the user is dragging the seek bar.
+     */
+    val canEnterPictureInPicture: Boolean
+        get() = model.hasVideo && model.isPlaying && !libraryVisible && !settingsVisible && !scrubbing
+
+    /** Width divided by height for the floating window: the video's own shape, kept within what Android allows. */
+    val pictureInPictureAspectRatio: Float
+        get() = (model.videoAspectRatio ?: DEFAULT_PIP_ASPECT).coerceIn(MIN_PIP_ASPECT, MAX_PIP_ASPECT)
 
     /** The position the seek bar should show: the drag position while dragging. */
     val displayedPositionMs: Long
@@ -250,6 +270,27 @@ class PlayerController(
 
     fun onPermissionMessageShown() {
         permissionDenied = false
+    }
+
+    /** The app became a floating window, or grew back to full size. The window is too small for controls, so they hide. */
+    fun onPictureInPictureModeChanged(active: Boolean) {
+        if (active == pictureInPictureActive) return
+        pictureInPictureActive = active
+        if (active) {
+            speedMenuVisible = false
+            controlsVisible = false
+            resetZoom()
+        } else {
+            controlsVisible = true
+            interacted()
+        }
+    }
+
+    /** The user closed the floating window: the video must not play on in the background. */
+    fun onPictureInPictureDismissed() {
+        pictureInPictureActive = false
+        controlsVisible = true
+        if (model.isPlaying) model.togglePlayPause()
     }
 
     fun onSurfaceTapped() {

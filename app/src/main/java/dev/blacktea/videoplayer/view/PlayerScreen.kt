@@ -111,6 +111,8 @@ fun PlayerScreen(
         if (controller.systemBarsHidden) bars.hide(WindowInsetsCompat.Type.systemBars()) else bars.show(WindowInsetsCompat.Type.systemBars())
     }
 
+    PictureInPictureEffect(controller)
+
     DisposableEffect(controller.keepScreenOn) {
         val window = (view.context as? Activity)?.window
         if (controller.keepScreenOn) window?.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)

@@ -71,6 +71,8 @@ These touch Android APIs, so they live in the view. In each case the controller 
 | Hiding and showing the system bars | `controller.systemBarsHidden` |
 | Keeping the screen on | `controller.keepScreenOn` |
 
+`PictureInPictureEffect` ([PictureInPicture.kt](../../app/src/main/java/dev/blacktea/videoplayer/view/PictureInPicture.kt)) is platform glue for the floating window; the controller decides when it applies.
+
 The permission check helper is in [StoragePermission.kt](../../app/src/main/java/dev/blacktea/videoplayer/view/StoragePermission.kt).
 
 ## Related

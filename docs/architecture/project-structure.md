@@ -31,6 +31,7 @@ Use this page to find the file for a thing. For how the pieces fit together, rea
 | `view/PlayerScreen.kt` | View | The main screen. See [View](view.md). |
 | `view/LibraryScreen.kt` | View | The video gallery. |
 | `view/SettingsScreen.kt` | View | The settings page. |
+| `view/PictureInPicture.kt` | View | Glue for the floating window. |
 | `view/StoragePermission.kt` | View | The permission name and check. |
 | `view/components/` | View | Stateless widgets, one file per widget or small group. |
 | `view/theme/` | View | Theme and colors. |

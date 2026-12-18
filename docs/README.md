@@ -43,6 +43,7 @@ Each page says what the user sees, which classes are involved and how it works.
 | Gallery of local videos, search, sort | [Library](features/library.md) |
 | "Open with" and storage permission | [Open with and permissions](features/open-with-and-permissions.md) |
 | Hidden system bars, screen stays on | [System bars and screen on](features/system-bars-and-screen-on.md) |
+| Floating window when leaving the app | [Picture in picture](features/picture-in-picture.md) |
 
 ## Guides and reference
 

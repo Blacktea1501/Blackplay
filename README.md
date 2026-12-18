@@ -11,6 +11,7 @@ A native Android video player for people who want precise control over playback.
 - Jumps to the next or previous video in the library list, skips forward and back by a set interval, and plays at 0.25x to 2x, or up to 4x while you hold the screen.
 - Zooms with pinch, drag and double tap.
 - Hides its controls after a few seconds, with a fade, and hides the system bars while a video plays.
+- Shrinks to a floating window when you leave the app while a video plays.
 - Shows details about the video: resolution, real frame rate, codecs, bitrate and dynamic range.
 
 See [Controls and gestures](docs/reference/controls-and-gestures.md) for the full list.
