@@ -1,16 +1,12 @@
 package dev.blacktea.videoplayer.model
 
 import android.media.MediaFormat
-import android.os.Handler
-import android.os.Looper
-import androidx.media3.common.Format
-import androidx.media3.common.Player
-import androidx.media3.exoplayer.ExoPlayer
-import androidx.media3.exoplayer.SeekParameters
+import android.os.*
+import androidx.media3.common.*
+import androidx.media3.exoplayer.*
 import androidx.media3.exoplayer.video.VideoFrameMetadataListener
 import java.util.concurrent.atomic.AtomicInteger
-import kotlin.math.abs
-import kotlin.math.roundToLong
+import kotlin.math.*
 
 private const val FALLBACK_FPS = 30f
 

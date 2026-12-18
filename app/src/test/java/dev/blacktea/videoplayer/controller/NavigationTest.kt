@@ -1,10 +1,7 @@
 package dev.blacktea.videoplayer.controller
 
-import kotlinx.coroutines.test.TestScope
-import kotlinx.coroutines.test.runTest
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
+import kotlinx.coroutines.test.*
+import org.junit.Assert.*
 import org.junit.Test
 
 /** The first-start permission request, the library pausing the video, and the back gesture. */

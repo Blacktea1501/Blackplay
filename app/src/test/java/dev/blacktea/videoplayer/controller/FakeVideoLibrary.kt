@@ -1,8 +1,7 @@
 package dev.blacktea.videoplayer.controller
 
 import android.graphics.Bitmap
-import dev.blacktea.videoplayer.model.VideoItem
-import dev.blacktea.videoplayer.model.VideoLibrary
+import dev.blacktea.videoplayer.model.*
 
 /** A [VideoLibrary] that returns a list the test sets. */
 class FakeVideoLibrary(var videos: List<VideoItem> = emptyList()) : VideoLibrary {

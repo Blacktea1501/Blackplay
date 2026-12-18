@@ -1,8 +1,7 @@
 package dev.blacktea.videoplayer.controller
 
 import android.net.Uri
-import dev.blacktea.videoplayer.model.PlayerModel
-import dev.blacktea.videoplayer.model.VideoInfo
+import dev.blacktea.videoplayer.model.*
 
 /** A [PlayerModel] with no player behind it: plain fields the tests set, and a log of what the controller asked for. */
 class FakePlayerModel : PlayerModel {

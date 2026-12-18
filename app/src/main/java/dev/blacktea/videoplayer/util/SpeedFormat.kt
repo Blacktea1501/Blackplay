@@ -1,7 +1,6 @@
 package dev.blacktea.videoplayer.util
 
-import java.math.BigDecimal
-import java.math.RoundingMode
+import java.math.*
 
 /**
  * Formats a playback speed for display: `1x`, `0.5x`, `2.3x`.

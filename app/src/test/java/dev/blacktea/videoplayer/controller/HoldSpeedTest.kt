@@ -1,9 +1,7 @@
 package dev.blacktea.videoplayer.controller
 
-import kotlinx.coroutines.test.TestScope
-import kotlinx.coroutines.test.runTest
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
+import kotlinx.coroutines.test.*
+import org.junit.Assert.*
 import org.junit.Test
 
 class HoldSpeedTest {

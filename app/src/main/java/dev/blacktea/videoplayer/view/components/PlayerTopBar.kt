@@ -1,10 +1,8 @@
 package dev.blacktea.videoplayer.view.components
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
+import androidx.compose.ui.*
 import androidx.compose.ui.unit.dp
 
 /** The top bar: loop, speed, open another file, and the settings button. Holds no state. */

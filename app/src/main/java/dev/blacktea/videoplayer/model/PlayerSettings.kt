@@ -1,10 +1,7 @@
 package dev.blacktea.videoplayer.model
 
 import android.content.Context
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 
 /** User settings, kept on the device so they survive restarts. */
 class PlayerSettings(context: Context) {

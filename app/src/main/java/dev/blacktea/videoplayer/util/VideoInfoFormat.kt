@@ -2,8 +2,7 @@ package dev.blacktea.videoplayer.util
 
 import androidx.media3.common.MimeTypes
 import dev.blacktea.videoplayer.model.DynamicRange
-import java.math.BigDecimal
-import java.math.RoundingMode
+import java.math.*
 import java.util.Locale
 
 /** Names a video resolution the usual way, e.g. 1920x1080 -> "1920×1080 (1080p)". */

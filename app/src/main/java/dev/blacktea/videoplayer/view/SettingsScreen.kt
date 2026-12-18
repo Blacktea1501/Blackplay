@@ -2,41 +2,19 @@ package dev.blacktea.videoplayer.view
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.displayCutoutPadding
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
+import androidx.compose.ui.*
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import dev.blacktea.videoplayer.controller.PlayerController
-import dev.blacktea.videoplayer.model.PlayerModel
-import dev.blacktea.videoplayer.model.PlayerSettings
-import dev.blacktea.videoplayer.util.formatChannels
-import dev.blacktea.videoplayer.util.formatCodec
-import dev.blacktea.videoplayer.util.formatBitrate
-import dev.blacktea.videoplayer.util.formatDynamicRange
-import dev.blacktea.videoplayer.util.formatFps
-import dev.blacktea.videoplayer.util.formatResolution
-import dev.blacktea.videoplayer.util.formatTime
-import dev.blacktea.videoplayer.view.components.InfoRow
-import dev.blacktea.videoplayer.view.components.RadioRow
-import dev.blacktea.videoplayer.view.components.SettingsSectionHeader
-import dev.blacktea.videoplayer.view.components.SwitchRow
+import dev.blacktea.videoplayer.model.*
+import dev.blacktea.videoplayer.util.*
+import dev.blacktea.videoplayer.view.components.*
 
 /** The settings page: a scrolling list of settings, then information about the open video. */
 @Composable

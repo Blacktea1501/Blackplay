@@ -4,12 +4,9 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.os.Build
 import android.provider.MediaStore
-import android.util.LruCache
-import android.util.Size
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.sync.Semaphore
-import kotlinx.coroutines.sync.withPermit
-import kotlinx.coroutines.withContext
+import android.util.*
+import kotlinx.coroutines.*
+import kotlinx.coroutines.sync.*
 
 private const val THUMBNAIL_WIDTH_PX = 480
 private const val THUMBNAIL_HEIGHT_PX = THUMBNAIL_WIDTH_PX * 9 / 16
