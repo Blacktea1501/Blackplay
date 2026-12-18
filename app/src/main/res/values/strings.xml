@@ -1,4 +1,6 @@
 <resources>
     <string name="app_name">Blackplay</string>
     <string name="storage_permission_needed">Allow access to videos to play this file.</string>
+    <string name="pip_play">Play</string>
+    <string name="pip_pause">Pause</string>
 </resources>

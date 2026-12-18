@@ -37,7 +37,7 @@ Derived values, read-only:
 | `libraryVisible` | True when the library is on screen: always with no video open, or when asked for over a video. |
 | `systemBarsHidden` | True while a video is on screen, except on the settings page and in the library. |
 | `keepScreenOn` | True while a video is on screen. |
-| `canEnterPictureInPicture`, `pictureInPictureAspectRatio` | Whether leaving the app shrinks it to a floating window, and its shape. |
+| `canEnterPictureInPicture`, `pictureInPictureAspectRatio`, `pictureInPictureShowsPause` | Whether leaving the app shrinks it to a floating window, its shape, and which icon its button shows. |
 
 See [System bars and screen on](../features/system-bars-and-screen-on.md).
 

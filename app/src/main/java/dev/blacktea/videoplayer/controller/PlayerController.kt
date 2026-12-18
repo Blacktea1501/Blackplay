@@ -127,6 +127,10 @@ class PlayerController(
     val pictureInPictureAspectRatio: Float
         get() = (model.videoAspectRatio ?: DEFAULT_PIP_ASPECT).coerceIn(MIN_PIP_ASPECT, MAX_PIP_ASPECT)
 
+    /** What the floating window's button shows: pause while the video plays, play otherwise. */
+    val pictureInPictureShowsPause: Boolean
+        get() = model.isPlaying
+
     /** The position the seek bar should show: the drag position while dragging. */
     val displayedPositionMs: Long
         get() = if (scrubbing) (scrubFraction * model.durationMs).toLong() else model.positionMs
@@ -284,6 +288,11 @@ class PlayerController(
             controlsVisible = true
             interacted()
         }
+    }
+
+    /** The button in the floating window was pressed. */
+    fun onPictureInPictureButtonClicked() {
+        model.togglePlayPause()
     }
 
     /** The user closed the floating window: the video must not play on in the background. */

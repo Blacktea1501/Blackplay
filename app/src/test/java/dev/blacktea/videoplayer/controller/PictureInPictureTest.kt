@@ -84,6 +84,23 @@ class PictureInPictureTest {
     }
 
     @Test
+    fun `the button shows pause while playing and play when paused`() = runTest {
+        val controller = newController()
+        assertTrue(controller.pictureInPictureShowsPause)
+        model.isPlaying = false
+        assertFalse(controller.pictureInPictureShowsPause)
+    }
+
+    @Test
+    fun `the button pauses a playing video and plays a paused one`() = runTest {
+        val controller = newController()
+        controller.onPictureInPictureButtonClicked()
+        assertFalse(model.isPlaying)
+        controller.onPictureInPictureButtonClicked()
+        assertTrue(model.isPlaying)
+    }
+
+    @Test
     fun `closing the window pauses the video`() = runTest {
         val controller = newController()
         controller.onPictureInPictureModeChanged(true)
