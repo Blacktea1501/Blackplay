@@ -1,6 +1,5 @@
 package dev.blacktea.videoplayer.view.components
 
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
@@ -19,18 +18,13 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import dev.blacktea.videoplayer.view.theme.LibraryCardColor
 
-/**
- * The search box above the grid. The text lives in [state], which the controller owns.
- * With [compact] it is a slimmer box, so the header takes less room while the list scrolls.
- */
+/** The search box above the grid. The text lives in [state], which the controller owns. */
 @Composable
 fun LibrarySearchField(
     state: TextFieldState,
     onClear: () -> Unit,
-    compact: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    val height by animateDpAsState(if (compact) 40.dp else 56.dp, label = "searchHeight")
     val empty = state.text.isEmpty()
     BasicTextField(
         state = state,
@@ -38,7 +32,7 @@ fun LibrarySearchField(
         textStyle = MaterialTheme.typography.bodyLarge.copy(color = Color.White),
         cursorBrush = SolidColor(Color.White),
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-        modifier = modifier.height(height),
+        modifier = modifier.height(48.dp),
         decorator = { innerTextField ->
             Row(
                 verticalAlignment = Alignment.CenterVertically,

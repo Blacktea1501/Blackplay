@@ -47,12 +47,9 @@ class LibraryController(
     var sortMenuVisible by mutableStateOf(false)
         private set
 
-    /** True while the search box and filters show in their small form, after the user scrolled down the list. */
+    /** True once the list has scrolled past its header, so the search row also carries the back and sort buttons. */
     var compactHeader by mutableStateOf(false)
         private set
-
-    /** Finger travel in one direction since the last turn, in pixels. */
-    private var scrollTravel = 0f
 
     /** The folders that hold videos, the fullest first. */
     val folders: List<String> by derivedStateOf {
@@ -113,23 +110,12 @@ class LibraryController(
     }
 
     /**
-     * The view reports each scroll of the video list. [deltaY] is how far the finger moved, in pixels:
-     * negative when the list goes up (towards later videos), positive when it comes back down.
-     * Scrolling down by [COMPACT_AFTER_PX] makes the header compact, scrolling back by [EXPAND_AFTER_PX] makes it big again.
-     * Moves add up only while the finger keeps its direction, so a small wobble does not flicker the header.
+     * The view reports where the video list is. [firstVisibleItem] is the index of the first item in view;
+     * item 0 is the header (title, folder chips, sort row). Once it has scrolled out of view,
+     * its buttons move up into the search row, so they stay in reach.
      */
-    fun onListScrolled(deltaY: Float) {
-        if (deltaY == 0f) return
-        // Turning around starts the count again.
-        scrollTravel = if ((deltaY < 0f) == (scrollTravel < 0f)) scrollTravel + deltaY else deltaY
-        if (scrollTravel <= -COMPACT_AFTER_PX) compactHeader = true
-        if (scrollTravel >= EXPAND_AFTER_PX) compactHeader = false
-    }
-
-    /** The list is back at its first video: the header is always big there. */
-    fun onListAtTop() {
-        compactHeader = false
-        scrollTravel = 0f
+    fun onListScrolled(firstVisibleItem: Int) {
+        compactHeader = firstVisibleItem > 0
     }
 
     fun onSortButtonClicked() {
@@ -154,10 +140,5 @@ class LibraryController(
         LibrarySort.NAME -> compareBy<VideoItem, String>(String.CASE_INSENSITIVE_ORDER) { it.title }.thenBy { it.id }
         LibrarySort.LONGEST -> compareByDescending<VideoItem> { it.durationMs }.thenBy { it.id }
         LibrarySort.LARGEST -> compareByDescending<VideoItem> { it.sizeBytes }.thenBy { it.id }
-    }
-
-    private companion object {
-        const val COMPACT_AFTER_PX = 120f
-        const val EXPAND_AFTER_PX = 60f
     }
 }

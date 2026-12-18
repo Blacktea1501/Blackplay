@@ -15,7 +15,7 @@ A gallery of the videos on the device, with thumbnails, search, folders and sort
 - **Library button** (top bar of the player): pauses the video and opens the library over it. The back arrow, or the back gesture, returns to the video, which carries on if it was playing. Choosing the same video again does the same.
 - **Back gesture from a video:** closes the video and shows the library.
 - **Without permission:** the library explains that it needs access and offers `Allow access`, `Open app settings` and `Browse files instead`. When the permission is granted (in the dialog or in the system settings) the list loads by itself.
-- **Compact header:** scrolling down the list shrinks the title, search box, folder chips and sort row into one slim row: back arrow (when there is a video to go back to), a slimmer search box, the chosen folder as a small pill (tap it to show all folders), and a sort button. Scrolling back up, or reaching the first video, brings the full header back.
+- **Pinned search, scrolling header:** the search box stays at the top. The title, folder chips and sort row scroll away with the videos. Once they are gone, the search row also shows the back arrow (when there is a video to go back to), the chosen folder as a small pill (tap it to show all folders), and a sort button.
 - **Empty states:** "No videos found" when the device has none, "No matches" when the search or folder hides everything.
 
 ## How it fits together
@@ -26,7 +26,7 @@ A gallery of the videos on the device, with thumbnails, search, folders and sort
 | Model | `VideoItem` | One video: id, title, length, size, date added, width, height, folder. The `uri` is built from the id on demand. |
 | Controller | `LibraryController` | Holds the list, the search text, the folder and the sort order, and works out which videos to show. |
 | Controller | `PlayerController` | Decides when the library is on screen (`libraryVisible`) and what back means. |
-| View | `LibraryScreen` | Draws the header, search box, chips, sort row and grid. |
+| View | `LibraryScreen` | Draws the pinned search box and the grid, with the title, chips and sort row as its first item. |
 | View | `VideoCard`, `LibrarySearchField`, `FolderChips`, `LibraryMessage` | Stateless widgets in [view/components](../../app/src/main/java/dev/blacktea/videoplayer/view/components/). |
 
 ### Reading the list
@@ -37,9 +37,11 @@ A gallery of the videos on the device, with thumbnails, search, folders and sort
 
 `LibraryController.videos` is a derived state: the full list, filtered by folder and search words, sorted with the chosen order (ties broken by id so the order is stable). It is recomputed only when one of those inputs changes. `folders` is derived the same way. If a refresh removes the last video of the selected folder, the folder filter resets.
 
-### Compact header
+### Header and scrolling
 
-`VideoGrid` reports each scroll of the list to `LibraryController.onListScrolled(deltaY)` through a nested scroll connection, and calls `onListAtTop()` when the grid cannot scroll back any further. The controller adds up finger travel in one direction: 120 px down makes `compactHeader` true, 60 px back up makes it false, and a turn of direction starts the count again, so a small wobble does not flicker the header. The view only reads `compactHeader`. The search box is the same composable in both forms, so it keeps its focus when the header shrinks.
+The search box is pinned at the top and never moves. The title, folder chips and sort row are the first item of the grid (`VideoGrid`), spanning every column, so they scroll away with the videos. An earlier version put the header above the grid and shrank it while scrolling, which resized the grid and made the list jump by the height of the header.
+
+`VideoGrid` reports `firstVisibleItemIndex` to `LibraryController.onListScrolled(firstVisibleItem)`. The controller sets `compactHeader` to true once the first item (the header) is out of view. Then the search row also shows the back arrow, the folder pill and a sort button, so they stay in reach. The view only reads `compactHeader`. When there is no grid (loading, no access, no videos, no matches), the header is drawn above the message instead.
 
 ### Thumbnails
 

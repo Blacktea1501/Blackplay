@@ -167,40 +167,26 @@ class LibraryControllerTest {
     }
 
     @Test
-    fun `scrolling down makes the header compact`() = runTest {
+    fun `the header is big while it is in view`() = runTest {
         val [controller, _] = newController()
+        controller.onListScrolled(0)
         assertFalse(controller.compactHeader)
-        controller.onListScrolled(-50f)
-        assertFalse(controller.compactHeader)
-        controller.onListScrolled(-100f)
+    }
+
+    @Test
+    fun `the header is compact once it has scrolled away`() = runTest {
+        val [controller, _] = newController()
+        controller.onListScrolled(1)
+        assertTrue(controller.compactHeader)
+        controller.onListScrolled(7)
         assertTrue(controller.compactHeader)
     }
 
     @Test
-    fun `scrolling back up makes the header big again`() = runTest {
+    fun `scrolling back to the header makes it big again`() = runTest {
         val [controller, _] = newController()
-        controller.onListScrolled(-300f)
-        controller.onListScrolled(40f)
-        assertTrue(controller.compactHeader)
-        controller.onListScrolled(40f)
-        assertFalse(controller.compactHeader)
-    }
-
-    @Test
-    fun `a wobble does not change the header`() = runTest {
-        val [controller, _] = newController()
-        repeat(20) {
-            controller.onListScrolled(-30f)
-            controller.onListScrolled(20f)
-        }
-        assertFalse(controller.compactHeader)
-    }
-
-    @Test
-    fun `reaching the top always shows the big header`() = runTest {
-        val [controller, _] = newController()
-        controller.onListScrolled(-300f)
-        controller.onListAtTop()
+        controller.onListScrolled(3)
+        controller.onListScrolled(0)
         assertFalse(controller.compactHeader)
     }
 }
