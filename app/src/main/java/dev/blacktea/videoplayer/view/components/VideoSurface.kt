@@ -1,6 +1,7 @@
 package dev.blacktea.videoplayer.view.components
 
 import android.view.ViewGroup
+import androidx.annotation.OptIn
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.*
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -11,6 +12,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.media3.common.Player
+import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.PlayerView
 
 /** Holding the right part of the screen starts the hold gesture: this is where it begins. */
@@ -21,6 +23,7 @@ private const val DOUBLE_TAP_WINDOW_MS = 300L
 private const val DOUBLE_TAP_MAX_DISTANCE_PX = 100f
 
 /** The video picture, with a transparent layer on top that reports taps, holds, pinches and drags. */
+@OptIn(UnstableApi::class)
 @Composable
 fun VideoSurface(
     player: Player,

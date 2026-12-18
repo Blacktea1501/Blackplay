@@ -2,7 +2,9 @@ package dev.blacktea.videoplayer.model
 
 import android.media.MediaFormat
 import android.os.*
+import androidx.annotation.OptIn
 import androidx.media3.common.*
+import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.*
 import androidx.media3.exoplayer.video.VideoFrameMetadataListener
 import java.util.concurrent.atomic.AtomicInteger
@@ -22,6 +24,7 @@ private const val FALLBACK_FPS = 30f
  *
  * Call from the main thread only.
  */
+@OptIn(UnstableApi::class)
 class FrameStepper(private val player: ExoPlayer) {
     private val mainHandler = Handler(Looper.getMainLooper())
     private val framesToPlay = AtomicInteger(0)

@@ -38,9 +38,9 @@ fun PlayerScreen(
     controller: PlayerController,
     library: LibraryController,
     accessCheckCount: Int,
+    modifier: Modifier = Modifier,
     externalVideoUri: Uri? = null,
     onExternalVideoOpened: () -> Unit = {},
-    modifier: Modifier = Modifier,
 ) {
     // Saved across activity recreation, so the same video is reopened afterwards.
     var pickedUri by rememberSaveable { mutableStateOf<String?>(null) }

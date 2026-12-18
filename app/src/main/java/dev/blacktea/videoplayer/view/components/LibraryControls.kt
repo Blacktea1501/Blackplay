@@ -1,58 +1,99 @@
 package dev.blacktea.videoplayer.view.components
 
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
 import androidx.compose.foundation.shape.*
-import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.*
+import androidx.compose.foundation.text.input.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.*
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import dev.blacktea.videoplayer.view.theme.LibraryCardColor
 
-/** The search box above the grid. Holds no state: the text lives in the controller. */
+/**
+ * The search box above the grid. The text lives in [state], which the controller owns.
+ * With [compact] it is a slimmer box, so the header takes less room while the list scrolls.
+ */
 @Composable
 fun LibrarySearchField(
-    query: String,
-    onQueryChange: (String) -> Unit,
+    state: TextFieldState,
+    onClear: () -> Unit,
+    compact: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    TextField(
-        value = query,
-        onValueChange = onQueryChange,
-        singleLine = true,
-        placeholder = { Text("Search videos") },
-        leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
-        trailingIcon = {
-            if (query.isNotEmpty()) {
-                IconButton(onClick = { onQueryChange("") }) {
-                    Icon(Icons.Filled.Clear, contentDescription = "Clear search")
+    val height by animateDpAsState(if (compact) 40.dp else 56.dp, label = "searchHeight")
+    val empty = state.text.isEmpty()
+    BasicTextField(
+        state = state,
+        lineLimits = TextFieldLineLimits.SingleLine,
+        textStyle = MaterialTheme.typography.bodyLarge.copy(color = Color.White),
+        cursorBrush = SolidColor(Color.White),
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+        modifier = modifier.height(height),
+        decorator = { innerTextField ->
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(LibraryCardColor, CircleShape)
+                    .padding(start = 16.dp, end = if (empty) 16.dp else 4.dp),
+            ) {
+                Icon(
+                    Icons.Filled.Search,
+                    contentDescription = null,
+                    tint = Color.White.copy(alpha = 0.7f),
+                    modifier = Modifier.size(22.dp),
+                )
+                Spacer(Modifier.width(12.dp))
+                Box(modifier = Modifier.weight(1f)) {
+                    if (empty) Text("Search videos", color = Color.White.copy(alpha = 0.5f), maxLines = 1)
+                    innerTextField()
+                }
+                if (!empty) {
+                    IconButton(onClick = onClear, modifier = Modifier.size(36.dp)) {
+                        Icon(
+                            Icons.Filled.Clear,
+                            contentDescription = "Clear search",
+                            tint = Color.White.copy(alpha = 0.7f),
+                            modifier = Modifier.size(20.dp),
+                        )
+                    }
                 }
             }
         },
-        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-        shape = CircleShape,
-        colors = TextFieldDefaults.colors(
-            focusedContainerColor = LibraryCardColor,
-            unfocusedContainerColor = LibraryCardColor,
-            focusedTextColor = Color.White,
-            unfocusedTextColor = Color.White,
-            cursorColor = Color.White,
-            focusedPlaceholderColor = Color.White.copy(alpha = 0.5f),
-            unfocusedPlaceholderColor = Color.White.copy(alpha = 0.5f),
-            focusedLeadingIconColor = Color.White.copy(alpha = 0.7f),
-            unfocusedLeadingIconColor = Color.White.copy(alpha = 0.7f),
-            focusedTrailingIconColor = Color.White.copy(alpha = 0.7f),
-            unfocusedTrailingIconColor = Color.White.copy(alpha = 0.7f),
-            focusedIndicatorColor = Color.Transparent,
-            unfocusedIndicatorColor = Color.Transparent,
-        ),
-        modifier = modifier.fillMaxWidth(),
     )
+}
+
+/** The chosen folder as a small pill for the compact header. Tapping it shows all folders again. */
+@Composable
+fun SelectedFolderPill(name: String, onClear: () -> Unit, modifier: Modifier = Modifier) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier
+            .widthIn(max = 110.dp)
+            .height(32.dp)
+            .background(Color.White, CircleShape)
+            .clip(CircleShape)
+            .clickable(onClick = onClear)
+            .padding(start = 12.dp, end = 8.dp),
+    ) {
+        Text(name, color = Color.Black, style = MaterialTheme.typography.labelLarge, maxLines = 1, modifier = Modifier.weight(1f, fill = false))
+        Icon(
+            Icons.Filled.Clear,
+            contentDescription = "Show all folders",
+            tint = Color.Black,
+            modifier = Modifier.padding(start = 4.dp).size(16.dp),
+        )
+    }
 }
 
 /** A row of folder chips: "All" first, then each folder. */

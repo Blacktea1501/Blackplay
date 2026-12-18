@@ -2,6 +2,7 @@ package dev.blacktea.videoplayer.model
 
 import android.content.Context
 import androidx.compose.runtime.*
+import androidx.core.content.edit
 
 /** User settings, kept on the device so they survive restarts. */
 class PlayerSettings(context: Context) {
@@ -13,7 +14,7 @@ class PlayerSettings(context: Context) {
 
     fun changeSkipSeconds(seconds: Int) {
         skipSeconds = seconds
-        prefs.edit().putInt(KEY_SKIP_SECONDS, seconds).apply()
+        prefs.edit { putInt(KEY_SKIP_SECONDS, seconds) }
     }
 
     /** Whether the controls hide themselves after a few seconds without interaction. */
@@ -22,7 +23,7 @@ class PlayerSettings(context: Context) {
 
     fun changeAutoHideControls(enabled: Boolean) {
         autoHideControls = enabled
-        prefs.edit().putBoolean(KEY_AUTO_HIDE, enabled).apply()
+        prefs.edit { putBoolean(KEY_AUTO_HIDE, enabled) }
     }
 
     /** Whether the controls fade in and out instead of appearing and disappearing at once. */
@@ -31,7 +32,7 @@ class PlayerSettings(context: Context) {
 
     fun changeFadeControls(enabled: Boolean) {
         fadeControls = enabled
-        prefs.edit().putBoolean(KEY_FADE, enabled).apply()
+        prefs.edit { putBoolean(KEY_FADE, enabled) }
     }
 
     /** How many seconds without interaction before the controls hide. */
@@ -40,7 +41,7 @@ class PlayerSettings(context: Context) {
 
     fun changeAutoHideSeconds(seconds: Int) {
         autoHideSeconds = seconds
-        prefs.edit().putInt(KEY_AUTO_HIDE_SECONDS, seconds).apply()
+        prefs.edit { putInt(KEY_AUTO_HIDE_SECONDS, seconds) }
     }
 
     /** Whether the app has already asked for the video permission. */
@@ -49,7 +50,7 @@ class PlayerSettings(context: Context) {
 
     fun markStoragePermissionAsked() {
         storagePermissionAsked = true
-        prefs.edit().putBoolean(KEY_PERMISSION_ASKED, true).apply()
+        prefs.edit { putBoolean(KEY_PERMISSION_ASKED, true) }
     }
 
     companion object {

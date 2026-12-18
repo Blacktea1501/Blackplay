@@ -1,6 +1,8 @@
 package dev.blacktea.videoplayer.util
 
+import androidx.annotation.OptIn
 import androidx.media3.common.MimeTypes
+import androidx.media3.common.util.UnstableApi
 import dev.blacktea.videoplayer.model.DynamicRange
 import java.math.*
 import java.util.Locale
@@ -24,6 +26,7 @@ fun formatBitrate(bitsPerSecond: Int): String =
     }
 
 /** A readable codec name for a MIME type such as `video/avc`. */
+@OptIn(UnstableApi::class)
 fun formatCodec(mimeType: String?): String = when (mimeType) {
     null -> "Unknown"
     MimeTypes.VIDEO_H264 -> "H.264 (AVC)"

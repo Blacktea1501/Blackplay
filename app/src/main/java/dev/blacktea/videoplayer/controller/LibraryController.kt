@@ -1,6 +1,7 @@
 package dev.blacktea.videoplayer.controller
 
 import android.graphics.Bitmap
+import androidx.compose.foundation.text.input.*
 import androidx.compose.runtime.*
 import dev.blacktea.videoplayer.model.*
 import kotlinx.coroutines.*
@@ -32,8 +33,11 @@ class LibraryController(
     var hasAccess by mutableStateOf(false)
         private set
 
-    var query by mutableStateOf("")
-        private set
+    /** The text of the search box. The box edits it directly. */
+    val queryState = TextFieldState()
+
+    /** The search text. */
+    val query: String get() = queryState.text.toString()
     var sort by mutableStateOf(LibrarySort.NEWEST)
         private set
 
@@ -42,6 +46,13 @@ class LibraryController(
         private set
     var sortMenuVisible by mutableStateOf(false)
         private set
+
+    /** True while the search box and filters show in their small form, after the user scrolled down the list. */
+    var compactHeader by mutableStateOf(false)
+        private set
+
+    /** Finger travel in one direction since the last turn, in pixels. */
+    private var scrollTravel = 0f
 
     /** The folders that hold videos, the fullest first. */
     val folders: List<String> by derivedStateOf {
@@ -94,11 +105,31 @@ class LibraryController(
     }
 
     fun onQueryChanged(text: String) {
-        query = text
+        queryState.setTextAndPlaceCursorAtEnd(text)
     }
 
     fun onFolderSelected(name: String?) {
         folder = name
+    }
+
+    /**
+     * The view reports each scroll of the video list. [deltaY] is how far the finger moved, in pixels:
+     * negative when the list goes up (towards later videos), positive when it comes back down.
+     * Scrolling down by [COMPACT_AFTER_PX] makes the header compact, scrolling back by [EXPAND_AFTER_PX] makes it big again.
+     * Moves add up only while the finger keeps its direction, so a small wobble does not flicker the header.
+     */
+    fun onListScrolled(deltaY: Float) {
+        if (deltaY == 0f) return
+        // Turning around starts the count again.
+        scrollTravel = if ((deltaY < 0f) == (scrollTravel < 0f)) scrollTravel + deltaY else deltaY
+        if (scrollTravel <= -COMPACT_AFTER_PX) compactHeader = true
+        if (scrollTravel >= EXPAND_AFTER_PX) compactHeader = false
+    }
+
+    /** The list is back at its first video: the header is always big there. */
+    fun onListAtTop() {
+        compactHeader = false
+        scrollTravel = 0f
     }
 
     fun onSortButtonClicked() {
@@ -123,5 +154,10 @@ class LibraryController(
         LibrarySort.NAME -> compareBy<VideoItem, String>(String.CASE_INSENSITIVE_ORDER) { it.title }.thenBy { it.id }
         LibrarySort.LONGEST -> compareByDescending<VideoItem> { it.durationMs }.thenBy { it.id }
         LibrarySort.LARGEST -> compareByDescending<VideoItem> { it.sizeBytes }.thenBy { it.id }
+    }
+
+    private companion object {
+        const val COMPACT_AFTER_PX = 120f
+        const val EXPAND_AFTER_PX = 60f
     }
 }

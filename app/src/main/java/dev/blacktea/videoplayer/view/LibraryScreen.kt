@@ -1,15 +1,18 @@
 package dev.blacktea.videoplayer.view
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.*
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.*
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.*
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.nestedscroll.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.blacktea.videoplayer.controller.*
@@ -17,6 +20,7 @@ import dev.blacktea.videoplayer.model.VideoItem
 import dev.blacktea.videoplayer.util.*
 import dev.blacktea.videoplayer.view.components.*
 import dev.blacktea.videoplayer.view.theme.LibraryCardColor
+import kotlinx.coroutines.flow.filter
 
 /**
  * The video library: a searchable grid of the videos on the device.
@@ -40,13 +44,48 @@ fun LibraryScreen(
             .displayCutoutPadding()
             .imePadding(),
     ) {
-        LibraryHeader(controller = controller, onClose = onClose, onBrowseFiles = onBrowseFiles)
-        LibrarySearchField(
-            query = controller.query,
-            onQueryChange = controller::onQueryChanged,
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-        )
-        if (controller.folders.isNotEmpty()) {
+        val compact = controller.compactHeader
+        AnimatedVisibility(visible = !compact) {
+            LibraryHeader(onClose = onClose, onBrowseFiles = onBrowseFiles)
+        }
+        // The search box stays in the same place in both forms, so it keeps its focus when the header shrinks.
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+        ) {
+            if (onClose != null) {
+                AnimatedVisibility(visible = compact) {
+                    IconButton(
+                        onClick = onClose,
+                        colors = IconButtonDefaults.iconButtonColors(contentColor = Color.White),
+                    ) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back to the video") }
+                }
+            }
+            LibrarySearchField(
+                state = controller.queryState,
+                onClear = { controller.onQueryChanged("") },
+                compact = compact,
+                modifier = Modifier.weight(1f),
+            )
+            AnimatedVisibility(visible = compact) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    controller.folder?.let { name ->
+                        SelectedFolderPill(
+                            name = name,
+                            onClear = { controller.onFolderSelected(null) },
+                            modifier = Modifier.padding(start = 8.dp),
+                        )
+                    }
+                    SortMenu(controller) {
+                        IconButton(
+                            onClick = controller::onSortButtonClicked,
+                            colors = IconButtonDefaults.iconButtonColors(contentColor = Color.White),
+                        ) { Icon(Icons.AutoMirrored.Filled.List, contentDescription = "Sort order: ${sortLabel(controller.sort)}") }
+                    }
+                }
+            }
+        }
+        AnimatedVisibility(visible = !compact && controller.folders.isNotEmpty()) {
             FolderChips(
                 folders = controller.folders,
                 selected = controller.folder,
@@ -54,7 +93,7 @@ fun LibraryScreen(
                 modifier = Modifier.padding(bottom = 4.dp),
             )
         }
-        SortRow(controller = controller)
+        AnimatedVisibility(visible = !compact) { SortRow(controller = controller) }
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
             when {
                 !controller.hasAccess -> LibraryMessage(
@@ -92,7 +131,7 @@ fun LibraryScreen(
 }
 
 @Composable
-private fun LibraryHeader(controller: LibraryController, onClose: (() -> Unit)?, onBrowseFiles: () -> Unit) {
+private fun LibraryHeader(onClose: (() -> Unit)?, onBrowseFiles: () -> Unit) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.fillMaxWidth().padding(start = if (onClose == null) 16.dp else 4.dp, end = 8.dp, top = 8.dp),
@@ -127,22 +166,30 @@ private fun SortRow(controller: LibraryController) {
             style = MaterialTheme.typography.labelLarge,
             modifier = Modifier.weight(1f),
         )
-        Box {
+        SortMenu(controller) {
             TextButton(onClick = controller::onSortButtonClicked) {
                 Text(sortLabel(controller.sort), color = Color.White)
                 Icon(Icons.Filled.ArrowDropDown, contentDescription = null, tint = Color.White)
             }
-            DropdownMenu(
-                expanded = controller.sortMenuVisible,
-                onDismissRequest = controller::onSortMenuDismissed,
-                containerColor = LibraryCardColor,
-            ) {
-                LibrarySort.entries.forEach { option ->
-                    DropdownMenuItem(
-                        text = { Text(sortLabel(option), color = Color.White) },
-                        onClick = { controller.onSortSelected(option) },
-                    )
-                }
+        }
+    }
+}
+
+/** A sort button with the menu of sort orders that drops down from it. */
+@Composable
+private fun SortMenu(controller: LibraryController, button: @Composable () -> Unit) {
+    Box {
+        button()
+        DropdownMenu(
+            expanded = controller.sortMenuVisible,
+            onDismissRequest = controller::onSortMenuDismissed,
+            containerColor = LibraryCardColor,
+        ) {
+            LibrarySort.entries.forEach { option ->
+                DropdownMenuItem(
+                    text = { Text(sortLabel(option), color = Color.White) },
+                    onClick = { controller.onSortSelected(option) },
+                )
             }
         }
     }
@@ -151,12 +198,28 @@ private fun SortRow(controller: LibraryController) {
 @Composable
 private fun VideoGrid(controller: LibraryController, onOpenVideo: (VideoItem) -> Unit) {
     val navigationBarHeight = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val gridState = rememberLazyGridState()
+    // The grid only reports its scrolling; the controller decides when the header gets compact.
+    val scrollReport = remember(controller) {
+        object : NestedScrollConnection {
+            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                controller.onListScrolled(available.y)
+                return Offset.Zero
+            }
+        }
+    }
+    LaunchedEffect(gridState) {
+        snapshotFlow { !gridState.canScrollBackward }.filter { it }.collect { controller.onListAtTop() }
+    }
+    // Without a list there is nothing to scroll, so the header must not stay compact.
+    DisposableEffect(controller) { onDispose { controller.onListAtTop() } }
     LazyVerticalGrid(
+        state = gridState,
         columns = GridCells.Adaptive(minSize = 160.dp),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp + navigationBarHeight),
         horizontalArrangement = Arrangement.spacedBy(14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize().nestedScroll(scrollReport),
     ) {
         items(controller.videos, key = { it.id }) { video ->
             VideoCard(

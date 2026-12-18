@@ -4,7 +4,9 @@ import android.content.Context
 import android.net.Uri
 import android.os.SystemClock
 import androidx.compose.runtime.*
+import androidx.annotation.OptIn
 import androidx.media3.common.*
+import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.*
 import androidx.media3.exoplayer.analytics.AnalyticsListener
 
@@ -14,6 +16,7 @@ import androidx.media3.exoplayer.analytics.AnalyticsListener
  * It holds the observable playback state and owns the [ExoPlayer], the frame stepper and the
  * It knows nothing about screens or user gestures. Call from the main thread.
  */
+@OptIn(UnstableApi::class)
 class ExoPlayerModel(context: Context) : PlayerModel {
     private val appContext = context.applicationContext
     /** The player, read-only for the view to render its picture. Inside this class it is the full [ExoPlayer]. */
