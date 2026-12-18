@@ -2,11 +2,12 @@
 
 [Docs home](../README.md) › Features › Open with and permissions
 
-The app appears in Android's "Open with" list for videos and asks for the video permission on the first start. The permission lets the [library](library.md) list the videos on the device.
+The app appears in Android's "Open with" list for videos and in the Share sheet, and asks for the video permission on the first start. The permission lets the [library](library.md) list the videos on the device.
 
 ## What the user sees
 
 - Opening a video from a file manager or another app offers this player.
+- Sharing a video from another app (for example the Share button in Google Photos) lists Blackplay in the Share sheet; choosing it plays the video.
 - For some files Android shows a "Allow access to videos" dialog. If it is refused, a message says why the video cannot play.
 - On the very first start Android asks "Allow Blackplay to access photos and videos". The app asks only once; refusing shows no message, because the file picker works without the permission.
 - The system file picker (`Browse files` in the [library](library.md)) needs no permission.
@@ -20,9 +21,10 @@ The app appears in Android's "Open with" list for videos and asks for the video 
 |---|---|
 | Library card | `LibraryScreen` -> `PlayerScreen` -> `controller.onVideoPicked(uri)` |
 | `Browse files` | `ActivityResultContracts.OpenDocument` in `PlayerScreen` -> `controller.onVideoPicked(uri)` |
-| Another app | `ACTION_VIEW` intent -> `MainActivity` -> `externalVideoUri` -> `PlayerScreen` -> `controller.onExternalVideoReceived(uri, hasPermission)` |
+| Another app (Open with) | `ACTION_VIEW` intent -> `MainActivity` -> `externalVideoUri` -> `PlayerScreen` -> `controller.onExternalVideoReceived(uri, hasPermission)` |
+| Another app (Share) | `ACTION_SEND` intent, video in `EXTRA_STREAM` -> `MainActivity` -> the same path as Open with |
 
-The manifest has an intent filter for `VIEW` with schemes `content`, `file`, `http` and `https` and MIME type `video/*`. The activity is `singleTask`, so opening another video while the app runs delivers the intent to the running instance (`onNewIntent`).
+The manifest has an intent filter for `SEND` with MIME type `video/*`, for the Share sheet. It handles one video; sharing several at once is not offered. It also has an intent filter for `VIEW` with schemes `content`, `file`, `http` and `https` and MIME type `video/*`. The activity is `singleTask`, so opening another video while the app runs delivers the intent to the running instance (`onNewIntent`).
 
 ## Controller flow for the library, the picker and back
 

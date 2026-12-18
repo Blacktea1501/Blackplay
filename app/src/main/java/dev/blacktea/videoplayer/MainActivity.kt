@@ -8,6 +8,7 @@ import androidx.activity.*
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.IntentCompat
 import dev.blacktea.videoplayer.controller.*
 import dev.blacktea.videoplayer.model.*
 import dev.blacktea.videoplayer.view.PlayerScreen
@@ -15,7 +16,7 @@ import dev.blacktea.videoplayer.view.theme.VideoplayerTheme
 import kotlinx.coroutines.*
 
 class MainActivity : ComponentActivity() {
-    /** A video another app asked us to open ("Open with"). Null when we were started normally. */
+    /** A video another app asked us to open ("Open with" or "Share"). Null when we were started normally. */
     private var externalVideoUri by mutableStateOf<Uri?>(null)
 
     /** Counts how often the app came to the front, so the library can check the permission again. */
@@ -56,7 +57,11 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun readVideoFrom(intent: Intent) {
-        if (intent.action == Intent.ACTION_VIEW) externalVideoUri = intent.data
+        when (intent.action) {
+            Intent.ACTION_VIEW -> externalVideoUri = intent.data
+            // "Share" from another app: the video comes as an extra, not as the intent's data.
+            Intent.ACTION_SEND -> externalVideoUri = IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java)
+        }
     }
 }
 
