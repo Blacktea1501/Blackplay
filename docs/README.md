@@ -1,6 +1,6 @@
 # Documentation
 
-This folder is the knowledge base for Android-Videoplayer. Every page links to the pages next to it, so you can start anywhere and follow the links. The [project README](../README.md) is a short description and quick start; these pages cover everything else: setup, controls, how the code works and why.
+This folder is the knowledge base for Blackplay. Every page links to the pages next to it, so you can start anywhere and follow the links. The [project README](../README.md) is a short description and quick start; these pages cover everything else: setup, controls, how the code works and why.
 
 ## Where to start
 

@@ -1,4 +1,4 @@
-# Android-Videoplayer
+# Blackplay
 
 A native Android video player for people who want precise control over playback. It is built with Kotlin, Jetpack Compose and Media3 (ExoPlayer), follows a Model-View-Controller architecture, and is developed without Android Studio.
 
