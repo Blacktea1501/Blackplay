@@ -89,6 +89,10 @@ class PlayerController(
     val systemBarsHidden: Boolean
         get() = model.videoUri != null && !settingsVisible
 
+    /** Whether the screen should stay on: while a video is open, so no screen saver or timeout interrupts it. */
+    val keepScreenOn: Boolean
+        get() = model.videoUri != null
+
     /** The position the seek bar should show: the drag position while dragging. */
     val displayedPositionMs: Long
         get() = if (scrubbing) (scrubFraction * model.durationMs).toLong() else model.positionMs
