@@ -5,8 +5,10 @@ import android.os.SystemClock
 import androidx.compose.runtime.*
 import dev.blacktea.videoplayer.model.PlayerModel
 import kotlinx.coroutines.*
+import kotlin.math.roundToInt
+import kotlin.time.Duration.Companion.milliseconds
 
-private const val PROGRESS_POLL_MS = 100L
+private val PROGRESS_POLL = 100.milliseconds
 
 // Zoom: 1 is the whole video in view. Double-tapping zooms until the picture fills the view.
 private const val MIN_ZOOM = 1f
@@ -29,7 +31,7 @@ private const val HOLD_DRAG_RANGE = 0.3f
  */
 class PlayerController(
     private val model: PlayerModel,
-    private val scope: CoroutineScope,
+    scope: CoroutineScope,
     /** The time in milliseconds, for the auto-hide countdown. Tests pass their own. */
     private val clock: () -> Long = SystemClock::elapsedRealtime,
 ) {
@@ -109,7 +111,7 @@ class PlayerController(
                 if (controlsVisible && model.hasVideo) model.refreshProgress()
                 if (controlsVisible && isIdle()) controlsVisible = false
                 if (settingsVisible && model.hasVideo) model.refreshVideoInfo()
-                delay(PROGRESS_POLL_MS)
+                delay(PROGRESS_POLL)
             }
         }
     }
@@ -304,7 +306,7 @@ class PlayerController(
         val progress = (rightFraction / HOLD_DRAG_RANGE).coerceIn(0f, 1f)
         val speed = HOLD_BASE_SPEED + progress * (HOLD_MAX_SPEED - HOLD_BASE_SPEED)
         // Count whole steps and divide once, so the value is the float nearest to e.g. 2.3.
-        val tenths = Math.round(speed * HOLD_STEPS_PER_UNIT)
+        val tenths = (speed * HOLD_STEPS_PER_UNIT).roundToInt()
         applyHoldSpeed(tenths / HOLD_STEPS_PER_UNIT)
     }
 
