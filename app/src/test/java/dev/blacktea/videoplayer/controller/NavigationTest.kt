@@ -7,7 +7,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** The first-start permission request, the file picker pausing the video, and the back gesture. */
+/** The first-start permission request, the library pausing the video, and the back gesture. */
 class NavigationTest {
     private val model = FakePlayerModel()
 
@@ -43,51 +43,77 @@ class NavigationTest {
     }
 
     @Test
-    fun `open pauses a playing video and requests the picker`() = runTest {
+    fun `the library button pauses a playing video and shows the library`() = runTest {
         val controller = newController()
         model.isPlaying = true
-        controller.onOpenClicked()
+        assertFalse(controller.libraryVisible)
+        controller.onLibraryClicked()
         assertFalse(model.isPlaying)
+        assertTrue(controller.libraryVisible)
+    }
+
+    @Test
+    fun `closing the library resumes a video that was playing`() = runTest {
+        val controller = newController()
+        model.isPlaying = true
+        controller.onLibraryClicked()
+        controller.onLibraryClosed()
+        assertTrue(model.isPlaying)
+        assertFalse(controller.libraryVisible)
+    }
+
+    @Test
+    fun `closing the library keeps a video paused that was paused`() = runTest {
+        val controller = newController()
+        model.isPlaying = false
+        controller.onLibraryClicked()
+        controller.onLibraryClosed()
+        assertFalse(model.isPlaying)
+        assertEquals(0, model.playPauseToggles)
+    }
+
+    @Test
+    fun `with no video open the library is the home screen`() = runTest {
+        val controller = newController()
+        model.hasVideo = false
+        model.isPlaying = true
+        assertTrue(controller.libraryVisible)
+        controller.onLibraryClicked()
+        assertEquals(0, model.playPauseToggles)
+    }
+
+    @Test
+    fun `the library shows the system bars and lets the screen sleep`() = runTest {
+        val controller = newController()
+        assertTrue(controller.systemBarsHidden)
+        assertTrue(controller.keepScreenOn)
+        controller.onLibraryClicked()
+        assertFalse(controller.systemBarsHidden)
+        assertFalse(controller.keepScreenOn)
+    }
+
+    @Test
+    fun `browse files asks the view for the system picker once`() = runTest {
+        val controller = newController()
+        controller.onBrowseFilesClicked()
         assertTrue(controller.pickerRequested)
         controller.onPickerLaunched()
         assertFalse(controller.pickerRequested)
     }
 
     @Test
-    fun `cancelling the picker resumes a video that was playing`() = runTest {
+    fun `allow access asks for the permission`() = runTest {
         val controller = newController()
-        model.isPlaying = true
-        controller.onOpenClicked()
-        controller.onPickerCancelled()
-        assertTrue(model.isPlaying)
+        controller.onAllowAccessClicked()
+        assertTrue(controller.permissionRequested)
     }
 
     @Test
-    fun `cancelling the picker keeps a video paused that was paused`() = runTest {
-        val controller = newController()
-        model.isPlaying = false
-        controller.onOpenClicked()
-        controller.onPickerCancelled()
-        assertFalse(model.isPlaying)
-        assertEquals(0, model.playPauseToggles)
-    }
-
-    @Test
-    fun `open with no video open does not touch playback`() = runTest {
-        val controller = newController()
-        model.hasVideo = false
-        model.isPlaying = true
-        controller.onOpenClicked()
-        assertEquals(0, model.playPauseToggles)
-        assertTrue(controller.pickerRequested)
-    }
-
-    @Test
-    fun `back closes the video and opens the picker`() = runTest {
+    fun `back closes the video and shows the library`() = runTest {
         val controller = newController()
         controller.onBackPressed()
         assertEquals(1, model.closes)
-        assertTrue(controller.pickerRequested)
+        assertTrue(controller.libraryVisible)
     }
 
     @Test
@@ -96,7 +122,6 @@ class NavigationTest {
         model.hasVideo = false
         controller.onBackPressed()
         assertEquals(0, model.closes)
-        assertFalse(controller.pickerRequested)
     }
 
     @Test
@@ -123,10 +148,10 @@ class NavigationTest {
     }
 
     @Test
-    fun `cancelling the picker after back does not restart the closed video`() = runTest {
+    fun `closing the library after back does not restart the closed video`() = runTest {
         val controller = newController()
         controller.onBackPressed()
-        controller.onPickerCancelled()
+        controller.onLibraryClosed()
         assertEquals(0, model.playPauseToggles)
     }
 }

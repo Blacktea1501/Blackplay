@@ -2,7 +2,7 @@
 
 [Docs home](../README.md) › Architecture › Controller
 
-Class: `PlayerController` in [PlayerController.kt](../../app/src/main/java/dev/blacktea/videoplayer/controller/PlayerController.kt). It turns user actions into changes on the [model](model.md) and holds the state of the interaction, which belongs to neither the video nor the drawing code.
+There are two controllers. `LibraryController` ([LibraryController.kt](../../app/src/main/java/dev/blacktea/videoplayer/controller/LibraryController.kt)) runs the [library](../features/library.md): it loads the list and works out which videos to show for the search, folder and sort order. The rest of this page is about `PlayerController` in [PlayerController.kt](../../app/src/main/java/dev/blacktea/videoplayer/controller/PlayerController.kt). It turns user actions into changes on the [model](model.md) and holds the state of the interaction, which belongs to neither the video nor the drawing code.
 
 ```kotlin
 PlayerController(
@@ -24,6 +24,7 @@ Observable from views, changeable only by the controller.
 | `settingsVisible` | The settings page is open. | [Settings and video info](../features/settings-and-video-info.md) |
 | `holdSpeed` | The temporary speed while holding, or null. | [Speed and the hold gesture](../features/speed-and-hold-gesture.md) |
 | `zoom`, `panX`, `panY` | How far the picture is zoomed and moved. | [Zoom](../features/zoom.md) |
+| `libraryRequested`, `pickerRequested` | The library was asked for over a video, and the system file picker should open. | [Library](../features/library.md) |
 | `permissionRequested`, `permissionDenied` | Storage permission flow. | [Open with and permissions](../features/open-with-and-permissions.md) |
 
 Derived values, read-only:
@@ -31,8 +32,9 @@ Derived values, read-only:
 | Value | Meaning |
 |---|---|
 | `displayedPositionMs` | The position the seek bar shows: the drag position while dragging, else the video position. |
-| `systemBarsHidden` | True while a video is open, except on the settings page. |
-| `keepScreenOn` | True while a video is open. |
+| `libraryVisible` | True when the library is on screen: always with no video open, or when asked for over a video. |
+| `systemBarsHidden` | True while a video is on screen, except on the settings page and in the library. |
+| `keepScreenOn` | True while a video is on screen. |
 
 See [System bars and screen on](../features/system-bars-and-screen-on.md).
 
@@ -42,7 +44,8 @@ The view calls these. Each starts with `on` and is named after the user's action
 
 | Group | Functions |
 |---|---|
-| Opening | `onVideoPicked`, `onExternalVideoReceived`, `onPermissionResult`, `onPermissionMessageShown` |
+| Opening | `onVideoPicked`, `onExternalVideoReceived`, `onPermissionResult`, `onPermissionMessageShown`, `onAppStarted` |
+| Library | `onLibraryClicked`, `onLibraryClosed`, `onBrowseFilesClicked`, `onPickerLaunched`, `onAllowAccessClicked`, `onBackPressed` |
 | Surface | `onSurfaceTapped`, `onZoomGesture`, `onZoomDoubleTapped`, `onHoldStarted`, `onHoldDragged`, `onHoldEnded` |
 | Buttons | `onPlayPauseClicked`, `onLoopClicked`, `onStepClicked`, `onSkipClicked`, `onSettingsButtonClicked`, `onSettingsClosed` |
 | Speed menu | `onSpeedButtonClicked`, `onSpeedMenuDismissed`, `onSpeedSelected` |

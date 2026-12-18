@@ -1,7 +1,9 @@
 package dev.blacktea.videoplayer.view
 
 import android.app.Activity
+import android.content.Intent
 import android.net.Uri
+import android.provider.Settings
 import android.view.WindowManager
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
@@ -41,10 +43,10 @@ import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.media3.common.Player
 import dev.blacktea.videoplayer.R
+import dev.blacktea.videoplayer.controller.LibraryController
 import dev.blacktea.videoplayer.controller.PlayerController
 import dev.blacktea.videoplayer.model.PlayerModel
 import dev.blacktea.videoplayer.view.components.HoldSpeedLabel
-import dev.blacktea.videoplayer.view.components.OpenVideoPrompt
 import dev.blacktea.videoplayer.view.components.PlayerControls
 import dev.blacktea.videoplayer.view.components.PlayerTopBar
 import dev.blacktea.videoplayer.view.components.VideoSurface
@@ -59,15 +61,18 @@ fun PlayerScreen(
     model: PlayerModel,
     player: Player,
     controller: PlayerController,
+    library: LibraryController,
+    accessCheckCount: Int,
     externalVideoUri: Uri? = null,
     onExternalVideoOpened: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     // Saved across activity recreation, so the same video is reopened afterwards.
     var pickedUri by rememberSaveable { mutableStateOf<String?>(null) }
+    // Choosing the video that is already open only closes the library, so it carries on where it was.
+    val openVideo = { uri: Uri -> if (uri.toString() == pickedUri) controller.onLibraryClosed() else pickedUri = uri.toString() }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        // Picking the video that is already open changes nothing, so it counts as cancelled.
-        if (uri != null && uri.toString() != pickedUri) pickedUri = uri.toString() else controller.onPickerCancelled()
+        if (uri != null) openVideo(uri)
     }
     // Platform glue only: the controller decides when the picker opens.
     LaunchedEffect(controller.pickerRequested) {
@@ -76,10 +81,14 @@ fun PlayerScreen(
             controller.onPickerLaunched()
         }
     }
-    // Back goes to the file picker while a video is open. The settings page handles its own back.
-    BackHandler(enabled = model.hasVideo, onBack = controller::onBackPressed)
+    // Back from a video shows the library; back from the library over a video returns to the video.
+    // The settings page handles its own back.
+    BackHandler(enabled = model.hasVideo && !controller.libraryVisible, onBack = controller::onBackPressed)
+    BackHandler(enabled = model.hasVideo && controller.libraryRequested, onBack = controller::onLibraryClosed)
     // Platform glue only: the controller decides when the permission is needed and what follows.
     val context = LocalContext.current
+    // Platform glue only: the controller decides what the permission means for the library.
+    LaunchedEffect(accessCheckCount) { library.onAccessChecked(context.hasVideoReadPermission()) }
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         controller.onPermissionResult(granted)
     }
@@ -134,9 +143,7 @@ fun PlayerScreen(
     }
 
     Box(modifier = modifier.fillMaxSize().background(Color.Black)) {
-        if (model.videoUri == null) {
-            OpenVideoPrompt(onClick = controller::onOpenClicked, modifier = Modifier.align(Alignment.Center))
-        } else {
+        if (model.videoUri != null) {
             VideoSurface(
                 player = player,
                 onTap = controller::onSurfaceTapped,
@@ -174,7 +181,7 @@ fun PlayerScreen(
                         onSpeedButtonClick = controller::onSpeedButtonClicked,
                         onSpeedSelected = controller::onSpeedSelected,
                         onSpeedMenuDismiss = controller::onSpeedMenuDismissed,
-                        onOpenClick = controller::onOpenClicked,
+                        onOpenClick = controller::onLibraryClicked,
                         onSettingsClick = controller::onSettingsButtonClicked,
                         modifier = Modifier
                             .align(Alignment.TopEnd)
@@ -198,6 +205,19 @@ fun PlayerScreen(
                     )
                 }
             }
+        }
+        if (controller.libraryVisible) {
+            LibraryScreen(
+                controller = library,
+                onClose = if (model.hasVideo) controller::onLibraryClosed else null,
+                onOpenVideo = { openVideo(it.uri) },
+                onBrowseFiles = controller::onBrowseFilesClicked,
+                onAllowAccess = controller::onAllowAccessClicked,
+                onOpenAppSettings = {
+                    val settings = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
+                    context.startActivity(settings)
+                },
+            )
         }
         // The video keeps playing underneath, so the live frame rate on the page is meaningful.
         if (controller.settingsVisible) SettingsScreen(model = model, controller = controller)

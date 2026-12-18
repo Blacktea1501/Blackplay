@@ -40,6 +40,7 @@ Each page says what the user sees, which classes are involved and how it works.
 | Pinch, drag and double tap | [Zoom](features/zoom.md) |
 | Controls that hide and fade | [Auto-hide controls](features/auto-hide-controls.md) |
 | Settings page and video information | [Settings and video info](features/settings-and-video-info.md) |
+| Gallery of local videos, search, sort | [Library](features/library.md) |
 | "Open with" and storage permission | [Open with and permissions](features/open-with-and-permissions.md) |
 | Hidden system bars, screen stays on | [System bars and screen on](features/system-bars-and-screen-on.md) |
 

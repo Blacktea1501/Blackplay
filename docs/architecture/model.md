@@ -11,6 +11,7 @@ Package: [`model/`](../../app/src/main/java/dev/blacktea/videoplayer/model/). Th
 | `PlayerModel` | [PlayerModel.kt](../../app/src/main/java/dev/blacktea/videoplayer/model/PlayerModel.kt) | The contract the controller and views use: observable state and operations. |
 | `ExoPlayerModel` | [ExoPlayerModel.kt](../../app/src/main/java/dev/blacktea/videoplayer/model/ExoPlayerModel.kt) | The real model. Owns the ExoPlayer, the frame stepper and the settings. |
 | `FakePlayerModel` | `app/src/test/.../controller/FakePlayerModel.kt` | A stand-in for tests, with no player behind it. |
+| `VideoLibrary`, `MediaStoreVideoLibrary`, `VideoItem` | [model/](../../app/src/main/java/dev/blacktea/videoplayer/model/) | The list of videos on the device and their thumbnails, for the [library](../features/library.md). The controller works against the `VideoLibrary` interface, and `FakeVideoLibrary` replaces it in tests. |
 
 The interface exists so the [controller](controller.md) can be unit tested without ExoPlayer. See [Design decisions](decisions.md).
 
@@ -57,7 +58,7 @@ All state is Compose state, so views redraw when it changes. The setters are pri
 
 ## Threading
 
-Call everything from the main thread. The model starts no threads of its own.
+Call everything from the main thread. The player model starts no threads of its own. `MediaStoreVideoLibrary` reads the list and makes thumbnails on the IO dispatcher, at most three thumbnails at a time.
 
 ## Related
 

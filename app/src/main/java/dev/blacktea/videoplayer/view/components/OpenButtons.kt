@@ -8,7 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import dev.blacktea.videoplayer.view.theme.OverlayColor
 
-/** Small button shown over the video, to switch to another file. */
+/** Small button shown over the video, to open the library and switch to another video. */
 @Composable
 fun OpenButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
     FilledTonalButton(
@@ -18,18 +18,5 @@ fun OpenButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
             contentColor = Color.White,
         ),
         modifier = modifier,
-    ) { Text("Open") }
-}
-
-/** Large button shown on the empty start screen. */
-@Composable
-fun OpenVideoPrompt(onClick: () -> Unit, modifier: Modifier = Modifier) {
-    FilledTonalButton(
-        onClick = onClick,
-        colors = ButtonDefaults.filledTonalButtonColors(
-            containerColor = Color.White,
-            contentColor = Color.Black,
-        ),
-        modifier = modifier,
-    ) { Text("Open video") }
+    ) { Text("Library") }
 }

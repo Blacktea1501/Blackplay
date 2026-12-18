@@ -4,6 +4,7 @@ A native Android video player for people who want precise control over playback.
 
 ## What it does
 
+- Shows a searchable gallery of the videos on the device, with thumbnails, folders and sorting.
 - Plays local video files and offers itself in Android's "Open with" list.
 - Steps through a video frame by frame, forward and backward.
 - Moves the picture live while you drag the seek bar.

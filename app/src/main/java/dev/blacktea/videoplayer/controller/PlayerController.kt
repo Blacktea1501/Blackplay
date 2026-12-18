@@ -59,8 +59,12 @@ class PlayerController(
     var permissionDenied by mutableStateOf(false)
         private set
 
-    /** True while the file picker should be shown. The view opens it, then calls [onPickerLaunched]. */
+    /** True while the system file picker should be shown. The view opens it, then calls [onPickerLaunched]. */
     var pickerRequested by mutableStateOf(false)
+        private set
+
+    /** True while the user asked for the library with a video open. With no video open the library shows anyway. */
+    var libraryRequested by mutableStateOf(false)
         private set
 
     /** How far the video is zoomed in. 1 is the normal, whole picture. */
@@ -81,19 +85,24 @@ class PlayerController(
     private var uriWaitingForPermission: Uri? = null
     private var speedBeforeHold = 1f
     private var wasPausedBeforeHold = false
-    private var wasPlayingBeforePicker = false
+    private var wasPlayingBeforeLibrary = false
     private var lastInteractionMs = clock()
+
+    /** Whether the library is on screen: the home screen when no video is open, or on request over a video. */
+    val libraryVisible: Boolean
+        get() = libraryRequested || !model.hasVideo
 
     /**
      * Whether the status bar (clock, battery) and navigation bar should be hidden: while a video
-     * is open, except on the settings page. A swipe from the screen edge shows them for a moment.
+     * is playing on screen, but not on the settings page or in the library. A swipe from the
+     * screen edge shows them for a moment.
      */
     val systemBarsHidden: Boolean
-        get() = model.hasVideo && !settingsVisible
+        get() = model.hasVideo && !settingsVisible && !libraryVisible
 
-    /** Whether the screen should stay on: while a video is open, so no screen saver or timeout interrupts it. */
+    /** Whether the screen should stay on: while a video is on screen, so no screen saver or timeout interrupts it. */
     val keepScreenOn: Boolean
-        get() = model.hasVideo
+        get() = model.hasVideo && !libraryVisible
 
     /** The position the seek bar should show: the drag position while dragging. */
     val displayedPositionMs: Long
@@ -130,11 +139,23 @@ class PlayerController(
         permissionRequested = true
     }
 
-    /** The open button: the video pauses while the user looks for another one. */
-    fun onOpenClicked() {
+    /** The library button: the video pauses while the user looks for another one. */
+    fun onLibraryClicked() {
         interacted()
-        wasPlayingBeforePicker = model.hasVideo && model.isPlaying
-        if (wasPlayingBeforePicker) model.togglePlayPause()
+        wasPlayingBeforeLibrary = model.hasVideo && model.isPlaying
+        if (wasPlayingBeforeLibrary) model.togglePlayPause()
+        libraryRequested = true
+    }
+
+    /** Back from the library, or the same video chosen again: the library closes and the old video carries on if it was playing. */
+    fun onLibraryClosed() {
+        libraryRequested = false
+        if (wasPlayingBeforeLibrary && model.hasVideo && !model.isPlaying) model.togglePlayPause()
+        wasPlayingBeforeLibrary = false
+    }
+
+    /** The library's "browse files" button: the system file picker opens, for videos the library does not list. */
+    fun onBrowseFilesClicked() {
         pickerRequested = true
     }
 
@@ -142,13 +163,12 @@ class PlayerController(
         pickerRequested = false
     }
 
-    /** The picker closed without a new video: the old one carries on if it was playing before. */
-    fun onPickerCancelled() {
-        if (wasPlayingBeforePicker && model.hasVideo && !model.isPlaying) model.togglePlayPause()
-        wasPlayingBeforePicker = false
+    /** The library's "allow access" button. */
+    fun onAllowAccessClicked() {
+        permissionRequested = true
     }
 
-    /** Back while a video is open: the video closes and the file picker opens. */
+    /** Back while a video is on screen: the video closes and the library shows. */
     fun onBackPressed() {
         if (!model.hasVideo) return
         // The speed outlives the video in the player, so a hold in progress must give it back.
@@ -158,18 +178,24 @@ class PlayerController(
         scrubbing = false
         wasPlayingBeforeScrub = false
         model.changeScrubbingMode(false)
-        wasPlayingBeforePicker = false
+        wasPlayingBeforeLibrary = false
+        libraryRequested = false
         controlsVisible = true
         resetZoom()
         model.close()
-        pickerRequested = true
+    }
+
+    /** Opens [uri] and brings the player to the front. */
+    private fun startVideo(uri: Uri) {
+        wasPlayingBeforeLibrary = false
+        libraryRequested = false
+        resetZoom()
+        model.open(uri)
     }
 
     fun onVideoPicked(uri: Uri) {
-        wasPlayingBeforePicker = false
         interacted()
-        resetZoom()
-        model.open(uri)
+        startVideo(uri)
     }
 
     /**
@@ -181,8 +207,7 @@ class PlayerController(
             uriWaitingForPermission = uri
             permissionRequested = true
         } else {
-            resetZoom()
-            model.open(uri)
+            startVideo(uri)
         }
     }
 
@@ -191,10 +216,9 @@ class PlayerController(
         val uri = uriWaitingForPermission
         uriWaitingForPermission = null
         if (granted && uri != null) {
-            resetZoom()
-            model.open(uri)
+            startVideo(uri)
         } else if (uri != null) {
-            // Only a refused request for a video is worth a message. The picker works without it.
+            // Only a refused request for a video is worth a message. The library shows its own hint.
             permissionDenied = true
         }
     }

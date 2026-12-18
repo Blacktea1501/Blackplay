@@ -2,34 +2,38 @@
 
 [Docs home](../README.md) › Features › Open with and permissions
 
-The app appears in Android's "Open with" list for videos, asks for the video permission on the first start, and pauses the video while you pick another one. The back gesture closes the video and opens the file picker.
+The app appears in Android's "Open with" list for videos and asks for the video permission on the first start. The permission lets the [library](library.md) list the videos on the device.
 
 ## What the user sees
 
 - Opening a video from a file manager or another app offers this player.
 - For some files Android shows a "Allow access to videos" dialog. If it is refused, a message says why the video cannot play.
 - On the very first start Android asks "Allow Blackplay to access photos and videos". The app asks only once; refusing shows no message, because the file picker works without the permission.
-- The file picker (the Open button) needs no permission.
-- Pressing `Open` pauses the video. If the picker is closed without choosing, a video that was playing carries on. Choosing a video opens it and plays it.
-- The back gesture closes the video and opens the file picker. Back from the picker leaves the start screen with the `Open video` button; back again leaves the app. On the settings page, back returns to the player first.
+- The system file picker (`Browse files` in the [library](library.md)) needs no permission.
+- Without the permission the library offers `Allow access`, `Open app settings` and `Browse files instead`.
+- Pressing `Library` in the player pauses the video and opens the library. Back returns to the video, which carries on if it was playing. Choosing a video opens it and plays it.
+- The back gesture from a video closes it and shows the library. Back from the library leaves the app. On the settings page, back returns to the player first.
 
 ## How a video arrives
 
 | Source | Path through the code |
 |---|---|
-| Open button | `ActivityResultContracts.OpenDocument` in `PlayerScreen` -> `controller.onVideoPicked(uri)` |
+| Library card | `LibraryScreen` -> `PlayerScreen` -> `controller.onVideoPicked(uri)` |
+| `Browse files` | `ActivityResultContracts.OpenDocument` in `PlayerScreen` -> `controller.onVideoPicked(uri)` |
 | Another app | `ACTION_VIEW` intent -> `MainActivity` -> `externalVideoUri` -> `PlayerScreen` -> `controller.onExternalVideoReceived(uri, hasPermission)` |
 
 The manifest has an intent filter for `VIEW` with schemes `content`, `file`, `http` and `https` and MIME type `video/*`. The activity is `singleTask`, so opening another video while the app runs delivers the intent to the running instance (`onNewIntent`).
 
-## Controller flow for the picker and back
+## Controller flow for the library, the picker and back
 
 | Action | Controller | Effect |
 |---|---|---|
 | App starts | `onAppStarted(hasPermission)` | Asks for the permission once (`storagePermissionAsked` is saved in the settings). |
-| `Open` pressed | `onOpenClicked()` | Pauses a playing video, sets `pickerRequested`. |
-| Picker closed, nothing chosen | `onPickerCancelled()` | Resumes the video if it was playing before. |
-| Back gesture | `onBackPressed()` | Resets hold, zoom, scrubbing and menus, calls `model.close()`, sets `pickerRequested`. |
+| `Allow access` pressed | `onAllowAccessClicked()` | Sets `permissionRequested`, so the view shows the system dialog. |
+| `Library` pressed | `onLibraryClicked()` | Pauses a playing video, sets `libraryRequested`. |
+| Back from the library over a video | `onLibraryClosed()` | Clears `libraryRequested`, resumes the video if it was playing before. |
+| `Browse files` pressed | `onBrowseFilesClicked()` | Sets `pickerRequested`. |
+| Back gesture from a video | `onBackPressed()` | Resets hold, zoom, scrubbing and menus, calls `model.close()`. The library shows because no video is open. |
 
 `PlayerScreen` opens the picker when `pickerRequested` is set and then calls `onPickerLaunched()`. It also forgets the saved video URI when the video closes, so choosing the same file again opens it again.
 
@@ -59,7 +63,7 @@ Granting a runtime permission can restart the activity. The requested video must
 
 - [MainActivity.kt](../../app/src/main/java/dev/blacktea/videoplayer/MainActivity.kt)
 - [PlayerScreen.kt](../../app/src/main/java/dev/blacktea/videoplayer/view/PlayerScreen.kt)
-- Controller: `onAppStarted`, `onOpenClicked`, `onPickerLaunched`, `onPickerCancelled`, `onBackPressed`, `onVideoPicked`, `onExternalVideoReceived`, `onPermissionResult`, `onPermissionMessageShown`
+- Controller: `onAppStarted`, `onLibraryClicked`, `onLibraryClosed`, `onBrowseFilesClicked`, `onPickerLaunched`, `onAllowAccessClicked`, `onBackPressed`, `onVideoPicked`, `onExternalVideoReceived`, `onPermissionResult`, `onPermissionMessageShown`
 - Tests: `NavigationTest`
 - [AndroidManifest.xml](../../app/src/main/AndroidManifest.xml)
 
@@ -67,5 +71,6 @@ The `Uri`-dependent parts are not unit tested, since plain unit tests cannot cre
 
 ## Related
 
+- [Library](library.md)
 - [Known issues](../reference/known-issues.md): reinstalling removes the permission grant.
 - [Controller](../architecture/controller.md)

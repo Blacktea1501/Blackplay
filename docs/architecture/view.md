@@ -8,7 +8,8 @@ Package: [`view/`](../../app/src/main/java/dev/blacktea/videoplayer/view/). Ever
 
 | Screen | File | Takes | Role |
 |---|---|---|---|
-| `PlayerScreen` | [PlayerScreen.kt](../../app/src/main/java/dev/blacktea/videoplayer/view/PlayerScreen.kt) | model, player, controller | The main screen. Draws the video, controls and overlays. |
+| `PlayerScreen` | [PlayerScreen.kt](../../app/src/main/java/dev/blacktea/videoplayer/view/PlayerScreen.kt) | model, player, controller, library controller | The main screen. Draws the video, controls and overlays. |
+| `LibraryScreen` | [LibraryScreen.kt](../../app/src/main/java/dev/blacktea/videoplayer/view/LibraryScreen.kt) | library controller | The video gallery, drawn when `controller.libraryVisible`. See [Library](../features/library.md). |
 | `SettingsScreen` | [SettingsScreen.kt](../../app/src/main/java/dev/blacktea/videoplayer/view/SettingsScreen.kt) | model, controller | The settings page, drawn on top when `controller.settingsVisible`. |
 
 `PlayerScreen` receives the `Player` separately (`player = model.videoPlayer` from `MainActivity`) because only the video surface needs the engine, and the `PlayerModel` interface does not expose it.
@@ -18,9 +19,8 @@ Package: [`view/`](../../app/src/main/java/dev/blacktea/videoplayer/view/). Ever
 1. `VideoSurface`: the picture and the gesture layer.
 2. `HoldSpeedLabel`: the speed pill shown while holding.
 3. An `AnimatedVisibility` that fades `PlayerTopBar` and `PlayerControls` in and out. See [Auto-hide controls](../features/auto-hide-controls.md).
-4. `SettingsScreen`, when open.
-
-When no video is open, `OpenVideoPrompt` shows an "Open video" button instead.
+4. `LibraryScreen`, when `controller.libraryVisible`. With no video open it is the whole screen.
+5. `SettingsScreen`, when open.
 
 ## Components
 
@@ -29,13 +29,15 @@ All in [`view/components/`](../../app/src/main/java/dev/blacktea/videoplayer/vie
 | Component | File | Draws |
 |---|---|---|
 | `VideoSurface` | VideoSurface.kt | The `PlayerView` (controller turned off) and the invisible gesture layer. |
-| `PlayerTopBar` | PlayerTopBar.kt | Loop, speed, open and settings buttons. |
+| `PlayerTopBar` | PlayerTopBar.kt | Loop, speed, library and settings buttons. |
 | `PlayerControls` | PlayerControls.kt | The bottom block: seek bar and the five buttons. |
 | `SeekBar` | SeekBar.kt | The thin hand-drawn seek bar. |
 | `StepButton`, `PlayPauseButton`, `SkipButton` | ControlButtons.kt | The round buttons. |
 | `LoopButton` | LoopButton.kt | The Loop pill. |
 | `SpeedControl` | SpeedControl.kt | The speed pill and its dropdown. |
-| `OpenVideoPrompt`, open button | OpenButtons.kt | Ways to pick a file. |
+| `OpenButton` | OpenButtons.kt | The `Library` button in the top bar. |
+| `VideoCard` | VideoCard.kt | One video in the library grid: thumbnail, length, title, details. |
+| `LibrarySearchField`, `FolderChips`, `LibraryMessage` | LibraryControls.kt | The search box, the folder chips and the empty-state message. |
 | `SettingsButton` | SettingsButton.kt | The three-dot button. |
 | `SettingsSectionHeader`, `InfoRow`, `RadioRow`, `SwitchRow` | SettingsRows.kt | Rows of the settings page. |
 | `HoldSpeedLabel` | HoldSpeedLabel.kt | The temporary speed pill. |

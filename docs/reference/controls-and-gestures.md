@@ -16,7 +16,7 @@ Tap the video to hide or show the controls. They also hide on their own after 5 
 |---|---|---|
 | `Loop` (top bar) | Repeat the video. Filled white when on. | [Playback controls](../features/playback-controls.md) |
 | Speed (top bar) | Pick 0.25x to 2x from a menu. | [Playback controls](../features/playback-controls.md) |
-| `Open` (top bar) | Pause the video and pick another video file. | [Open with and permissions](../features/open-with-and-permissions.md) |
+| `Library` (top bar) | Pause the video and open the video gallery. Back returns to the video. | [Library](../features/library.md) |
 | `⋮` (top bar) | Opens the settings page, a scrolling list. Turns the controls' fade animation and auto-hide on or off, sets the auto-hide delay (3 to 30 seconds), sets the skip interval (5, 10, 15, 30 or 60 seconds, saved) and shows video information: resolution, file and playing frame rate, dropped frames, codecs, decoder, bitrate, dynamic range, duration and audio details. Back returns to the player. | [Settings and video info](../features/settings-and-video-info.md) |
 | Seek bar | Tap or drag to jump. The video pauses and the picture follows your finger; it carries on when you let go. | [Seek bar](../features/seek-bar.md) |
 | `-10` / `+10` | Skip back or forward by the skip interval (the number on the buttons). | [Playback controls](../features/playback-controls.md) |
@@ -39,8 +39,8 @@ Start the hold a little left of the right edge, so the finger has room to drag r
 
 ## Opening videos
 
-- The Open button picks a file. The video pauses while you choose.
-- Back (the back gesture) closes the video and opens the file picker. On the settings page it returns to the player.
+- The library is the home screen: a searchable grid of the videos on the device. See [Library](../features/library.md).
+- Back (the back gesture) closes the video and shows the library. In the library over a video it returns to the video, and on the settings page it returns to the player.
 - The app is offered in Android's "Open with" list for videos. See [Open with and permissions](../features/open-with-and-permissions.md).
 
 ## Related

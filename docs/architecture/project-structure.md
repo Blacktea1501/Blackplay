@@ -19,14 +19,17 @@ Use this page to find the file for a thing. For how the pieces fit together, rea
 
 | Path | Layer | What it is |
 |---|---|---|
-| `MainActivity.kt` | Wiring | Creates model and controller, reads "Open with" intents. See [Open with and permissions](../features/open-with-and-permissions.md). |
+| `MainActivity.kt` | Wiring | Creates the models and controllers, reads "Open with" intents, counts resumes. See [Open with and permissions](../features/open-with-and-permissions.md). |
 | `model/PlayerModel.kt` | Model | The interface. See [Model](model.md). |
 | `model/ExoPlayerModel.kt` | Model | The real implementation on ExoPlayer. |
 | `model/PlayerSettings.kt` | Model | Saved settings. |
 | `model/FrameStepper.kt` | Model | [Frame stepping](../features/frame-stepping.md). |
 | `model/VideoInfo.kt` | Model | Data for the [settings page](../features/settings-and-video-info.md). |
+| `model/VideoItem.kt`, `model/VideoLibrary.kt`, `model/MediaStoreVideoLibrary.kt` | Model | The [library](../features/library.md): one video, the interface, and the MediaStore implementation with thumbnails. |
 | `controller/PlayerController.kt` | Controller | All user actions and interaction state. See [Controller](controller.md). |
+| `controller/LibraryController.kt` | Controller | Library list, search, folder and sort. |
 | `view/PlayerScreen.kt` | View | The main screen. See [View](view.md). |
+| `view/LibraryScreen.kt` | View | The video gallery. |
 | `view/SettingsScreen.kt` | View | The settings page. |
 | `view/StoragePermission.kt` | View | The permission name and check. |
 | `view/components/` | View | Stateless widgets, one file per widget or small group. |
@@ -34,7 +37,7 @@ Use this page to find the file for a thing. For how the pieces fit together, rea
 | `util/TimeFormat.kt` | Util | `m:ss` and `h:mm:ss`. |
 | `util/SpeedFormat.kt` | Util | `1x`, `2.3x` without float noise. |
 | `util/VideoInfoFormat.kt` | Util | Resolution, fps, bitrate, codec, dynamic range, channels. |
-| `library/` | Placeholder | A planned feature for browsing local videos. Not implemented. |
+| `util/LibraryFormat.kt` | Util | File size, resolution label, details line and video count for the library. |
 
 ## Resources and manifest
 
@@ -48,7 +51,7 @@ Use this page to find the file for a thing. For how the pieces fit together, rea
 
 | Path | Kind | Covers |
 |---|---|---|
-| `app/src/test/.../controller/` | Unit | The controller: auto-hide, hold speed, zoom, skip, seek bar. Includes `FakePlayerModel`. |
+| `app/src/test/.../controller/` | Unit | The controllers: auto-hide, hold speed, zoom, skip, seek bar, navigation, library. Includes `FakePlayerModel` and `FakeVideoLibrary`. |
 | `app/src/test/.../util/` | Unit | Formatting helpers. |
 | `app/src/androidTest/.../model/PlayerSettingsTest.kt` | Instrumented | Saved settings. |
 

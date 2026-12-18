@@ -11,12 +11,15 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import dev.blacktea.videoplayer.controller.LibraryController
 import dev.blacktea.videoplayer.controller.PlayerController
 import dev.blacktea.videoplayer.model.ExoPlayerModel
+import dev.blacktea.videoplayer.model.MediaStoreVideoLibrary
 import dev.blacktea.videoplayer.view.PlayerScreen
 import dev.blacktea.videoplayer.view.theme.VideoplayerTheme
 import kotlinx.coroutines.CoroutineScope
@@ -27,6 +30,9 @@ import kotlinx.coroutines.cancel
 class MainActivity : ComponentActivity() {
     /** A video another app asked us to open ("Open with"). Null when we were started normally. */
     private var externalVideoUri by mutableStateOf<Uri?>(null)
+
+    /** Counts how often the app came to the front, so the library can check the permission again. */
+    private var resumeCount by mutableIntStateOf(0)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -40,9 +46,14 @@ class MainActivity : ComponentActivity() {
         )
         setContent {
             VideoplayerTheme {
-                PlayerApp(externalVideoUri, onExternalVideoOpened = ::forgetExternalVideo)
+                PlayerApp(externalVideoUri, resumeCount, onExternalVideoOpened = ::forgetExternalVideo)
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        resumeCount++
     }
 
     // Called instead of onCreate when the app is already open and another app opens a video in it.
@@ -64,11 +75,12 @@ class MainActivity : ComponentActivity() {
 
 /** Wires the model, controller and view together and ties their lifetime to the composition. */
 @Composable
-private fun PlayerApp(externalVideoUri: Uri?, onExternalVideoOpened: () -> Unit) {
+private fun PlayerApp(externalVideoUri: Uri?, resumeCount: Int, onExternalVideoOpened: () -> Unit) {
     val context = LocalContext.current
     val model = remember { ExoPlayerModel(context) }
     val scope = remember { CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate) }
     val controller = remember { PlayerController(model, scope) }
+    val library = remember { LibraryController(MediaStoreVideoLibrary(context), scope) }
     DisposableEffect(Unit) {
         onDispose {
             scope.cancel()
@@ -79,6 +91,8 @@ private fun PlayerApp(externalVideoUri: Uri?, onExternalVideoOpened: () -> Unit)
         model = model,
         player = model.videoPlayer,
         controller = controller,
+        library = library,
+        accessCheckCount = resumeCount,
         externalVideoUri = externalVideoUri,
         onExternalVideoOpened = onExternalVideoOpened,
     )
