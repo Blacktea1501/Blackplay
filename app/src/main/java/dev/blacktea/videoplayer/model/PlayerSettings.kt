@@ -46,6 +46,15 @@ class PlayerSettings(context: Context) {
         prefs.edit().putInt(KEY_AUTO_HIDE_SECONDS, seconds).apply()
     }
 
+    /** Whether the app has already asked for the video permission. */
+    var storagePermissionAsked by mutableStateOf(prefs.getBoolean(KEY_PERMISSION_ASKED, false))
+        private set
+
+    fun markStoragePermissionAsked() {
+        storagePermissionAsked = true
+        prefs.edit().putBoolean(KEY_PERMISSION_ASKED, true).apply()
+    }
+
     companion object {
         const val DEFAULT_AUTO_HIDE_SECONDS = 5
         val AUTO_HIDE_OPTIONS = listOf(3, 5, 10, 15, 30)
@@ -55,5 +64,6 @@ class PlayerSettings(context: Context) {
         private const val KEY_AUTO_HIDE = "auto_hide_controls"
         private const val KEY_FADE = "fade_controls"
         private const val KEY_AUTO_HIDE_SECONDS = "auto_hide_seconds"
+        private const val KEY_PERMISSION_ASKED = "storage_permission_asked"
     }
 }

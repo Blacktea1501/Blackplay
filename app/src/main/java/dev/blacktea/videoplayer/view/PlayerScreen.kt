@@ -4,6 +4,7 @@ import android.app.Activity
 import android.net.Uri
 import android.view.WindowManager
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
@@ -66,9 +67,18 @@ fun PlayerScreen(
     // Saved across activity recreation, so the same video is reopened afterwards.
     var pickedUri by rememberSaveable { mutableStateOf<String?>(null) }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) pickedUri = uri.toString()
+        // Picking the video that is already open changes nothing, so it counts as cancelled.
+        if (uri != null && uri.toString() != pickedUri) pickedUri = uri.toString() else controller.onPickerCancelled()
     }
-    val openPicker = { picker.launch(arrayOf("video/*")) }
+    // Platform glue only: the controller decides when the picker opens.
+    LaunchedEffect(controller.pickerRequested) {
+        if (controller.pickerRequested) {
+            picker.launch(arrayOf("video/*"))
+            controller.onPickerLaunched()
+        }
+    }
+    // Back goes to the file picker while a video is open. The settings page handles its own back.
+    BackHandler(enabled = model.hasVideo, onBack = controller::onBackPressed)
     // Platform glue only: the controller decides when the permission is needed and what follows.
     val context = LocalContext.current
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -86,8 +96,20 @@ fun PlayerScreen(
         }
     }
     // Also keep videos opened some other way (e.g. from another app), so they survive recreation too.
-    LaunchedEffect(model.videoUri) { model.videoUri?.let { pickedUri = it.toString() } }
+    var hadVideo by remember { mutableStateOf(false) }
+    LaunchedEffect(model.videoUri) {
+        val uri = model.videoUri
+        if (uri != null) {
+            pickedUri = uri.toString()
+            hadVideo = true
+        } else if (hadVideo) {
+            // The video was closed: forget it, so picking the same file again opens it again.
+            pickedUri = null
+            hadVideo = false
+        }
+    }
     LaunchedEffect(pickedUri) { pickedUri?.let { controller.onVideoPicked(it.toUri()) } }
+    LaunchedEffect(Unit) { controller.onAppStarted(context.hasVideoReadPermission()) }
     // Applied after the restored video, so a video requested by another app wins.
     LaunchedEffect(externalVideoUri) {
         externalVideoUri?.let { controller.onExternalVideoReceived(it, context.hasVideoReadPermission()) }
@@ -114,7 +136,7 @@ fun PlayerScreen(
 
     Box(modifier = modifier.fillMaxSize().background(Color.Black)) {
         if (model.videoUri == null) {
-            OpenVideoPrompt(onClick = openPicker, modifier = Modifier.align(Alignment.Center))
+            OpenVideoPrompt(onClick = controller::onOpenClicked, modifier = Modifier.align(Alignment.Center))
         } else {
             VideoSurface(
                 player = player,
@@ -153,7 +175,7 @@ fun PlayerScreen(
                         onSpeedButtonClick = controller::onSpeedButtonClicked,
                         onSpeedSelected = controller::onSpeedSelected,
                         onSpeedMenuDismiss = controller::onSpeedMenuDismissed,
-                        onOpenClick = openPicker,
+                        onOpenClick = controller::onOpenClicked,
                         onSettingsClick = controller::onSettingsButtonClicked,
                         modifier = Modifier
                             .align(Alignment.TopEnd)

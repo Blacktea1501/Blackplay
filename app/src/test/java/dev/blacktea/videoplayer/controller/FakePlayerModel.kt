@@ -21,6 +21,7 @@ class FakePlayerModel : PlayerModel {
     override var autoHideControls = true
     override var autoHideSeconds = 5
     override var fadeControls = true
+    override var storagePermissionAsked = false
 
     var playPauseToggles = 0
     var loopToggles = 0
@@ -28,8 +29,22 @@ class FakePlayerModel : PlayerModel {
     val skips = mutableListOf<Long>()
     val steps = mutableListOf<Boolean>()
     var progressRefreshes = 0
+    var closes = 0
+    val openedUris = mutableListOf<Uri>()
 
-    override fun open(uri: Uri) = Unit
+    override fun open(uri: Uri) {
+        openedUris += uri
+    }
+
+    override fun close() {
+        closes++
+        hasVideo = false
+        isPlaying = false
+    }
+
+    override fun markStoragePermissionAsked() {
+        storagePermissionAsked = true
+    }
 
     override fun togglePlayPause() {
         playPauseToggles++

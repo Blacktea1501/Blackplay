@@ -63,6 +63,10 @@ class PlayerController(
     var permissionDenied by mutableStateOf(false)
         private set
 
+    /** True while the file picker should be shown. The view opens it, then calls [onPickerLaunched]. */
+    var pickerRequested by mutableStateOf(false)
+        private set
+
     /** How far the video is zoomed in. 1 is the normal, whole picture. */
     var zoom by mutableFloatStateOf(MIN_ZOOM)
         private set
@@ -81,6 +85,7 @@ class PlayerController(
     private var uriWaitingForPermission: Uri? = null
     private var speedBeforeHold = 1f
     private var wasPausedBeforeHold = false
+    private var wasPlayingBeforePicker = false
     private var lastInteractionMs = clock()
 
     /**
@@ -122,7 +127,49 @@ class PlayerController(
         return !busy && clock() - lastInteractionMs >= model.autoHideSeconds * 1000L
     }
 
+    /** The app opened. Asks for the video permission once, so file paths from other apps can be read too. */
+    fun onAppStarted(hasStoragePermission: Boolean) {
+        if (hasStoragePermission || model.storagePermissionAsked) return
+        model.markStoragePermissionAsked()
+        permissionRequested = true
+    }
+
+    /** The open button: the video pauses while the user looks for another one. */
+    fun onOpenClicked() {
+        interacted()
+        wasPlayingBeforePicker = model.hasVideo && model.isPlaying
+        if (wasPlayingBeforePicker) model.togglePlayPause()
+        pickerRequested = true
+    }
+
+    fun onPickerLaunched() {
+        pickerRequested = false
+    }
+
+    /** The picker closed without a new video: the old one carries on if it was playing before. */
+    fun onPickerCancelled() {
+        if (wasPlayingBeforePicker && model.hasVideo && !model.isPlaying) model.togglePlayPause()
+        wasPlayingBeforePicker = false
+    }
+
+    /** Back while a video is open: the video closes and the file picker opens. */
+    fun onBackPressed() {
+        if (!model.hasVideo) return
+        // The speed outlives the video in the player, so a hold in progress must give it back.
+        if (holdSpeed != null) model.changePlaybackSpeed(speedBeforeHold)
+        holdSpeed = null
+        speedMenuVisible = false
+        scrubbing = false
+        previewJob?.cancel()
+        wasPlayingBeforePicker = false
+        controlsVisible = true
+        resetZoom()
+        model.close()
+        pickerRequested = true
+    }
+
     fun onVideoPicked(uri: Uri) {
+        wasPlayingBeforePicker = false
         interacted()
         resetZoom()
         model.open(uri)
@@ -149,7 +196,8 @@ class PlayerController(
         if (granted && uri != null) {
             resetZoom()
             model.open(uri)
-        } else {
+        } else if (uri != null) {
+            // Only a refused request for a video is worth a message. The picker works without it.
             permissionDenied = true
         }
     }

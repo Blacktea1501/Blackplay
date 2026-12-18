@@ -35,7 +35,13 @@ interface PlayerModel {
     val autoHideSeconds: Int
     val fadeControls: Boolean
 
+    /** True once the app has asked for the video permission, so it does not ask again on every start. */
+    val storagePermissionAsked: Boolean
+
     fun open(uri: Uri)
+
+    /** Stops playback and closes the video, leaving no video open. */
+    fun close()
 
     /** Pauses or plays. Pressing play on a finished video starts it again from the beginning. */
     fun togglePlayPause()
@@ -51,6 +57,7 @@ interface PlayerModel {
     fun changeAutoHideControls(enabled: Boolean)
     fun changeAutoHideSeconds(seconds: Int)
     fun changeFadeControls(enabled: Boolean)
+    fun markStoragePermissionAsked()
 
     /** A small preview frame near [positionMs], or null if there is none. */
     suspend fun previewFrameAt(positionMs: Long): Bitmap?
