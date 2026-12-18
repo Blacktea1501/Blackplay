@@ -1,5 +1,6 @@
 package dev.blacktea.videoplayer.view
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -12,6 +13,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.*
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -25,7 +27,8 @@ import dev.blacktea.videoplayer.view.theme.LibraryCardColor
  * The video library: a searchable grid of the videos on the device.
  * It draws the controller's state. [onClose] is null on the home screen, where there is nothing to go back to.
  *
- * The search box stays pinned at the top. The title, folder chips and sort row are the grid's first item,
+ * It lists the folders first; opening one shows its videos. A search lists matching videos from every folder.
+ * The search box stays pinned at the top. The title and the count or sort row are the grid's first item,
  * so they scroll away with the videos instead of resizing the grid, which would make the list jump.
  */
 @Composable
@@ -38,6 +41,8 @@ fun LibraryScreen(
     onOpenAppSettings: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // Back from a folder goes up to the folders. Registered here, so it wins over the player's back handlers.
+    BackHandler(enabled = controller.folder != null, onBack = controller::onFolderClosed)
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -46,7 +51,7 @@ fun LibraryScreen(
             .displayCutoutPadding()
             .imePadding(),
     ) {
-        SearchBar(controller = controller, onClose = onClose)
+        SearchBar(controller = controller, onBack = if (controller.folder != null) controller::onFolderClosed else onClose)
         val header: @Composable () -> Unit = { LibraryHeader(controller = controller, onClose = onClose, onBrowseFiles = onBrowseFiles) }
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
             when {
@@ -80,7 +85,31 @@ fun LibraryScreen(
                         text = "Nothing fits this search. Try another word or folder.",
                     )
                 }
-                else -> VideoGrid(controller = controller, header = header, onOpenVideo = onOpenVideo)
+                // A new grid for each level, so every folder opens at its top.
+                else -> key(controller.folder, controller.showingFolders) {
+                    LibraryGrid(controller = controller, header = header) {
+                        if (controller.showingFolders) {
+                            items(controller.folderItems, key = { "folder:${it.name}" }) { folder ->
+                                FolderCard(
+                                    name = folder.label,
+                                    details = formatVideoCount(folder.videoCount),
+                                    loadThumbnail = { controller.thumbnailFor(folder.cover) },
+                                    onClick = { controller.onFolderOpened(folder.name) },
+                                )
+                            }
+                        } else {
+                            items(controller.videos, key = { it.id }) { video ->
+                                VideoCard(
+                                    title = video.title,
+                                    durationText = formatTime(video.durationMs),
+                                    details = formatVideoDetails(video.width, video.height, video.sizeBytes),
+                                    loadThumbnail = { controller.thumbnailFor(video) },
+                                    onClick = { onOpenVideo(video) },
+                                )
+                            }
+                        }
+                    }
+                }
             }
         }
     }
@@ -88,18 +117,18 @@ fun LibraryScreen(
 
 /** The search box, always at the top. Once the header has scrolled away it also holds the back and sort buttons. */
 @Composable
-private fun SearchBar(controller: LibraryController, onClose: (() -> Unit)?) {
+private fun SearchBar(controller: LibraryController, onBack: (() -> Unit)?) {
     val compact = controller.compactHeader
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
     ) {
-        if (onClose != null) {
+        if (onBack != null) {
             AnimatedVisibility(visible = compact) {
                 IconButton(
-                    onClick = onClose,
+                    onClick = onBack,
                     colors = IconButtonDefaults.iconButtonColors(contentColor = Color.White),
-                ) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back to the video") }
+                ) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") }
             }
         }
         LibrarySearchField(
@@ -107,15 +136,8 @@ private fun SearchBar(controller: LibraryController, onClose: (() -> Unit)?) {
             onClear = { controller.onQueryChanged("") },
             modifier = Modifier.weight(1f),
         )
-        AnimatedVisibility(visible = compact) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                controller.folder?.let { name ->
-                    SelectedFolderPill(
-                        name = name,
-                        onClear = { controller.onFolderSelected(null) },
-                        modifier = Modifier.padding(start = 8.dp),
-                    )
-                }
+        if (!controller.showingFolders) {
+            AnimatedVisibility(visible = compact) {
                 SortMenu(controller) {
                     IconButton(
                         onClick = controller::onSortButtonClicked,
@@ -136,20 +158,40 @@ private fun HeaderAndMessage(header: @Composable () -> Unit, message: @Composabl
     }
 }
 
-/** The title with the folder chips and the sort row. It is the first item of the grid. */
+/** The title, then the count (with the sort order when videos are listed). It is the first item of the grid. */
 @Composable
 private fun LibraryHeader(controller: LibraryController, onClose: (() -> Unit)?, onBrowseFiles: () -> Unit) {
     Column {
-        LibraryTitle(onClose = onClose, onBrowseFiles = onBrowseFiles)
-        if (controller.folders.isNotEmpty()) {
-            FolderChips(
-                folders = controller.folders,
-                selected = controller.folder,
-                onSelected = controller::onFolderSelected,
-                modifier = Modifier.padding(top = 8.dp, bottom = 4.dp),
-            )
+        val folderLabel = controller.folderLabel
+        if (folderLabel != null) {
+            FolderTitle(name = folderLabel, onBack = controller::onFolderClosed)
+        } else {
+            LibraryTitle(onClose = onClose, onBrowseFiles = onBrowseFiles)
         }
-        SortRow(controller = controller)
+        CountRow(controller = controller)
+    }
+}
+
+/** The title inside a folder: a back arrow to the folders, and the folder name. */
+@Composable
+private fun FolderTitle(name: String, onBack: () -> Unit) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth().padding(start = 4.dp, end = 16.dp),
+    ) {
+        IconButton(
+            onClick = onBack,
+            colors = IconButtonDefaults.iconButtonColors(contentColor = Color.White),
+        ) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back to the folders") }
+        Text(
+            text = name,
+            color = Color.White,
+            style = MaterialTheme.typography.headlineMedium,
+            fontWeight = FontWeight.Bold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f).padding(start = 4.dp),
+        )
     }
 }
 
@@ -176,23 +218,30 @@ private fun LibraryTitle(onClose: (() -> Unit)?, onBrowseFiles: () -> Unit) {
     }
 }
 
-/** The number of videos shown on the left, the sort order on the right. */
+/** The number of folders or videos shown on the left, the sort order on the right when videos are listed. */
 @Composable
-private fun SortRow(controller: LibraryController) {
+private fun CountRow(controller: LibraryController) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp),
+        modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 8.dp).heightIn(min = 48.dp),
     ) {
+        val ready = controller.hasAccess && controller.loaded
         Text(
-            text = if (controller.hasAccess && controller.loaded) formatVideoCount(controller.videos.size) else "",
+            text = when {
+                !ready -> ""
+                controller.showingFolders -> formatFolderCount(controller.folderItems.size)
+                else -> formatVideoCount(controller.videos.size)
+            },
             color = Color.White.copy(alpha = 0.55f),
             style = MaterialTheme.typography.labelLarge,
             modifier = Modifier.weight(1f),
         )
-        SortMenu(controller) {
-            TextButton(onClick = controller::onSortButtonClicked) {
-                Text(sortLabel(controller.sort), color = Color.White)
-                Icon(Icons.Filled.ArrowDropDown, contentDescription = null, tint = Color.White)
+        if (!controller.showingFolders) {
+            SortMenu(controller) {
+                TextButton(onClick = controller::onSortButtonClicked) {
+                    Text(sortLabel(controller.sort), color = Color.White)
+                    Icon(Icons.Filled.ArrowDropDown, contentDescription = null, tint = Color.White)
+                }
             }
         }
     }
@@ -218,8 +267,9 @@ private fun SortMenu(controller: LibraryController, button: @Composable () -> Un
     }
 }
 
+/** The grid under the search box. Its first item is [header]; [content] adds the cards. */
 @Composable
-private fun VideoGrid(controller: LibraryController, header: @Composable () -> Unit, onOpenVideo: (VideoItem) -> Unit) {
+private fun LibraryGrid(controller: LibraryController, header: @Composable () -> Unit, content: LazyGridScope.() -> Unit) {
     val navigationBarHeight = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val gridState = rememberLazyGridState()
     // The grid only reports where it is; the controller decides when the header counts as scrolled away.
@@ -240,15 +290,7 @@ private fun VideoGrid(controller: LibraryController, header: @Composable () -> U
         item(key = HEADER_KEY, span = { GridItemSpan(maxLineSpan) }) {
             Box(modifier = Modifier.ignoreSidePadding(GRID_SIDE_PADDING)) { header() }
         }
-        items(controller.videos, key = { it.id }) { video ->
-            VideoCard(
-                title = video.title,
-                durationText = formatTime(video.durationMs),
-                details = formatVideoDetails(video.width, video.height, video.sizeBytes),
-                loadThumbnail = { controller.thumbnailFor(video) },
-                onClick = { onOpenVideo(video) },
-            )
-        }
+        content()
     }
 }
 

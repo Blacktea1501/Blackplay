@@ -43,7 +43,7 @@ class PlayerController(
     scope: CoroutineScope,
     /** The time in milliseconds, for the auto-hide countdown. Tests pass their own. */
     private val clock: () -> Long = SystemClock::elapsedRealtime,
-    /** The videos Next and Previous move through: the library's list on screen, in its order. */
+    /** The videos Next and Previous move through: the open video's folder in the library, in its order. */
     private val playlist: () -> List<VideoItem> = { emptyList() },
 ) {
     var controlsVisible by mutableStateOf(true)

@@ -37,7 +37,8 @@ All in [`view/components/`](../../app/src/main/java/dev/blacktea/videoplayer/vie
 | `SpeedControl` | SpeedControl.kt | The speed pill and its dropdown. |
 | `OpenButton` | OpenButtons.kt | The `Library` button in the top bar. |
 | `VideoCard` | VideoCard.kt | One video in the library grid: thumbnail, length, title, details. |
-| `LibrarySearchField`, `SelectedFolderPill`, `FolderChips`, `LibraryMessage` | LibraryControls.kt | The search box, the chosen-folder pill shown once the header has scrolled away, the folder chips and the empty-state message. |
+| `LibrarySearchField`, `LibraryMessage` | LibraryControls.kt | The search box and the empty-state message. |
+| `FolderCard` | FolderCard.kt | A folder in the library grid: a stacked picture, the name and the video count. |
 | `SettingsButton` | SettingsButton.kt | The three-dot button. |
 | `SettingsSectionHeader`, `InfoRow`, `RadioRow`, `SwitchRow` | SettingsRows.kt | Rows of the settings page. |
 | `HoldSpeedLabel` | HoldSpeedLabel.kt | The temporary speed pill. |

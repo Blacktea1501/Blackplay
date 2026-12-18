@@ -41,7 +41,7 @@ class LibraryController(
     var sort by mutableStateOf(LibrarySort.NEWEST)
         private set
 
-    /** Only videos from this folder are shown, or all of them when null. */
+    /** The folder that is open, or null at the top level, where the folders are listed. */
     var folder by mutableStateOf<String?>(null)
         private set
     var sortMenuVisible by mutableStateOf(false)
@@ -51,15 +51,28 @@ class LibraryController(
     var compactHeader by mutableStateOf(false)
         private set
 
-    /** The folders that hold videos, the fullest first. */
-    val folders: List<String> by derivedStateOf {
-        allVideos.filter { it.folder.isNotEmpty() }
-            .groupingBy { it.folder }.eachCount()
-            .entries.sortedWith(compareByDescending<Map.Entry<String, Int>> { it.value }.thenBy { it.key.lowercase() })
-            .map { it.key }
+    /** True while the library lists folders: none is open and nothing is searched for. */
+    val showingFolders: Boolean
+        get() = folder == null && query.isBlank()
+
+    /** The name of the open folder to show people, or null at the top level. */
+    val folderLabel: String?
+        get() = folder?.let(::labelOf)
+
+    /** The folders that hold videos, the one with the newest video first. */
+    val folderItems: List<FolderItem> by derivedStateOf {
+        val newestFirst = comparatorFor(LibrarySort.NEWEST)
+        allVideos.groupBy { it.folder }
+            .map { (name, videos) ->
+                FolderItem(name = name, label = labelOf(name), videoCount = videos.size, cover = videos.minWith(newestFirst))
+            }
+            .sortedWith(Comparator<FolderItem> { a, b -> newestFirst.compare(a.cover, b.cover) }.thenBy { it.label.lowercase() })
     }
 
-    /** The videos to show: the search and folder applied, in the chosen order. */
+    /**
+     * The videos to show: the open folder, or all folders when none is open, with the search applied,
+     * in the chosen order. At the top level without a search the view lists [folderItems] instead.
+     */
     val videos: List<VideoItem> by derivedStateOf {
         val words = query.trim().lowercase().split(Regex("\\s+")).filter { it.isNotEmpty() }
         val matching = allVideos.filter { video ->
@@ -105,13 +118,29 @@ class LibraryController(
         queryState.setTextAndPlaceCursorAtEnd(text)
     }
 
-    fun onFolderSelected(name: String?) {
+    /** A folder card was tapped: its videos show. */
+    fun onFolderOpened(name: String) {
         folder = name
+    }
+
+    /** Back from a folder to the list of folders. The search is cleared too, so the folders show. */
+    fun onFolderClosed() {
+        folder = null
+        onQueryChanged("")
+    }
+
+    /**
+     * The videos Next and Previous move through for the open video [videoId]: the videos of its folder,
+     * in the chosen order. Empty when the video is not in the library.
+     */
+    fun playlistAround(videoId: Long?): List<VideoItem> {
+        val inFolder = allVideos.firstOrNull { it.id == videoId }?.folder ?: return emptyList()
+        return allVideos.filter { it.folder == inFolder }.sortedWith(comparatorFor(sort))
     }
 
     /**
      * The view reports where the video list is. [firstVisibleItem] is the index of the first item in view;
-     * item 0 is the header (title, folder chips, sort row). Once it has scrolled out of view,
+     * item 0 is the header (title and the count or sort row). Once it has scrolled out of view,
      * its buttons move up into the search row, so they stay in reach.
      */
     fun onListScrolled(firstVisibleItem: Int) {
@@ -134,11 +163,17 @@ class LibraryController(
     /** A small picture of [video] for its card. */
     suspend fun thumbnailFor(video: VideoItem): Bitmap? = library.thumbnailFor(video)
 
+    private fun labelOf(folderName: String): String = folderName.ifEmpty { OTHER_FOLDER_LABEL }
+
     private fun comparatorFor(order: LibrarySort): Comparator<VideoItem> = when (order) {
         LibrarySort.NEWEST -> compareByDescending<VideoItem> { it.addedSeconds }.thenBy { it.id }
         LibrarySort.OLDEST -> compareBy<VideoItem> { it.addedSeconds }.thenBy { it.id }
         LibrarySort.NAME -> compareBy<VideoItem, String>(String.CASE_INSENSITIVE_ORDER) { it.title }.thenBy { it.id }
         LibrarySort.LONGEST -> compareByDescending<VideoItem> { it.durationMs }.thenBy { it.id }
         LibrarySort.LARGEST -> compareByDescending<VideoItem> { it.sizeBytes }.thenBy { it.id }
+    }
+
+    private companion object {
+        const val OTHER_FOLDER_LABEL = "Other"
     }
 }

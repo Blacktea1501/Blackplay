@@ -67,66 +67,6 @@ fun LibrarySearchField(
     )
 }
 
-/** The chosen folder as a small pill for the compact header. Tapping it shows all folders again. */
-@Composable
-fun SelectedFolderPill(name: String, onClear: () -> Unit, modifier: Modifier = Modifier) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = modifier
-            .widthIn(max = 110.dp)
-            .height(32.dp)
-            .background(Color.White, CircleShape)
-            .clip(CircleShape)
-            .clickable(onClick = onClear)
-            .padding(start = 12.dp, end = 8.dp),
-    ) {
-        Text(name, color = Color.Black, style = MaterialTheme.typography.labelLarge, maxLines = 1, modifier = Modifier.weight(1f, fill = false))
-        Icon(
-            Icons.Filled.Clear,
-            contentDescription = "Show all folders",
-            tint = Color.Black,
-            modifier = Modifier.padding(start = 4.dp).size(16.dp),
-        )
-    }
-}
-
-/** A row of folder chips: "All" first, then each folder. */
-@Composable
-fun FolderChips(
-    folders: List<String>,
-    selected: String?,
-    onSelected: (String?) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    LazyRow(
-        contentPadding = PaddingValues(horizontal = 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = modifier,
-    ) {
-        item { FolderChip(label = "All", selected = selected == null, onClick = { onSelected(null) }) }
-        items(folders) { name ->
-            FolderChip(label = name, selected = selected == name, onClick = { onSelected(name) })
-        }
-    }
-}
-
-@Composable
-private fun FolderChip(label: String, selected: Boolean, onClick: () -> Unit) {
-    FilterChip(
-        selected = selected,
-        onClick = onClick,
-        label = { Text(label) },
-        shape = RoundedCornerShape(50),
-        colors = FilterChipDefaults.filterChipColors(
-            containerColor = LibraryCardColor,
-            labelColor = Color.White.copy(alpha = 0.8f),
-            selectedContainerColor = Color.White,
-            selectedLabelColor = Color.Black,
-        ),
-        border = null,
-    )
-}
-
 /** A centered message for empty states, with room for buttons below the text. */
 @Composable
 fun LibraryMessage(

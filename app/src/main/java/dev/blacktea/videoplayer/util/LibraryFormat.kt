@@ -38,5 +38,8 @@ fun formatVideoDetails(width: Int, height: Int, sizeBytes: Long): String =
         .filter { it.isNotEmpty() }
         .joinToString(" · ")
 
+/** "1 folder" or "3 folders". */
+fun formatFolderCount(count: Int): String = if (count == 1) "1 folder" else "$count folders"
+
 /** "1 video" or "12 videos". */
 fun formatVideoCount(count: Int): String = if (count == 1) "1 video" else "$count videos"

@@ -125,37 +125,88 @@ class LibraryControllerTest {
     }
 
     @Test
-    fun `folders are listed fullest first`() = runTest {
-        val [controller, _] = newController(sample + video(5, "Extra", folder = "Movies"))
-        assertEquals(listOf("Movies", "Camera"), controller.folders)
+    fun `the top level lists the folders, the one with the newest video first`() = runTest {
+        val [controller, _] = newController()
+        assertTrue(controller.showingFolders)
+        // Movies holds video 2 (added 300), Camera's newest is video 1 (added 100).
+        assertEquals(listOf("Movies", "Camera"), controller.folderItems.map { it.name })
+        assertEquals(listOf(2, 2), controller.folderItems.map { it.videoCount })
     }
 
     @Test
-    fun `choosing a folder filters, and null shows all again`() = runTest {
+    fun `a folder is represented by its newest video`() = runTest {
         val [controller, _] = newController()
-        controller.onFolderSelected("Camera")
+        val covers = controller.folderItems.associate { it.name to it.cover.id }
+        assertEquals(2L, covers["Movies"])
+        assertEquals(1L, covers["Camera"])
+    }
+
+    @Test
+    fun `videos without a folder name are listed as Other`() = runTest {
+        val [controller, _] = newController(sample + video(5, "Loose", folder = ""))
+        val other = controller.folderItems.single { it.name.isEmpty() }
+        assertEquals("Other", other.label)
+        controller.onFolderOpened("")
+        assertEquals("Other", controller.folderLabel)
+        assertEquals(listOf(5L), controller.videos.map { it.id })
+    }
+
+    @Test
+    fun `opening a folder shows only its videos`() = runTest {
+        val [controller, _] = newController()
+        controller.onFolderOpened("Camera")
+        assertFalse(controller.showingFolders)
+        assertEquals("Camera", controller.folderLabel)
         assertEquals(setOf(1L, 4L), controller.videos.map { it.id }.toSet())
-        controller.onFolderSelected(null)
-        assertEquals(4, controller.videos.size)
+    }
+
+    @Test
+    fun `closing the folder goes back to the folders and clears the search`() = runTest {
+        val [controller, _] = newController()
+        controller.onFolderOpened("Movies")
+        controller.onQueryChanged("alpha")
+        controller.onFolderClosed()
+        assertNull(controller.folder)
+        assertEquals("", controller.query)
+        assertTrue(controller.showingFolders)
+    }
+
+    @Test
+    fun `a search at the top level lists videos from every folder`() = runTest {
+        val [controller, _] = newController()
+        controller.onQueryChanged("y")
+        assertFalse(controller.showingFolders)
+        // "Holiday" is in Camera, "bunny" in Movies.
+        assertEquals(setOf(1L, 2L), controller.videos.map { it.id }.toSet())
     }
 
     @Test
     fun `search and folder work together`() = runTest {
         val [controller, _] = newController()
-        controller.onFolderSelected("Movies")
+        controller.onFolderOpened("Movies")
         controller.onQueryChanged("alpha")
         assertEquals(listOf(3L), controller.videos.map { it.id })
     }
 
     @Test
-    fun `a folder that disappears is cleared on refresh`() = runTest {
+    fun `a folder that disappears is closed on refresh`() = runTest {
         val [controller, fake] = newController()
-        controller.onFolderSelected("Camera")
+        controller.onFolderOpened("Camera")
         fake.videos = sample.filter { it.folder == "Movies" }
         controller.refresh()
         runCurrent()
         assertNull(controller.folder)
-        assertEquals(2, controller.videos.size)
+        assertEquals(1, controller.folderItems.size)
+    }
+
+    @Test
+    fun `next and previous move through the folder of the open video, in the chosen order`() = runTest {
+        val [controller, _] = newController()
+        controller.onSortSelected(LibrarySort.NAME)
+        assertEquals(listOf(3L, 2L), controller.playlistAround(2L).map { it.id })
+        assertEquals(listOf(1L, 4L), controller.playlistAround(1L).map { it.id })
+        assertTrue(controller.playlistAround(99L).isEmpty())
+        assertTrue(controller.playlistAround(null).isEmpty())
     }
 
     @Test

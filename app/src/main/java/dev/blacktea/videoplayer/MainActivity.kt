@@ -67,7 +67,7 @@ private fun PlayerApp(externalVideoUri: Uri?, resumeCount: Int, onExternalVideoO
     val model = remember { ExoPlayerModel(context) }
     val scope = remember { CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate) }
     val library = remember { LibraryController(MediaStoreVideoLibrary(context), scope) }
-    val controller = remember { PlayerController(model, scope, playlist = { library.videos }) }
+    val controller = remember { PlayerController(model, scope, playlist = { library.playlistAround(model.videoId) }) }
     DisposableEffect(Unit) {
         onDispose {
             scope.cancel()
