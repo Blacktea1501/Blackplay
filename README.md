@@ -140,11 +140,7 @@ These numbers are from the day this section was written. To measure the current 
 python scripts/coverage_summary.py
 ```
 
-The HTML report, with every line colored covered or not, is at `app/build/reports/coverage/test/debug/index.html`. GitHub Actions shows the same table in each run's summary and attaches the report as `coverage-report`.
-
-### Continuous integration
-
-GitHub Actions runs the unit tests on every push to `main` and on every pull request (`.github/workflows/unit-tests.yml`). If a run fails, the test report is attached to it as `unit-test-report`.
+The HTML report, with every line colored covered or not, is at `app/build/reports/coverage/test/debug/index.html`.
 
 ## Controls and gestures
 
