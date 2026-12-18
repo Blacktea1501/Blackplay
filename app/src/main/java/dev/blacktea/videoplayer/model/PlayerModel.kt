@@ -39,6 +39,14 @@ class PlayerModel(context: Context) {
     /** The player, read-only, for the view to render its picture. */
     val videoPlayer: Player get() = exoPlayer
 
+    /** Width divided by height of the picture as shown, or null until the video size is known. */
+    val videoAspectRatio: Float?
+        get() {
+            val size = exoPlayer.videoSize
+            if (size.width == 0 || size.height == 0) return null
+            return size.width * size.pixelWidthHeightRatio / size.height
+        }
+
     var videoUri by mutableStateOf<Uri?>(null)
         private set
     var isPlaying by mutableStateOf(false)

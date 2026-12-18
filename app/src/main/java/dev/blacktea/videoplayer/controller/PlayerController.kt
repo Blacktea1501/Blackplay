@@ -16,10 +16,9 @@ import kotlinx.coroutines.launch
 
 private const val PROGRESS_POLL_MS = 100L
 
-// Zoom: 1 is the whole video in view, and double-tapping zooms to a fixed level.
+// Zoom: 1 is the whole video in view. Double-tapping zooms until the picture fills the view.
 private const val MIN_ZOOM = 1f
 private const val MAX_ZOOM = 8f
-private const val DOUBLE_TAP_ZOOM = 2f
 
 // Hold-to-fast-forward: starts at the base speed; dragging right raises it, in 0.1 steps, to the max.
 private const val HOLD_BASE_SPEED = 2f
@@ -274,9 +273,20 @@ class PlayerController(
         applyZoom(zoom * zoomChange, centroidX, centroidY, panChangeX, panChangeY, width, height)
     }
 
-    /** Double tap: zoom in around the tapped point, or back out when already zoomed in. */
-    fun onZoomDoubleTapped(x: Float, y: Float, width: Float, height: Float) {
-        if (zoom > MIN_ZOOM) resetZoom() else applyZoom(DOUBLE_TAP_ZOOM, x, y, 0f, 0f, width, height)
+    /**
+     * Double tap: the picture grows, centered, until it fills the whole view (the parts that
+     * stick out are cut off). Another double tap returns to the normal, whole picture.
+     */
+    fun onZoomDoubleTapped(width: Float, height: Float) {
+        if (zoom > MIN_ZOOM) {
+            resetZoom()
+            return
+        }
+        val videoAspect = model.videoAspectRatio ?: return
+        val viewAspect = width / height
+        // Whichever way the picture is letterboxed, this scales its short side up to the view.
+        val fillZoom = maxOf(videoAspect / viewAspect, viewAspect / videoAspect)
+        applyZoom(fillZoom, width / 2, height / 2, 0f, 0f, width, height)
     }
 
     private fun resetZoom() {

@@ -38,7 +38,7 @@ fun VideoSurface(
     panX: Float,
     panY: Float,
     onZoomGesture: (centroidX: Float, centroidY: Float, panX: Float, panY: Float, zoomChange: Float, width: Float, height: Float) -> Unit,
-    onDoubleTap: (x: Float, y: Float, width: Float, height: Float) -> Unit,
+    onDoubleTap: (width: Float, height: Float) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Box(modifier = modifier.fillMaxSize()) {
@@ -84,7 +84,7 @@ fun VideoSurface(
                             (down.position - lastTapPosition).getDistance() <= DOUBLE_TAP_MAX_DISTANCE_PX
                         if (isSecondTap) {
                             lastTapTime = 0L
-                            onDoubleTap(down.position.x, down.position.y, size.width.toFloat(), size.height.toFloat())
+                            onDoubleTap(size.width.toFloat(), size.height.toFloat())
                         } else {
                             lastTapTime = up.uptimeMillis
                             lastTapPosition = down.position
