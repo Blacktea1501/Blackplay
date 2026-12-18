@@ -1,0 +1,91 @@
+# Testing
+
+[Docs home](../README.md) › Guides › Testing
+
+Tests use JUnit 4. They cover the business logic, not the screens: the controller (auto-hide, hold speed, zoom, skip, seek bar), the formatting helpers and the saved settings. Drawing code is left out.
+
+## Running the tests
+
+| Kind | Where | Runs on | Command |
+|---|---|---|---|
+| Unit tests | `app/src/test/` | The computer (JVM), no device needed | `.\gradlew.bat testDebugUnitTest` |
+| Instrumented tests | `app/src/androidTest/` | The emulator or a connected phone | `.\gradlew.bat connectedDebugAndroidTest` |
+
+Reports are written to `app/build/reports/tests/testDebugUnitTest` and `app/build/reports/androidTests/connected`.
+
+Running the instrumented tests removes the app from the device afterwards, so run `.\gradlew.bat installDebug` again to use it.
+
+Put pure logic in unit tests. Put anything that needs a `Context` (such as saved settings) in instrumented tests.
+
+## What is tested
+
+| Area | Kind | Where |
+|---|---|---|
+| Controller rules: auto-hide, hold speed, zoom, skip, seek bar, settings, system bars | Unit | `app/src/test/.../controller/` |
+| Formatting helpers | Unit | `app/src/test/.../util/` |
+| Saved settings | Instrumented | `app/src/androidTest/.../model/PlayerSettingsTest.kt` |
+| ExoPlayer code (`ExoPlayerModel`, `FrameStepper`, `FramePreviewLoader`) | Not tested | Needs a real player. |
+| Compose screens and components | Not tested | Drawing code, checked by looking at it. |
+| `Uri`-based opening and permission flow | Not tested | Plain unit tests cannot create a `Uri`. |
+
+## Why the controller can be unit tested
+
+The controller works against the `PlayerModel` interface. Tests give it `FakePlayerModel`, a model with plain fields and a log of calls, so no ExoPlayer or Android runtime is needed. See [Model](../architecture/model.md) and [Design decisions](../architecture/decisions.md).
+
+`FakePlayerModel` lives in `app/src/test/.../controller/FakePlayerModel.kt`. Set its fields (`isPlaying`, `skipSeconds`, `videoAspectRatio`, ...) to arrange a test, and read its logs (`skips`, `seeks`, `steps`, `playPauseToggles`) to check what the controller asked for.
+
+## Virtual time
+
+The controller's background loop and its idle clock make timing tests easy:
+
+```kotlin
+private fun TestScope.newController() =
+    PlayerController(model, backgroundScope, clock = { currentTime })
+```
+
+- `backgroundScope` is cancelled when the test ends, so the endless loop does not hang the test.
+- `clock = { currentTime }` ties the idle clock to the test's virtual time.
+- `advanceTimeBy(ms)` then `runCurrent()` moves time forward at no real cost.
+
+See `AutoHideTest` for examples.
+
+## Writing a controller test
+
+1. Create a `FakePlayerModel` and set what the test needs.
+2. Build the controller as above.
+3. Call the `on...` functions the user would trigger.
+4. Assert on the controller's state and on the fake's call log.
+
+Name tests with backticks as sentences: ``fun `controls stay while the seek bar is dragged`()``.
+
+## When to use an instrumented test
+
+Use one when the code needs an Android `Context` or a real device feature, like `PlayerSettings` with `SharedPreferences`. Instrumented tests need an emulator or phone and are slower.
+
+## Coverage
+
+Line coverage of the unit tests, measured with JaCoCo. These numbers are from the day this table was written.
+
+| Package | Lines covered | Coverage |
+|---|---|---|
+| `controller` | 133 / 160 | 83% |
+| `util` | 34 / 44 | 77% |
+| `model` | 2 / 219 | 1% |
+| `view` (all) | 0 / 589 | 0% |
+| **All** | **169 / 1051** | **16%** |
+
+The business logic in `controller` and `util` is well covered (82% together). `model` is mostly code that talks to ExoPlayer, and `view` is drawing code, so neither is unit tested on purpose. The saved settings in `model` are covered by instrumented tests, which this report does not include.
+
+To measure the current state:
+
+```powershell
+.\gradlew.bat createDebugUnitTestCoverageReport
+python scripts/coverage_summary.py
+```
+
+The script prints a table by package from the JaCoCo XML report at `app/build/reports/coverage/test/debug/report.xml`. The HTML report next to it shows every line. Coverage is only a guide: the model and view are left out on purpose, so the overall number is low and the `controller` and `util` numbers are the ones to watch.
+
+## Related
+
+- [Controller](../architecture/controller.md), [Adding a feature](adding-a-feature.md)
+- [Known issues](../reference/known-issues.md)

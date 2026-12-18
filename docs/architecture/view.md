@@ -1,0 +1,78 @@
+# View
+
+[Docs home](../README.md) › Architecture › View
+
+Package: [`view/`](../../app/src/main/java/dev/blacktea/videoplayer/view/). Everything here is Jetpack Compose. The view reads state from the [model](model.md) and [controller](controller.md) and calls controller functions. It contains no logic about what actions mean.
+
+## Screens
+
+| Screen | File | Takes | Role |
+|---|---|---|---|
+| `PlayerScreen` | [PlayerScreen.kt](../../app/src/main/java/dev/blacktea/videoplayer/view/PlayerScreen.kt) | model, player, controller | The main screen. Draws the video, controls and overlays. |
+| `SettingsScreen` | [SettingsScreen.kt](../../app/src/main/java/dev/blacktea/videoplayer/view/SettingsScreen.kt) | model, controller | The settings page, drawn on top when `controller.settingsVisible`. |
+
+`PlayerScreen` receives the `Player` separately (`player = model.videoPlayer` from `MainActivity`) because only the video surface needs the engine, and the `PlayerModel` interface does not expose it.
+
+## Layers of the player screen, bottom to top
+
+1. `VideoSurface`: the picture and the gesture layer.
+2. `HoldSpeedLabel`: the speed pill shown while holding.
+3. An `AnimatedVisibility` that fades `PlayerTopBar` and `PlayerControls` in and out. See [Auto-hide controls](../features/auto-hide-controls.md).
+4. `SettingsScreen`, when open.
+
+When no video is open, `OpenVideoPrompt` shows an "Open video" button instead.
+
+## Components
+
+All in [`view/components/`](../../app/src/main/java/dev/blacktea/videoplayer/view/components/). They are stateless: values in, callbacks out, no model or controller imports.
+
+| Component | File | Draws |
+|---|---|---|
+| `VideoSurface` | VideoSurface.kt | The `PlayerView` (controller turned off) and the invisible gesture layer. |
+| `PlayerTopBar` | PlayerTopBar.kt | Loop, speed, open and settings buttons. |
+| `PlayerControls` | PlayerControls.kt | The bottom block: seek bar and the five buttons. |
+| `SeekBar` | SeekBar.kt | The thin hand-drawn seek bar. |
+| `FramePreviewPopup` | FramePreviewPopup.kt | The preview image and time above the seek bar. |
+| `StepButton`, `PlayPauseButton`, `SkipButton` | ControlButtons.kt | The round buttons. |
+| `LoopButton` | LoopButton.kt | The Loop pill. |
+| `SpeedControl` | SpeedControl.kt | The speed pill and its dropdown. |
+| `OpenVideoPrompt`, open button | OpenButtons.kt | Ways to pick a file. |
+| `SettingsButton` | SettingsButton.kt | The three-dot button. |
+| `SettingsSectionHeader`, `InfoRow`, `RadioRow`, `SwitchRow` | SettingsRows.kt | Rows of the settings page. |
+| `HoldSpeedLabel` | HoldSpeedLabel.kt | The temporary speed pill. |
+
+Theme: [`view/theme/`](../../app/src/main/java/dev/blacktea/videoplayer/view/theme/) has the Material theme and the overlay color (black at 55%).
+
+## The gesture layer
+
+`VideoSurface` puts a transparent box over the picture. Several detectors share it, and their order in the modifier chain matters, because the one written last sees touch events first:
+
+| Order in code | Detector | Consumes events? |
+|---|---|---|
+| 1 | `clickable` for single taps | Yes, the tap. |
+| 2 | Double-tap detector | No, so the clickable still gets every tap. |
+| 3 | `detectTransformGestures` for pinch and drag | Only after moving past the touch slop. |
+| 4 | Hold gesture (long press, then drag) | Yes, once the hold starts. It must be last so it wins before the others. |
+
+An earlier version used `detectTapGestures` for the double tap. It consumed every tap, so single taps stopped working. See [Known issues](../reference/known-issues.md).
+
+How the gestures behave is described in [Zoom](../features/zoom.md) and [Speed and the hold gesture](../features/speed-and-hold-gesture.md).
+
+## Platform glue in `PlayerScreen`
+
+These touch Android APIs, so they live in the view. In each case the controller decides, and the view applies:
+
+| Glue | Driven by |
+|---|---|
+| File picker (`OpenDocument`) | The Open button; the result goes to `controller.onVideoPicked`. |
+| Storage permission dialog | `controller.permissionRequested` |
+| "Allow access" toast | `controller.permissionDenied` |
+| Hiding and showing the system bars | `controller.systemBarsHidden` |
+| Keeping the screen on | `controller.keepScreenOn` |
+
+The permission check helper is in [StoragePermission.kt](../../app/src/main/java/dev/blacktea/videoplayer/view/StoragePermission.kt).
+
+## Related
+
+- [Overview](overview.md), [Controller](controller.md)
+- [Adding a feature](../guides/adding-a-feature.md): where a new widget goes.
