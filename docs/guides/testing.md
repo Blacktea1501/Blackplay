@@ -24,7 +24,7 @@ Put pure logic in unit tests. Put anything that needs a `Context` (such as saved
 | Controller rules: auto-hide, hold speed, zoom, skip, seek bar, settings, system bars | Unit | `app/src/test/.../controller/` |
 | Formatting helpers | Unit | `app/src/test/.../util/` |
 | Saved settings | Instrumented | `app/src/androidTest/.../model/PlayerSettingsTest.kt` |
-| ExoPlayer code (`ExoPlayerModel`, `FrameStepper`, `FramePreviewLoader`) | Not tested | Needs a real player. |
+| ExoPlayer code (`ExoPlayerModel`, `FrameStepper`) | Not tested | Needs a real player. |
 | Compose screens and components | Not tested | Drawing code, checked by looking at it. |
 | `Uri`-based opening and permission flow | Not tested | Plain unit tests cannot create a `Uri`. |
 

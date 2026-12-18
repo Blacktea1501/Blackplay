@@ -18,15 +18,15 @@ Each entry says what was chosen, why, and what it costs. Add an entry when you m
 
 ## Own controls instead of the player's built-in ones
 
-**Chosen:** `PlayerView` runs with `useController = false`, and the app draws its own controls. **Why:** frame stepping, skip buttons, the seek bar preview and gestures need control the stock controller does not give. See [View](../architecture/view.md).
+**Chosen:** `PlayerView` runs with `useController = false`, and the app draws its own controls. **Why:** frame stepping, skip buttons, the seek bar and gestures need control the stock controller does not give. See [View](../architecture/view.md).
 
 ## A hand-drawn seek bar
 
-**Chosen:** `SeekBar` draws the track itself. **Why:** Material's `Slider` was too thick and its parts could not be restyled thin enough. **Cost:** the bar handles its own touch input. See [Seek bar and preview](../features/seek-bar-and-preview.md).
+**Chosen:** `SeekBar` draws the track itself. **Why:** Material's `Slider` was too thick and its parts could not be restyled thin enough. **Cost:** the bar handles its own touch input. See [Seek bar](../features/seek-bar.md).
 
-## The video seeks only on release
+## The picture follows the seek bar while dragging
 
-**Chosen:** while dragging the seek bar, only a preview frame changes. The player seeks once, on release. **Why:** seeking on every move made some codecs, notably software AV1, stall. See [Seek bar and preview](../features/seek-bar-and-preview.md).
+**Chosen:** while dragging, the player pauses and seeks on every move in ExoPlayer's scrubbing mode (nearest keyframe, no waiting for earlier seeks), then makes one exact seek on release. **Why:** the big picture should follow the finger. An earlier version seeked only on release and showed a floating preview, because seeking on every move stalled some codecs, notably software AV1. Plain seeks on every move were too slow: on a 4K HEVC file the player showed 1 frame during a 2 second drag, because each new seek cancelled the one before. Scrubbing mode showed about 25 frames, and the 1080p test files (mp4, webm) finish each seek in about 6 ms. See [Seek bar](../features/seek-bar.md).
 
 ## Forward step plays one frame, backward step seeks
 

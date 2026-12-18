@@ -6,7 +6,7 @@ A native Android video player for people who want precise control over playback.
 
 - Plays local video files and offers itself in Android's "Open with" list.
 - Steps through a video frame by frame, forward and backward.
-- Shows a preview frame while you drag the seek bar.
+- Moves the picture live while you drag the seek bar.
 - Skips forward and back by a set interval, and plays at 0.25x to 2x, or up to 4x while you hold the screen.
 - Zooms with pinch, drag and double tap.
 - Hides its controls after a few seconds, with a fade, and hides the system bars while a video plays.

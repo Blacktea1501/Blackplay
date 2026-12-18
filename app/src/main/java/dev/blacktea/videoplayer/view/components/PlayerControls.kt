@@ -15,7 +15,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.unit.dp
 
 /** The bottom bar: seek bar on top, skip, frame-step and play/pause buttons below. Holds no state. */
@@ -25,8 +24,6 @@ fun PlayerControls(
     durationMs: Long,
     isPlaying: Boolean,
     hasEnded: Boolean,
-    scrubbing: Boolean,
-    previewFrame: ImageBitmap?,
     skipSeconds: Int,
     onSkipClick: (forward: Boolean) -> Unit,
     onStepClick: (forward: Boolean) -> Unit,
@@ -47,8 +44,6 @@ fun PlayerControls(
         SeekBar(
             positionMs = positionMs,
             durationMs = durationMs,
-            scrubbing = scrubbing,
-            previewFrame = previewFrame,
             onScrubStart = onScrubStart,
             onScrub = onScrub,
             onScrubEnd = onScrubEnd,

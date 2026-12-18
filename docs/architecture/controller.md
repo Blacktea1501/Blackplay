@@ -19,7 +19,7 @@ Observable from views, changeable only by the controller.
 | State | Meaning | Feature |
 |---|---|---|
 | `controlsVisible` | Controls are shown. | [Auto-hide controls](../features/auto-hide-controls.md) |
-| `scrubbing`, `scrubFraction`, `previewFrame` | The seek bar is being dragged, where, and the preview image. | [Seek bar and preview](../features/seek-bar-and-preview.md) |
+| `scrubbing`, `scrubFraction` | The seek bar is being dragged, and where. | [Seek bar](../features/seek-bar.md) |
 | `speedMenuVisible` | The speed dropdown is open. | [Playback controls](../features/playback-controls.md) |
 | `settingsVisible` | The settings page is open. | [Settings and video info](../features/settings-and-video-info.md) |
 | `holdSpeed` | The temporary speed while holding, or null. | [Speed and the hold gesture](../features/speed-and-hold-gesture.md) |

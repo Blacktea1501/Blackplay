@@ -55,4 +55,4 @@ Changing the delay or the switch counts as an interaction, so the controls do no
 
 ## Related
 
-- [Seek bar and preview](seek-bar-and-preview.md), [Playback controls](playback-controls.md)
+- [Seek bar](seek-bar.md), [Playback controls](playback-controls.md)

@@ -21,7 +21,7 @@ This folder is the knowledge base for Blackplay. Every page links to the pages n
 The app follows Model-View-Controller. Read the overview first, then the layer you care about.
 
 - [Overview](architecture/overview.md): the three layers, how data flows, the rules.
-- [Model](architecture/model.md): playback state and operations, settings, frame stepping, previews.
+- [Model](architecture/model.md): playback state and operations, settings, frame stepping.
 - [Controller](architecture/controller.md): user actions, interaction state, the background loop.
 - [View](architecture/view.md): screens, components, gestures, platform glue.
 - [Project structure](architecture/project-structure.md): every source file and what it is for.
@@ -35,7 +35,7 @@ Each page says what the user sees, which classes are involved and how it works.
 |---|---|
 | Play, pause, loop, skip, speed menu | [Playback controls](features/playback-controls.md) |
 | Frame by frame stepping | [Frame stepping](features/frame-stepping.md) |
-| Seek bar and preview frame | [Seek bar and preview](features/seek-bar-and-preview.md) |
+| Seek bar | [Seek bar](features/seek-bar.md) |
 | Hold to play faster | [Speed and the hold gesture](features/speed-and-hold-gesture.md) |
 | Pinch, drag and double tap | [Zoom](features/zoom.md) |
 | Controls that hide and fade | [Auto-hide controls](features/auto-hide-controls.md) |

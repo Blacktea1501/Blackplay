@@ -1,6 +1,5 @@
 package dev.blacktea.videoplayer.controller
 
-import android.graphics.Bitmap
 import android.net.Uri
 import dev.blacktea.videoplayer.model.PlayerModel
 import dev.blacktea.videoplayer.model.VideoInfo
@@ -30,6 +29,7 @@ class FakePlayerModel : PlayerModel {
     val steps = mutableListOf<Boolean>()
     var progressRefreshes = 0
     var closes = 0
+    val scrubbingModeChanges = mutableListOf<Boolean>()
     val openedUris = mutableListOf<Uri>()
 
     override fun open(uri: Uri) {
@@ -88,7 +88,9 @@ class FakePlayerModel : PlayerModel {
         fadeControls = enabled
     }
 
-    override suspend fun previewFrameAt(positionMs: Long): Bitmap? = null
+    override fun changeScrubbingMode(enabled: Boolean) {
+        scrubbingModeChanges += enabled
+    }
 
     override fun refreshProgress() {
         progressRefreshes++

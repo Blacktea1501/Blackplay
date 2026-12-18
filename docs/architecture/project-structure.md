@@ -24,7 +24,6 @@ Use this page to find the file for a thing. For how the pieces fit together, rea
 | `model/ExoPlayerModel.kt` | Model | The real implementation on ExoPlayer. |
 | `model/PlayerSettings.kt` | Model | Saved settings. |
 | `model/FrameStepper.kt` | Model | [Frame stepping](../features/frame-stepping.md). |
-| `model/FramePreviewLoader.kt` | Model | [Seek bar preview frames](../features/seek-bar-and-preview.md). |
 | `model/VideoInfo.kt` | Model | Data for the [settings page](../features/settings-and-video-info.md). |
 | `controller/PlayerController.kt` | Controller | All user actions and interaction state. See [Controller](controller.md). |
 | `view/PlayerScreen.kt` | View | The main screen. See [View](view.md). |

@@ -32,7 +32,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
@@ -183,15 +182,11 @@ fun PlayerScreen(
                             .displayCutoutPadding()
                             .padding(horizontal = 8.dp, vertical = 4.dp),
                     )
-                    val previewBitmap = controller.previewFrame
-                    val previewImage = remember(previewBitmap) { previewBitmap?.asImageBitmap() }
                     PlayerControls(
                         positionMs = controller.displayedPositionMs,
                         durationMs = model.durationMs,
                         isPlaying = model.isPlaying,
                         hasEnded = model.hasEnded,
-                        scrubbing = controller.scrubbing,
-                        previewFrame = previewImage,
                         skipSeconds = model.skipSeconds,
                         onSkipClick = controller::onSkipClicked,
                         onStepClick = controller::onStepClicked,

@@ -20,11 +20,10 @@ Terms used in the code and these pages, in alphabetical order.
 | **HUD** | Informal name for the controls overlay. |
 | **Instrumented test** | A test that runs on an emulator or phone. |
 | **Interaction state** | State about how the user is using the app (controls shown, dragging), as opposed to video state. Lives in the controller. |
-| **Keyframe** | A frame that can be decoded alone. Seeks start decoding at one. Preview frames use the nearest. |
+| **Keyframe** | A frame that can be decoded alone. Seeks start decoding at one. Scrubbing mode (while dragging the seek bar) lands on the nearest. |
 | **MVC** | Model-View-Controller. See [Overview](../architecture/overview.md). |
 | **Pan** | How far the zoomed picture is moved from the center. |
 | **Pending step** | A forward frame step that was requested but not yet shown. |
-| **Preview frame** | The small picture shown above the seek bar while dragging. See [Seek bar and preview](../features/seek-bar-and-preview.md). |
 | **Scrubbing** | Dragging the seek bar. |
 | **Skip interval** | How many seconds the skip buttons jump. A [setting](../features/settings-and-video-info.md). |
 | **Stateless component** | A composable that takes values and callbacks and holds no logic or model access. |

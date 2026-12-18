@@ -1,6 +1,5 @@
 package dev.blacktea.videoplayer.model
 
-import android.graphics.Bitmap
 import android.net.Uri
 
 /**
@@ -59,8 +58,12 @@ interface PlayerModel {
     fun changeFadeControls(enabled: Boolean)
     fun markStoragePermissionAsked()
 
-    /** A small preview frame near [positionMs], or null if there is none. */
-    suspend fun previewFrameAt(positionMs: Long): Bitmap?
+    /**
+     * Scrubbing mode makes rapid seeks cheap, so the picture follows a dragged seek bar:
+     * seeks land on the nearest keyframe and the player does not wait for each one to finish.
+     * Turn it off again for frame-exact seeks.
+     */
+    fun changeScrubbingMode(enabled: Boolean)
 
     /** Copies the engine's position and duration into the observable state. */
     fun refreshProgress()

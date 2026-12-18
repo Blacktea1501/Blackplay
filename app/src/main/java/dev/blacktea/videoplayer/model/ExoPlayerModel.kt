@@ -1,7 +1,6 @@
 package dev.blacktea.videoplayer.model
 
 import android.content.Context
-import android.graphics.Bitmap
 import android.net.Uri
 import android.os.SystemClock
 import androidx.compose.runtime.getValue
@@ -15,19 +14,20 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.ScrubbingModeParameters
+import androidx.media3.exoplayer.SeekParameters
 import androidx.media3.exoplayer.analytics.AnalyticsListener
 
 /**
  * The real [PlayerModel], playing videos with ExoPlayer.
  *
  * It holds the observable playback state and owns the [ExoPlayer], the frame stepper and the
- * preview loader. It knows nothing about screens or user gestures. Call from the main thread.
+ * It knows nothing about screens or user gestures. Call from the main thread.
  */
 class ExoPlayerModel(context: Context) : PlayerModel {
     private val appContext = context.applicationContext
     private val exoPlayer = ExoPlayer.Builder(appContext).build()
     private val stepper = FrameStepper(exoPlayer)
-    private var previewLoader: FramePreviewLoader? = null
     private val settings = PlayerSettings(appContext)
     private var decoderName: String? = null
 
@@ -111,8 +111,6 @@ class ExoPlayerModel(context: Context) : PlayerModel {
         videoUri = uri
         positionMs = 0L
         durationMs = 0L
-        previewLoader?.close()
-        previewLoader = FramePreviewLoader(appContext, uri)
         exoPlayer.setMediaItem(MediaItem.fromUri(uri))
         exoPlayer.prepare()
         exoPlayer.playWhenReady = true
@@ -122,8 +120,6 @@ class ExoPlayerModel(context: Context) : PlayerModel {
         stepper.cancelPendingSteps()
         exoPlayer.stop()
         exoPlayer.clearMediaItems()
-        previewLoader?.close()
-        previewLoader = null
         videoUri = null
         videoInfo = null
         positionMs = 0L
@@ -175,8 +171,23 @@ class ExoPlayerModel(context: Context) : PlayerModel {
 
     override fun stepFrame(forward: Boolean) = stepper.step(forward)
 
-    /** A small preview frame near [positionMs], or null if there is none. */
-    override suspend fun previewFrameAt(positionMs: Long): Bitmap? = previewLoader?.frameAt(positionMs)
+    override fun changeScrubbingMode(enabled: Boolean) {
+        if (enabled) {
+            // Tuned for a dragged seek bar: no audio, no waiting for frames that will be replaced.
+            exoPlayer.setScrubbingModeParameters(
+                ScrubbingModeParameters.Builder()
+                    .setDisabledTrackTypes(setOf(C.TRACK_TYPE_AUDIO))
+                    .setShouldIncreaseCodecOperatingRate(true)
+                    .setAllowSkippingMediaCodecFlush(true)
+                    .setAllowSkippingKeyFrameReset(true)
+                    .setUseDecodeOnlyFlag(true)
+                    .build(),
+            )
+        }
+        exoPlayer.setScrubbingModeEnabled(enabled)
+        // Scrubbing seeks land on the nearest keyframe. Frame-exact again once it ends.
+        exoPlayer.setSeekParameters(if (enabled) SeekParameters.CLOSEST_SYNC else SeekParameters.EXACT)
+    }
 
     /** Copies the engine's position and duration into the observable state. */
     override fun refreshProgress() {
@@ -233,7 +244,6 @@ class ExoPlayerModel(context: Context) : PlayerModel {
 
     fun release() {
         exoPlayer.removeListener(playerListener)
-        previewLoader?.close()
         exoPlayer.release()
     }
 }

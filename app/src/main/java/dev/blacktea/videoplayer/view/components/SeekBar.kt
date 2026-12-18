@@ -22,12 +22,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import dev.blacktea.videoplayer.util.formatTime
@@ -35,20 +32,17 @@ import kotlin.math.roundToInt
 
 private val TrackHeight = 3.dp
 private val ThumbSize = 12.dp
-private val PreviewGap = 28.dp
 
 /**
  * Seek bar with the elapsed and total time at its ends.
  *
  * Drawn by hand because the Material slider's track is too thick to restyle.
- * While [scrubbing], a [FramePreviewPopup] floats above the thumb.
+ * Dragging it moves the video itself, so there is no separate preview.
  */
 @Composable
 fun SeekBar(
     positionMs: Long,
     durationMs: Long,
-    scrubbing: Boolean,
-    previewFrame: ImageBitmap?,
     onScrubStart: () -> Unit,
     onScrub: (Float) -> Unit,
     onScrubEnd: () -> Unit,
@@ -115,21 +109,6 @@ fun SeekBar(
                         .size(ThumbSize)
                         .background(Color.White, CircleShape),
                 )
-            }
-            if (scrubbing) {
-                // Zero-size anchor: the popup is placed above the thumb without changing the bar's size.
-                Box(
-                    Modifier.layout { measurable, _ ->
-                        val popup = measurable.measure(Constraints())
-                        val x = (fraction * widthPx - popup.width / 2f)
-                            .coerceIn(0f, (widthPx - popup.width).toFloat().coerceAtLeast(0f))
-                        layout(0, 0) {
-                            popup.place(x.roundToInt(), -popup.height - PreviewGap.roundToPx())
-                        }
-                    },
-                ) {
-                    FramePreviewPopup(frame = previewFrame, positionMs = positionMs)
-                }
             }
         }
         Text(formatTime(durationMs), color = Color.White, style = labelStyle)

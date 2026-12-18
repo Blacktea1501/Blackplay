@@ -9,7 +9,7 @@ Package: [`model/`](../../app/src/main/java/dev/blacktea/videoplayer/model/). Th
 | Type | File | Role |
 |---|---|---|
 | `PlayerModel` | [PlayerModel.kt](../../app/src/main/java/dev/blacktea/videoplayer/model/PlayerModel.kt) | The contract the controller and views use: observable state and operations. |
-| `ExoPlayerModel` | [ExoPlayerModel.kt](../../app/src/main/java/dev/blacktea/videoplayer/model/ExoPlayerModel.kt) | The real model. Owns the ExoPlayer, the frame stepper, the preview loader and the settings. |
+| `ExoPlayerModel` | [ExoPlayerModel.kt](../../app/src/main/java/dev/blacktea/videoplayer/model/ExoPlayerModel.kt) | The real model. Owns the ExoPlayer, the frame stepper and the settings. |
 | `FakePlayerModel` | `app/src/test/.../controller/FakePlayerModel.kt` | A stand-in for tests, with no player behind it. |
 
 The interface exists so the [controller](controller.md) can be unit tested without ExoPlayer. See [Design decisions](decisions.md).
@@ -32,24 +32,23 @@ All state is Compose state, so views redraw when it changes. The setters are pri
 
 | Function | What it does |
 |---|---|
-| `open(uri)` | Opens a video. Ignored when it is already open. Cancels pending frame steps, makes a new preview loader, prepares the player and starts playing. |
+| `open(uri)` | Opens a video. Ignored when it is already open. Cancels pending frame steps, prepares the player and starts playing. |
 | `togglePlayPause()` | Pauses or plays. Pressing play on a finished video restarts it from 0. |
 | `seekTo(ms)` | Jumps to a position. Cancels pending frame steps. |
 | `skipBy(deltaMs)` | Jumps relative to the current position, clamped to the video. |
 | `changePlaybackSpeed(speed)` | Sets the speed. Named `change...` because a Kotlin property setter would clash with the JVM name. |
 | `toggleLoop()` | Switches between repeat-one and no repeat. |
 | `stepFrame(forward)` | See [Frame stepping](../features/frame-stepping.md). |
-| `previewFrameAt(ms)` | A small preview bitmap for the seek bar. See [Seek bar and preview](../features/seek-bar-and-preview.md). |
+| `changeScrubbingMode(enabled)` | On: rapid seeks are cheap, for dragging the seek bar. Off: frame-exact seeks. See [Seek bar](../features/seek-bar.md). |
 | `change...(...)` for settings | Saves a setting. See below. |
 | `refreshProgress()` | Copies position and duration into state. The controller calls it while the controls are visible. |
 | `refreshVideoInfo()` | Reads format details and measures the real frame rate. Called while the settings page is open. |
-| `release()` | On `ExoPlayerModel` only. Frees the player and the preview loader. |
+| `release()` | On `ExoPlayerModel` only. Frees the player. |
 
 ## Helpers owned by the model
 
 - **`PlayerSettings`** ([file](../../app/src/main/java/dev/blacktea/videoplayer/model/PlayerSettings.kt)) keeps user settings in `SharedPreferences` (file `player_settings`) and exposes them as Compose state. Covered by an instrumented test because it needs a `Context`.
 - **`FrameStepper`** ([file](../../app/src/main/java/dev/blacktea/videoplayer/model/FrameStepper.kt)) steps one frame at a time.
-- **`FramePreviewLoader`** ([file](../../app/src/main/java/dev/blacktea/videoplayer/model/FramePreviewLoader.kt)) loads preview frames on one background thread.
 - **`VideoInfo`** ([file](../../app/src/main/java/dev/blacktea/videoplayer/model/VideoInfo.kt)) is a plain data class with resolution, frame rates, codecs, decoder, bitrate, dynamic range, duration and audio details. `DynamicRange` is SDR, HDR10 or HLG.
 
 ## Constants
@@ -58,7 +57,7 @@ All state is Compose state, so views redraw when it changes. The setters are pri
 
 ## Threading
 
-Call everything from the main thread. The only background work is the preview loader, which has its own single thread.
+Call everything from the main thread. The model starts no threads of its own.
 
 ## Related
 

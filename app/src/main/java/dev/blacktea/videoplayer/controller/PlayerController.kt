@@ -1,6 +1,5 @@
 package dev.blacktea.videoplayer.controller
 
-import android.graphics.Bitmap
 import android.net.Uri
 import android.os.SystemClock
 import androidx.compose.runtime.getValue
@@ -9,7 +8,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import dev.blacktea.videoplayer.model.PlayerModel
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -31,8 +29,8 @@ private const val HOLD_DRAG_RANGE = 0.3f
 /**
  * The controller: turns user actions from the view into changes on the [PlayerModel].
  *
- * It also holds the state of the interaction itself (controls shown, seek bar being dragged,
- * preview frame), which belongs to neither the video nor the drawing code.
+ * It also holds the state of the interaction itself (controls shown, seek bar being dragged),
+ * which belongs to neither the video nor the drawing code.
  * The view calls the `on...` functions and only reads the state.
  */
 class PlayerController(
@@ -46,8 +44,6 @@ class PlayerController(
     var scrubbing by mutableStateOf(false)
         private set
     var scrubFraction by mutableFloatStateOf(0f)
-        private set
-    var previewFrame by mutableStateOf<Bitmap?>(null)
         private set
     var speedMenuVisible by mutableStateOf(false)
         private set
@@ -81,7 +77,7 @@ class PlayerController(
     var holdSpeed by mutableStateOf<Float?>(null)
         private set
 
-    private var previewJob: Job? = null
+    private var wasPlayingBeforeScrub = false
     private var uriWaitingForPermission: Uri? = null
     private var speedBeforeHold = 1f
     private var wasPausedBeforeHold = false
@@ -160,7 +156,8 @@ class PlayerController(
         holdSpeed = null
         speedMenuVisible = false
         scrubbing = false
-        previewJob?.cancel()
+        wasPlayingBeforeScrub = false
+        model.changeScrubbingMode(false)
         wasPlayingBeforePicker = false
         controlsVisible = true
         resetZoom()
@@ -367,27 +364,29 @@ class PlayerController(
         zoom = newZoom
     }
 
+    /** The video pauses while the bar is dragged, and the picture follows the finger. */
     fun onScrubStarted() {
         interacted()
         scrubbing = true
-        previewFrame = null
+        wasPlayingBeforeScrub = model.isPlaying
+        if (wasPlayingBeforeScrub) model.togglePlayPause()
+        // Scrubbing mode makes seeks quick enough to keep up with a drag.
+        model.changeScrubbingMode(true)
     }
 
     fun onScrubChanged(fraction: Float) {
         interacted()
         scrubFraction = fraction
-        // A newer position replaces the previous request.
-        previewJob?.cancel()
-        previewJob = scope.launch {
-            model.previewFrameAt((fraction * model.durationMs).toLong())?.let { previewFrame = it }
-        }
+        model.seekTo((fraction * model.durationMs).toLong())
     }
 
-    /** The video only seeks on release; during the drag the preview shows the target. */
+    /** Scrubbing mode off, one last frame-exact seek to where the finger let go, then the video carries on if it was playing. */
     fun onScrubFinished() {
         interacted()
-        previewJob?.cancel()
+        model.changeScrubbingMode(false)
         model.seekTo((scrubFraction * model.durationMs).toLong())
         scrubbing = false
+        if (wasPlayingBeforeScrub && !model.isPlaying && !model.hasEnded) model.togglePlayPause()
+        wasPlayingBeforeScrub = false
     }
 }

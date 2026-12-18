@@ -32,7 +32,6 @@ All in [`view/components/`](../../app/src/main/java/dev/blacktea/videoplayer/vie
 | `PlayerTopBar` | PlayerTopBar.kt | Loop, speed, open and settings buttons. |
 | `PlayerControls` | PlayerControls.kt | The bottom block: seek bar and the five buttons. |
 | `SeekBar` | SeekBar.kt | The thin hand-drawn seek bar. |
-| `FramePreviewPopup` | FramePreviewPopup.kt | The preview image and time above the seek bar. |
 | `StepButton`, `PlayPauseButton`, `SkipButton` | ControlButtons.kt | The round buttons. |
 | `LoopButton` | LoopButton.kt | The Loop pill. |
 | `SpeedControl` | SpeedControl.kt | The speed pill and its dropdown. |
