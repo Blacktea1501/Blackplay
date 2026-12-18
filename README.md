@@ -42,3 +42,7 @@ Everything else is in the [docs](docs/README.md):
 | Adding a feature | [Adding a feature](docs/guides/adding-a-feature.md) |
 | Build a release APK | [Releasing](docs/guides/releasing.md) |
 | Known issues | [Known issues](docs/reference/known-issues.md) |
+
+## License
+
+Blackplay is released under the [MIT License](LICENSE).
