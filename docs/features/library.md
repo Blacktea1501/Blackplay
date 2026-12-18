@@ -44,7 +44,9 @@ A gallery of the videos on the device, grouped by folder, with thumbnails, searc
 
 The search box is pinned at the top and never moves. The title and the count row are the first item of the grid (`LibraryGrid`), spanning every column, so they scroll away with the videos. An earlier version put the header above the grid and shrank it while scrolling, which resized the grid and made the list jump by the height of the header.
 
-`VideoGrid` reports `firstVisibleItemIndex` to `LibraryController.onListScrolled(firstVisibleItem)`. The controller sets `compactHeader` to true once the first item (the header) is out of view. Then the search row also shows the back arrow and a sort button, so they stay in reach. Each level gets a new grid, so a folder always opens at its top. The view only reads `compactHeader`. When there is no grid (loading, no access, no videos, no matches), the header is drawn above the message instead.
+`VideoGrid` reports `firstVisibleItemIndex` to `LibraryController.onListScrolled(firstVisibleItem)`. The controller sets `compactHeader` to true once the first item (the header) is out of view. Then the search row also shows the back arrow and a sort button, so they stay in reach. Each level gets a new grid, so a folder always opens at its top.
+
+The grid has at least two columns (`LibraryColumns` in `LibraryScreen`), and more on wide screens, where a card is at least 160 dp wide. A plain adaptive grid showed one full-width column on phones about 360 dp wide, such as the Galaxy S22. The view only reads `compactHeader`. When there is no grid (loading, no access, no videos, no matches), the header is drawn above the message instead.
 
 ### Thumbnails
 

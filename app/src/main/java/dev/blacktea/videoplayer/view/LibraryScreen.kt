@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.blacktea.videoplayer.controller.*
@@ -280,7 +281,7 @@ private fun LibraryGrid(controller: LibraryController, header: @Composable () ->
     DisposableEffect(controller) { onDispose { controller.onListScrolled(0) } }
     LazyVerticalGrid(
         state = gridState,
-        columns = GridCells.Adaptive(minSize = 160.dp),
+        columns = LibraryColumns,
         contentPadding = PaddingValues(start = GRID_SIDE_PADDING, end = GRID_SIDE_PADDING, top = 0.dp, bottom = 16.dp + navigationBarHeight),
         horizontalArrangement = Arrangement.spacedBy(14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -294,6 +295,22 @@ private fun LibraryGrid(controller: LibraryController, header: @Composable () ->
     }
 }
 
+/**
+ * As many columns as fit cards of at least [CARD_MIN_WIDTH], but never fewer than [MIN_COLUMNS].
+ * A plain adaptive grid dropped to one full-width column on phones about 360 dp wide, such as a Galaxy S22.
+ */
+private val LibraryColumns = object : GridCells {
+    override fun Density.calculateCrossAxisCellSizes(availableSize: Int, spacing: Int): List<Int> {
+        val count = maxOf(MIN_COLUMNS, (availableSize + spacing) / (CARD_MIN_WIDTH.roundToPx() + spacing))
+        val room = availableSize - spacing * (count - 1)
+        val cell = room / count
+        // The leftover pixels go to the first columns, so the cells fill the width exactly.
+        return List(count) { cell + if (it < room - cell * count) 1 else 0 }
+    }
+}
+
+private const val MIN_COLUMNS = 2
+private val CARD_MIN_WIDTH = 160.dp
 private val GRID_SIDE_PADDING = 16.dp
 private const val HEADER_KEY = "header"
 
