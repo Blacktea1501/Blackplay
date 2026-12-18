@@ -7,7 +7,7 @@ import androidx.compose.ui.*
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.unit.dp
 
-/** The bottom bar: seek bar on top, skip, frame-step and play/pause buttons below. Holds no state. */
+/** The bottom bar: seek bar on top, previous/next video, skip, frame-step and play/pause buttons below. Holds no state. */
 @Composable
 fun PlayerControls(
     positionMs: Long,
@@ -15,6 +15,9 @@ fun PlayerControls(
     isPlaying: Boolean,
     hasEnded: Boolean,
     skipSeconds: Int,
+    hasNext: Boolean,
+    onPreviousClick: () -> Unit,
+    onNextClick: () -> Unit,
     onSkipClick: (forward: Boolean) -> Unit,
     onStepClick: (forward: Boolean) -> Unit,
     onPlayPauseClick: () -> Unit,
@@ -38,16 +41,19 @@ fun PlayerControls(
             onScrub = onScrub,
             onScrubEnd = onScrubEnd,
         )
+        // Seven buttons: spread over the width on a narrow screen, but kept together on a wide one.
         Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
+            modifier = Modifier.widthIn(max = 420.dp).fillMaxWidth().align(Alignment.CenterHorizontally),
+            horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            NeighbourVideoButton(forward = false, enabled = true, onClick = onPreviousClick)
             SkipButton(forward = false, seconds = skipSeconds, onClick = { onSkipClick(false) })
             StepButton(forward = false, onClick = { onStepClick(false) })
             PlayPauseButton(isPlaying = isPlaying, hasEnded = hasEnded, onClick = onPlayPauseClick)
             StepButton(forward = true, onClick = { onStepClick(true) })
             SkipButton(forward = true, seconds = skipSeconds, onClick = { onSkipClick(true) })
+            NeighbourVideoButton(forward = true, enabled = hasNext, onClick = onNextClick)
         }
     }
 }

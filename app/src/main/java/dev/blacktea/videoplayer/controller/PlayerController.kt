@@ -4,11 +4,15 @@ import android.net.Uri
 import android.os.SystemClock
 import androidx.compose.runtime.*
 import dev.blacktea.videoplayer.model.PlayerModel
+import dev.blacktea.videoplayer.model.VideoItem
 import kotlinx.coroutines.*
 import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.milliseconds
 
 private val PROGRESS_POLL = 100.milliseconds
+
+/** A second press of Previous within this time goes to the video before, instead of restarting again. */
+private val PREVIOUS_DOUBLE_PRESS = 400.milliseconds
 
 // Zoom: 1 is the whole video in view. Double-tapping zooms until the picture fills the view.
 private const val MIN_ZOOM = 1f
@@ -34,6 +38,8 @@ class PlayerController(
     scope: CoroutineScope,
     /** The time in milliseconds, for the auto-hide countdown. Tests pass their own. */
     private val clock: () -> Long = SystemClock::elapsedRealtime,
+    /** The videos Next and Previous move through: the library's list on screen, in its order. */
+    private val playlist: () -> List<VideoItem> = { emptyList() },
 ) {
     var controlsVisible by mutableStateOf(true)
         private set
@@ -83,6 +89,7 @@ class PlayerController(
     private var wasPausedBeforeHold = false
     private var wasPlayingBeforeLibrary = false
     private var lastInteractionMs = clock()
+    private var lastPreviousPressMs: Long? = null
 
     /** Whether the library is on screen: the home screen when no video is open, or on request over a video. */
     val libraryVisible: Boolean
@@ -103,6 +110,10 @@ class PlayerController(
     /** The position the seek bar should show: the drag position while dragging. */
     val displayedPositionMs: Long
         get() = if (scrubbing) (scrubFraction * model.durationMs).toLong() else model.positionMs
+
+    /** Whether there is a video after the open one in the playlist. Previous always works: it can restart the video. */
+    val hasNextVideo: Boolean
+        get() = videoNextTo(+1) != null
 
     init {
         // Keeps the model's position current, but only while someone can see it.
@@ -183,10 +194,28 @@ class PlayerController(
 
     /** Opens [uri] and brings the player to the front. */
     private fun startVideo(uri: Uri) {
+        prepareForNewVideo()
+        model.open(uri)
+    }
+
+    private fun startVideo(video: VideoItem) {
+        prepareForNewVideo()
+        model.open(video)
+    }
+
+    private fun prepareForNewVideo() {
         wasPlayingBeforeLibrary = false
         libraryRequested = false
         resetZoom()
-        model.open(uri)
+    }
+
+    /** The video [offset] places from the open one in the playlist, or null past its ends or when the open video is not in it. */
+    private fun videoNextTo(offset: Int): VideoItem? {
+        val id = model.videoId ?: return null
+        val videos = playlist()
+        val index = videos.indexOfFirst { it.id == id }
+        if (index < 0) return null
+        return videos.getOrNull(index + offset)
     }
 
     fun onVideoPicked(uri: Uri) {
@@ -247,6 +276,30 @@ class PlayerController(
         interacted()
         val deltaMs = model.skipSeconds * 1000L
         model.skipBy(if (forward) deltaMs else -deltaMs)
+    }
+
+    /** Plays the video after this one in the library list. At the end of the list nothing happens. */
+    fun onNextClicked() {
+        interacted()
+        videoNextTo(+1)?.let(::startVideo)
+    }
+
+    /**
+     * One press restarts the video. A second press right after goes to the video before it,
+     * or restarts again when there is none. The restart is instant, so the double press has no delay to wait out.
+     */
+    fun onPreviousClicked() {
+        interacted()
+        val now = clock()
+        val lastPress = lastPreviousPressMs
+        val previous = videoNextTo(-1)
+        if (lastPress != null && (now - lastPress).milliseconds <= PREVIOUS_DOUBLE_PRESS && previous != null) {
+            lastPreviousPressMs = null
+            startVideo(previous)
+        } else {
+            lastPreviousPressMs = now
+            model.seekTo(0L)
+        }
     }
 
     fun onSettingsButtonClicked() {

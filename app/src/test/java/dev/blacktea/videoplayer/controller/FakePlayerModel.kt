@@ -7,6 +7,7 @@ import dev.blacktea.videoplayer.model.*
 class FakePlayerModel : PlayerModel {
     override var hasVideo = true
     override val videoUri: Uri? = null
+    override var videoId: Long? = null
     override var isPlaying = true
     override var positionMs = 0L
     override var durationMs = 100_000L
@@ -30,9 +31,15 @@ class FakePlayerModel : PlayerModel {
     var closes = 0
     val scrubbingModeChanges = mutableListOf<Boolean>()
     val openedUris = mutableListOf<Uri>()
+    val openedVideoIds = mutableListOf<Long>()
 
     override fun open(uri: Uri) {
         openedUris += uri
+    }
+
+    override fun open(video: VideoItem) {
+        openedVideoIds += video.id
+        videoId = video.id
     }
 
     override fun close() {

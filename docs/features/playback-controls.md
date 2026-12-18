@@ -2,12 +2,13 @@
 
 [Docs home](../README.md) › Features › Playback controls
 
-Play and pause, replay, loop, skip and the speed menu. For the full list of controls see [Controls and gestures](../reference/controls-and-gestures.md).
+Play and pause, replay, loop, next and previous video, skip and the speed menu. For the full list of controls see [Controls and gestures](../reference/controls-and-gestures.md).
 
 ## What the user sees
 
 - A round **play/pause** button in the middle of the bottom row. At the end of a video it shows a replay icon.
-- **Skip** buttons (`-10` and `+10` by default) on the outside of the bottom row.
+- **Previous** and **next video** buttons at the two ends of the bottom row. Next is dimmed on the last video.
+- **Skip** buttons (`-10` and `+10` by default) between them and the step buttons.
 - **Step** buttons (`‹` and `›`) between skip and play. See [Frame stepping](frame-stepping.md).
 - A **Loop** pill in the top bar. It is filled white when on.
 - A **speed** pill in the top bar (shows `1x`) that opens a menu from 0.25x to 2x.
@@ -18,6 +19,8 @@ Play and pause, replay, loop, skip and the speed menu. For the full list of cont
 |---|---|---|
 | Play/pause | `onPlayPauseClicked` | `togglePlayPause()`: pauses if playing; if the video ended, seeks to 0 and plays; otherwise plays. |
 | Loop | `onLoopClicked` | `toggleLoop()`: switches the player's repeat mode between one and off. `isLooping` follows the player's listener. |
+| Previous video | `onPreviousClicked` | One press: `seekTo(0)`. A second press within 0.4 seconds: `open(video)` for the video before it in the library list (or `seekTo(0)` again when there is none). |
+| Next video | `onNextClicked` | `open(video)` for the video after it in the library list. Nothing at the end of the list. |
 | Skip | `onSkipClicked(forward)` | `skipBy(±skipSeconds * 1000)`, clamped to the video. The skip interval is a [setting](settings-and-video-info.md). |
 | Speed button | `onSpeedButtonClicked` | none; opens the menu (`speedMenuVisible`). |
 | Pick a speed | `onSpeedSelected(speed)` | `changePlaybackSpeed(speed)`; closes the menu. |
@@ -25,6 +28,10 @@ Play and pause, replay, loop, skip and the speed menu. For the full list of cont
 The speeds in the menu come from `PlayerModel.AVAILABLE_SPEEDS`.
 
 ## Details worth knowing
+
+- Previous and next follow the library list as shown: its search, folder and sort order. The controller gets that list through its `playlist` parameter. A video that is not in the list (for example one picked with *Browse files*) has no neighbours, so next does nothing and a double press of previous only restarts it again.
+- The open video is matched to the list by its MediaStore id (`PlayerModel.videoId`).
+- The skip-video icons are drawn by hand, because the core icon set has none.
 
 - The replay icon appears when `model.hasEnded` is true. The icon is `Icons.Filled.Refresh`.
 - There is no pause or repeat icon in the core icon set, so the pause icon is drawn with two bars and Loop is text. See [Design decisions](../architecture/decisions.md).

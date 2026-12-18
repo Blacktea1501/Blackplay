@@ -1,5 +1,6 @@
 package dev.blacktea.videoplayer.view.components
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.*
@@ -9,7 +10,9 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.geometry.*
+import androidx.compose.ui.graphics.*
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -24,7 +27,7 @@ fun StepButton(forward: Boolean, onClick: () -> Unit, modifier: Modifier = Modif
             containerColor = OverlayColor,
             contentColor = Color.White,
         ),
-        modifier = modifier.size(52.dp),
+        modifier = modifier.size(44.dp),
     ) {
         Icon(
             imageVector = if (forward) {
@@ -33,7 +36,7 @@ fun StepButton(forward: Boolean, onClick: () -> Unit, modifier: Modifier = Modif
                 Icons.AutoMirrored.Filled.KeyboardArrowLeft
             },
             contentDescription = if (forward) "Next frame" else "Previous frame",
-            modifier = Modifier.size(32.dp),
+            modifier = Modifier.size(28.dp),
         )
     }
 }
@@ -52,7 +55,7 @@ fun PlayPauseButton(
             containerColor = Color.White,
             contentColor = Color.Black,
         ),
-        modifier = modifier.size(64.dp),
+        modifier = modifier.size(60.dp),
     ) {
         if (isPlaying) {
             // The core icon set has no pause icon, so draw one.
@@ -74,6 +77,44 @@ fun PlayPauseButton(
     }
 }
 
+/** Circular button for the next or previous video: a triangle with a bar, like the usual media buttons. */
+@Composable
+fun NeighbourVideoButton(forward: Boolean, enabled: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    FilledIconButton(
+        onClick = onClick,
+        enabled = enabled,
+        shape = CircleShape,
+        colors = IconButtonDefaults.filledIconButtonColors(
+            containerColor = OverlayColor,
+            contentColor = Color.White,
+            disabledContainerColor = OverlayColor,
+            disabledContentColor = Color.White.copy(alpha = 0.35f),
+        ),
+        modifier = modifier.size(40.dp),
+    ) {
+        val color = LocalContentColor.current
+        // The core icon set has no skip icon, so draw one. It points right, and is mirrored for "previous".
+        Canvas(
+            Modifier
+                .size(16.dp)
+                .semantics { contentDescription = if (forward) "Next video" else "Previous video" },
+        ) {
+            withTransform({ if (!forward) scale(-1f, 1f, pivot = center) }) {
+                val bar = size.width * 0.18f
+                val tip = size.width - bar * 1.6f
+                val triangle = Path().apply {
+                    moveTo(0f, 0f)
+                    lineTo(tip, size.height / 2)
+                    lineTo(0f, size.height)
+                    close()
+                }
+                drawPath(triangle, color)
+                drawRect(color, topLeft = Offset(size.width - bar, 0f), size = Size(bar, size.height))
+            }
+        }
+    }
+}
+
 /** Circular button that skips by a set number of seconds, labelled with that number. */
 @Composable
 fun SkipButton(forward: Boolean, seconds: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
@@ -84,7 +125,7 @@ fun SkipButton(forward: Boolean, seconds: Int, onClick: () -> Unit, modifier: Mo
             containerColor = OverlayColor,
             contentColor = Color.White,
         ),
-        modifier = modifier.size(48.dp),
+        modifier = modifier.size(44.dp),
     ) {
         Text(
             text = "${if (forward) "+" else "\u2212"}$seconds",

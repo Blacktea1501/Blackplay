@@ -9,6 +9,7 @@ PlayerController(
     model: PlayerModel,        // the interface, never the ExoPlayer
     scope: CoroutineScope,     // owns the background loop
     clock: () -> Long = SystemClock::elapsedRealtime,  // tests pass a fake clock
+    playlist: () -> List<VideoItem> = { emptyList() }, // the library list, for next and previous
 )
 ```
 
@@ -47,7 +48,7 @@ The view calls these. Each starts with `on` and is named after the user's action
 | Opening | `onVideoPicked`, `onExternalVideoReceived`, `onPermissionResult`, `onPermissionMessageShown`, `onAppStarted` |
 | Library | `onLibraryClicked`, `onLibraryClosed`, `onBrowseFilesClicked`, `onPickerLaunched`, `onAllowAccessClicked`, `onBackPressed` |
 | Surface | `onSurfaceTapped`, `onZoomGesture`, `onZoomDoubleTapped`, `onHoldStarted`, `onHoldDragged`, `onHoldEnded` |
-| Buttons | `onPlayPauseClicked`, `onLoopClicked`, `onStepClicked`, `onSkipClicked`, `onSettingsButtonClicked`, `onSettingsClosed` |
+| Buttons | `onPlayPauseClicked`, `onLoopClicked`, `onStepClicked`, `onSkipClicked`, `onPreviousClicked`, `onNextClicked`, `onSettingsButtonClicked`, `onSettingsClosed` |
 | Speed menu | `onSpeedButtonClicked`, `onSpeedMenuDismissed`, `onSpeedSelected` |
 | Seek bar | `onScrubStarted`, `onScrubChanged`, `onScrubFinished` |
 | Settings | `onSkipSecondsSelected`, `onAutoHideToggled`, `onAutoHideSecondsSelected`, `onFadeToggled` |

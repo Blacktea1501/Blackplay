@@ -22,6 +22,7 @@ All state is Compose state, so views redraw when it changes. The setters are pri
 | Property | Meaning |
 |---|---|
 | `videoUri`, `hasVideo` | The open video, or none. |
+| `videoId` | The library id of the open video, or null when it is not from the library. Used to find its neighbours for next and previous. |
 | `isPlaying`, `hasEnded` | Playback status. |
 | `positionMs`, `durationMs` | Position and length. Copied from the player by `refreshProgress()`. |
 | `playbackSpeed`, `isLooping` | Set through the player's listener, so they always match the engine. |
@@ -33,6 +34,7 @@ All state is Compose state, so views redraw when it changes. The setters are pri
 
 | Function | What it does |
 |---|---|
+| `open(video)` | Opens a library video. Same as `open(uri)` with the video's link. |
 | `open(uri)` | Opens a video. Ignored when it is already open. Cancels pending frame steps, prepares the player and starts playing. |
 | `togglePlayPause()` | Pauses or plays. Pressing play on a finished video restarts it from 0. |
 | `seekTo(ms)` | Jumps to a position. Cancels pending frame steps. |

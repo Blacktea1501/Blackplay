@@ -24,6 +24,13 @@ data class VideoItem(
     val uri: Uri get() = ContentUris.withAppendedId(videoCollectionUri(), id)
 }
 
+/**
+ * The MediaStore id of a video link like [VideoItem.uri], or null for any other link,
+ * such as one from the system file picker or from another app's own provider.
+ */
+fun mediaStoreIdOf(uri: Uri): Long? =
+    if (uri.authority == MediaStore.AUTHORITY) uri.lastPathSegment?.toLongOrNull() else null
+
 /** The MediaStore table of videos, on every storage volume where Android allows it. */
 fun videoCollectionUri(): Uri =
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {

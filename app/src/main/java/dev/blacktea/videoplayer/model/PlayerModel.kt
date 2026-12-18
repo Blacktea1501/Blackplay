@@ -14,6 +14,9 @@ interface PlayerModel {
 
     /** True while a video is open. */
     val hasVideo: Boolean get() = videoUri != null
+
+    /** The library id of the open video, or null when none is open or it is not from the library. */
+    val videoId: Long? get() = videoUri?.let(::mediaStoreIdOf)
     val isPlaying: Boolean
     val positionMs: Long
     val durationMs: Long
@@ -38,6 +41,9 @@ interface PlayerModel {
     val storagePermissionAsked: Boolean
 
     fun open(uri: Uri)
+
+    /** Opens a video from the library. */
+    fun open(video: VideoItem) = open(video.uri)
 
     /** Stops playback and closes the video, leaving no video open. */
     fun close()
