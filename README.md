@@ -39,4 +39,5 @@ Everything else is in the [docs](docs/README.md):
 | How each feature works | [Features](docs/README.md#features) |
 | Tests and coverage | [Testing](docs/guides/testing.md) |
 | Adding a feature | [Adding a feature](docs/guides/adding-a-feature.md) |
+| Build a release APK | [Releasing](docs/guides/releasing.md) |
 | Known issues | [Known issues](docs/reference/known-issues.md) |

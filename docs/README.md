@@ -12,6 +12,7 @@ This folder is the knowledge base for Android-Videoplayer. Every page links to t
 | Add a feature without breaking the structure | [Adding a feature](guides/adding-a-feature.md) |
 | Set up your machine, create an emulator, build and run | [Setup](guides/setup.md) |
 | Write or run tests | [Testing](guides/testing.md) |
+| Build and publish a signed APK | [Releasing](guides/releasing.md) |
 | Look up a word used in the code | [Glossary](reference/glossary.md) |
 | Find out why something odd behaves as it does | [Known issues](reference/known-issues.md) |
 
@@ -47,6 +48,7 @@ Each page says what the user sees, which classes are involved and how it works.
 - [Setup](guides/setup.md): requirements, emulator, Linux, build and launch.
 - [Testing](guides/testing.md): how to run the tests, what is tested, and coverage.
 - [Adding a feature](guides/adding-a-feature.md): a checklist that keeps the MVC split intact.
+- [Releasing](guides/releasing.md): signing key, release build, tagging and publishing an APK.
 - [Controls and gestures](reference/controls-and-gestures.md): every control and gesture, with links to how each works.
 - [Glossary](reference/glossary.md): terms used in the code and these pages.
 - [Known issues](reference/known-issues.md): quirks of the emulator, the tools and the app.

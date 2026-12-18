@@ -16,6 +16,7 @@ captures/
 # Keystores
 *.jks
 *.keystore
+keystore.properties
 
 # IDE
 .idea/
