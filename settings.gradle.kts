@@ -13,5 +13,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Android-Videoplayer"
+rootProject.name = "Blackplay"
 include(":app")
