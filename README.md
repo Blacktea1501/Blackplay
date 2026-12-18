@@ -103,6 +103,20 @@ Run these from the project root in PowerShell. `adb` is in `%ANDROID_HOME%\platf
 To only build the APK, run `.\gradlew.bat assembleDebug`. It is written to `app/build/outputs/apk/debug`.
 
 
+## Tests
+
+Tests use JUnit 4. Compose UI tests use the Compose test rule.
+
+| Kind | Where | Runs on | Command |
+|---|---|---|---|
+| Unit tests | `app/src/test/` | The computer (JVM), no device needed | `.\gradlew.bat testDebugUnitTest` |
+| Instrumented tests | `app/src/androidTest/` | The emulator or a connected phone | `.\gradlew.bat connectedDebugAndroidTest` |
+
+Reports are written to `app/build/reports/tests/testDebugUnitTest` and `app/build/reports/androidTests/connected`.
+Running the instrumented tests removes the app from the device afterwards, so run `.\gradlew.bat installDebug` again to use it.
+
+Put pure logic (formatting, math) in unit tests. Put anything that needs a `Context` or the screen in instrumented tests.
+
 ## Controls and gestures
 
 While a video is open, the status bar (clock, battery) and navigation bar are hidden. Swipe in from the screen edge to show them briefly. They are visible on the settings page. The screen also stays on while a video is open, so the screen saver and screen timeout do not interrupt it.
