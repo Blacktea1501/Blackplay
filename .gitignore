@@ -1,6 +1,9 @@
 ﻿# Gradle
 .gradle/
 build/
+
+# Kotlin's local caches and compiler error logs
+.kotlin/
 !gradle/wrapper/gradle-wrapper.jar
 
 # Android
