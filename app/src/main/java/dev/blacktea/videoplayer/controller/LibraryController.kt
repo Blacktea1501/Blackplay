@@ -2,26 +2,11 @@ package dev.blacktea.videoplayer.controller
 
 import android.content.IntentSender
 import android.graphics.Bitmap
-import androidx.compose.foundation.text.input.*
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.*
 import dev.blacktea.videoplayer.model.*
-import dev.blacktea.videoplayer.util.formatVideoCount
 import kotlinx.coroutines.*
-
-/** How the library lists its videos. */
-enum class LibrarySort { NEWEST, OLDEST, NAME, LONGEST, LARGEST }
-
-/** How the library lists its folders. */
-enum class FolderSort { NEWEST, NAME, MOST_VIDEOS }
-
-/**
- * The name of the Favorites folder, which is not a real folder: it lists the videos marked with a heart,
- * wherever they are stored. The character in front keeps it apart from any folder on the device.
- */
-const val FAVORITES_FOLDER = "\u0000favorites"
-
-/** How far a list is scrolled: the first item in view, and how far into it the list is. */
-data class ScrollPosition(val firstVisibleItem: Int = 0, val offset: Int = 0)
 
 /**
  * The controller of the video library: loads the list, and decides which videos are shown for
@@ -146,40 +131,30 @@ class LibraryController(
         matching.sortedWith(comparatorFor(sort))
     }
 
-    /** The ids of the videos picked for moving or deleting. Selecting is on while this is not empty. */
-    var selectedIds by mutableStateOf<Set<Long>>(emptySet())
-        private set
+    private val selection = LibrarySelection(
+        library = library,
+        scope = scope,
+        allVideos = { allVideos },
+        listedVideos = { videos },
+        folders = { folderItems },
+        refresh = ::refresh,
+        onTrashed = { onVideosTrashed(it) },
+    )
+    private val scrollMemory = ScrollMemory()
 
-    /** True while videos are being picked: a tap then adds or removes a video instead of playing it. */
-    val selecting: Boolean
-        get() = selectedIds.isNotEmpty()
-
-    /** Whether videos can be picked at all: only where Android allows changing them (Android 11 and up). */
-    val canSelect: Boolean
-        get() = library.canManage
-
-    /** The picked videos. */
-    val selectedVideos: List<VideoItem>
-        get() = allVideos.filter { it.id in selectedIds }
-
-    /** True while the dialog for choosing the folder to move to is shown. */
-    var moveDialogVisible by mutableStateOf(false)
-        private set
-
-    /** The name typed for a new folder. The dialog edits it directly. */
-    val newFolderState = TextFieldState()
-
-    /** A change that waits for Android's permission dialog, or null. The view shows the dialog, then calls [onRequestResult]. */
-    var request by mutableStateOf<LibraryRequest?>(null)
-        private set
-
-    /** Videos waiting to be handed to Android's share sheet, or null. The view shows the sheet, then calls [onShareLaunched]. */
-    var shareRequest by mutableStateOf<List<VideoItem>?>(null)
-        private set
-
-    /** A short note for the user about what just happened. The view shows it, then calls [onMessageShown]. */
-    var message by mutableStateOf<String?>(null)
-        private set
+    // Picking videos, and moving, sharing and deleting the picked ones: see LibrarySelection.
+    val selectedIds: Set<Long> get() = selection.selectedIds
+    val selecting: Boolean get() = selection.selecting
+    val canSelect: Boolean get() = selection.canSelect
+    val selectedVideos: List<VideoItem> get() = selection.selectedVideos
+    val moveDialogVisible: Boolean get() = selection.moveDialogVisible
+    val newFolderState: TextFieldState get() = selection.newFolderState
+    val request: LibraryRequest? get() = selection.request
+    val shareRequest: List<VideoItem>? get() = selection.shareRequest
+    val message: String? get() = selection.message
+    val moveDestinations: List<FolderItem> get() = selection.moveDestinations
+    val newFolderName: String get() = selection.newFolderName
+    val canCreateFolder: Boolean get() = selection.canCreateFolder
 
     /** Told which videos went to the trash, so the player can close one that was open. */
     var onVideosTrashed: (Set<Long>) -> Unit = {}
@@ -211,7 +186,7 @@ class LibraryController(
             allVideos = found
             // Videos that are gone, trashed or moved away elsewhere can no longer be picked.
             val present = found.mapTo(HashSet()) { it.id }
-            if (!present.containsAll(selectedIds)) selectedIds = selectedIds.filterTo(HashSet()) { it in present }
+            selection.keepOnly(present)
             // A folder that no longer holds videos must not leave the list empty.
             if (found.isNotEmpty() && !present.containsAll(favoriteIds)) {
                 favoriteIds = favoriteIds.filterTo(HashSet()) { it in present }
@@ -229,177 +204,35 @@ class LibraryController(
 
     /** A folder card was tapped: its videos show, from the top. The search was for folders, so it is cleared. */
     fun onFolderOpened(name: String) {
-        selectedIds = emptySet()
+        selection.clear()
         onQueryChanged("")
-        scrollPositions.remove(folderScrollKey(name))
+        scrollMemory.forgetFolder(name)
         folder = name
     }
 
     /** Back from a folder to the list of folders. The search is cleared too, so the folders show. */
     fun onFolderClosed() {
-        selectedIds = emptySet()
-        folder?.let { scrollPositions.remove(folderScrollKey(it)) }
+        selection.clear()
+        folder?.let(scrollMemory::forgetFolder)
         folder = null
         onQueryChanged("")
     }
 
-    /**
-     * A video card was tapped. While videos are being picked this adds or removes the video and
-     * returns false; otherwise it returns true, meaning the view should play the video.
-     */
-    fun onVideoClicked(video: VideoItem): Boolean {
-        if (!selecting) return true
-        toggleSelected(video.id)
-        return false
-    }
-
-    /**
-     * A video card was held, or a finger held down and dragged across it: it is picked (and picking starts),
-     * where Android allows changing videos. A video that is picked already stays picked, so dragging over
-     * cards only ever adds; a tap removes one.
-     */
-    fun onVideoHeld(videoId: Long) {
-        if (!library.canManage || videoId in selectedIds || videos.none { it.id == videoId }) return
-        selectedIds = selectedIds + videoId
-    }
-
-    /** Picks every listed video, or none when all of them are picked already. */
-    fun onSelectAllClicked() {
-        val ids = videos.mapTo(HashSet()) { it.id }
-        selectedIds = if (selectedIds.containsAll(ids)) emptySet() else ids
-    }
-
-    fun onSelectionCleared() {
-        selectedIds = emptySet()
-    }
-
-    private fun toggleSelected(id: Long) {
-        selectedIds = if (id in selectedIds) selectedIds - id else selectedIds + id
-    }
-
-    /**
-     * The folders the picked videos can move to: every folder except those the picked videos all are in already.
-     * Android only allows videos under DCIM, Movies and Pictures; for a folder elsewhere (such as Download/Holiday)
-     * the videos go to a folder of the same name under Movies, which the library shows as the same folder.
-     */
-    val moveDestinations: List<FolderItem>
-        get() {
-            val picked = selectedVideos
-            return folderItems.filter { folder -> destinationPath(folder) != null && picked.any { it.folder != folder.name } }
-        }
-
-    /** What the dialog shows under a destination: its video count, and where the videos really go when that is not the folder itself. */
-    fun destinationDetails(folder: FolderItem): String {
-        val count = formatVideoCount(folder.videoCount)
-        return if (isMovable(folder.path)) count else "$count · saved in ${destinationPath(folder)?.trimEnd('/')}"
-    }
-
-    /** The path the videos of a move to [folder] get, or null when no allowed path exists for it. */
-    private fun destinationPath(folder: FolderItem): String? {
-        if (isMovable(folder.path)) return folder.path
-        val name = cleanFolderName(folder.name)
-        return if (name.isEmpty()) null else "$NEW_FOLDER_ROOT/$name/"
-    }
-
-    /** The typed folder name with characters Android does not allow removed. Empty when nothing usable was typed. */
-    val newFolderName: String
-        get() = cleanFolderName(newFolderState.text.toString())
-
-    val canCreateFolder: Boolean
-        get() = newFolderName.isNotEmpty()
-
-    /** The Move button: asks where to move the picked videos. */
-    fun onMoveClicked() {
-        if (!selecting || request != null) return
-        newFolderState.setTextAndPlaceCursorAtEnd("")
-        moveDialogVisible = true
-    }
-
-    fun onMoveDialogDismissed() {
-        moveDialogVisible = false
-    }
-
-    /** An existing folder was chosen as the place to move to. */
-    fun onMoveDestinationChosen(folder: FolderItem) {
-        startMove(destinationPath(folder) ?: return, folder.label)
-    }
-
-    /** The typed name was confirmed: a new folder, or the folder of that name when there is one. */
-    fun onNewFolderConfirmed() {
-        val name = newFolderName
-        if (name.isEmpty()) return
-        val existing = moveDestinations.firstOrNull { it.label.equals(name, ignoreCase = true) }
-        val existingPath = existing?.let(::destinationPath)
-        if (existing != null && existingPath != null) startMove(existingPath, existing.label) else startMove("$NEW_FOLDER_ROOT/$name/", name)
-    }
-
-    private fun isMovable(path: String) = path.substringBefore('/') in VIDEO_ROOTS
-
-    private fun startMove(relativePath: String, label: String) {
-        moveDialogVisible = false
-        request = LibraryRequest.Move(selectedVideos, relativePath, label)
-    }
-
-    /** The Share button: the picked videos are offered to other apps. */
-    fun onShareClicked() {
-        if (!selecting || request != null) return
-        shareRequest = selectedVideos
-    }
-
-    /** The view has opened the share sheet. Picking ends, so the videos are not left marked behind it. */
-    fun onShareLaunched() {
-        shareRequest = null
-        selectedIds = emptySet()
-    }
-
-    /** The Delete button: asks Android to move the picked videos to the trash. */
-    fun onDeleteClicked() {
-        if (!selecting || request != null) return
-        request = LibraryRequest.Trash(selectedVideos)
-    }
-
-    /** The dialog Android should show for the waiting [request], or null when there is none or it cannot be made. */
-    fun requestSender(): IntentSender? = when (val waiting = request) {
-        is LibraryRequest.Trash -> library.trashRequest(waiting.videos)
-        is LibraryRequest.Move -> library.writeRequest(waiting.videos)
-        null -> null
-    }
-
-    /** The user answered Android's dialog. Nothing changes when it was refused. */
-    fun onRequestResult(granted: Boolean) {
-        val answered = request ?: return
-        if (!granted) {
-            request = null
-            return
-        }
-        when (answered) {
-            is LibraryRequest.Trash -> {
-                finishRequest("${formatVideoCount(answered.videos.size)} moved to the trash")
-                onVideosTrashed(answered.videos.mapTo(HashSet()) { it.id })
-            }
-            is LibraryRequest.Move -> scope.launch {
-                val moved = library.move(answered.videos, answered.relativePath)
-                finishRequest(
-                    when {
-                        moved == 0 -> "Could not move the videos"
-                        moved < answered.videos.size -> "Moved $moved of ${answered.videos.size} videos to ${answered.folderLabel}"
-                        else -> "Moved ${formatVideoCount(moved)} to ${answered.folderLabel}"
-                    },
-                )
-            }
-        }
-    }
-
-    private fun finishRequest(note: String) {
-        request = null
-        selectedIds = emptySet()
-        message = note
-        refresh()
-    }
-
-    fun onMessageShown() {
-        message = null
-    }
+    fun onVideoClicked(video: VideoItem): Boolean = selection.onVideoClicked(video)
+    fun onVideoHeld(videoId: Long) = selection.onVideoHeld(videoId)
+    fun onSelectAllClicked() = selection.onSelectAllClicked()
+    fun onSelectionCleared() = selection.clear()
+    fun destinationDetails(folder: FolderItem): String = selection.destinationDetails(folder)
+    fun onMoveClicked() = selection.onMoveClicked()
+    fun onMoveDialogDismissed() = selection.onMoveDialogDismissed()
+    fun onMoveDestinationChosen(folder: FolderItem) = selection.onMoveDestinationChosen(folder)
+    fun onNewFolderConfirmed() = selection.onNewFolderConfirmed()
+    fun onShareClicked() = selection.onShareClicked()
+    fun onShareLaunched() = selection.onShareLaunched()
+    fun onDeleteClicked() = selection.onDeleteClicked()
+    fun requestSender(): IntentSender? = selection.requestSender()
+    fun onRequestResult(granted: Boolean) = selection.onRequestResult(granted)
+    fun onMessageShown() = selection.onMessageShown()
 
     /**
      * The videos Next and Previous move through for the open video [videoId]: the videos of its folder,
@@ -421,31 +254,17 @@ class LibraryController(
         compactHeader = firstVisibleItem > 0
     }
 
-    /**
-     * Where each list was scrolled to, so it comes back there after a video was played or a folder
-     * was left. Not kept for search results, which change with every word.
-     */
-    private val scrollPositions = HashMap<String, ScrollPosition>()
-
     /** The key of the list on screen for [onScrollPositionChanged] and [scrollPositionOf], or null for search results. */
     val scrollKey: String?
-        get() = when {
-            folder != null -> folderScrollKey(folder!!)
-            query.isBlank() -> FOLDERS_SCROLL_KEY
-            else -> null
-        }
+        get() = scrollMemory.keyFor(folder, query)
 
     /** Where the list under [key] was left, or the top if it was never scrolled. */
-    fun scrollPositionOf(key: String?): ScrollPosition = key?.let(scrollPositions::get) ?: ScrollPosition()
+    fun scrollPositionOf(key: String?): ScrollPosition = scrollMemory.positionOf(key)
 
     /** The view reports where the list under [key] is scrolled to. */
-    fun onScrollPositionChanged(key: String?, firstVisibleItem: Int, offset: Int) {
-        if (key != null) scrollPositions[key] = ScrollPosition(firstVisibleItem, offset)
-    }
+    fun onScrollPositionChanged(key: String?, firstVisibleItem: Int, offset: Int) = scrollMemory.set(key, firstVisibleItem, offset)
 
     private fun searchWords(): List<String> = query.trim().lowercase().split(Regex("\\s+")).filter { it.isNotEmpty() }
-
-    private fun folderScrollKey(name: String) = "folder:$name"
 
     fun onSortButtonClicked() {
         sortMenuVisible = !sortMenuVisible
@@ -499,51 +318,9 @@ class LibraryController(
     /** A small picture of [video] for its card. */
     suspend fun thumbnailFor(video: VideoItem): Bitmap? = library.thumbnailFor(video)
 
-    /** Removes the characters Android does not allow in a folder name, tidies spaces and cuts it to a sensible length. */
-    private fun cleanFolderName(raw: String): String =
-        raw.replace(ILLEGAL_NAME_CHARACTERS, "").replace(Regex("\\s+"), " ").trim().take(MAX_FOLDER_NAME_LENGTH).trim().trim('.')
-
-    private fun labelOf(folderName: String): String = when (folderName) {
-        FAVORITES_FOLDER -> FAVORITES_LABEL
-        "" -> OTHER_FOLDER_LABEL
-        else -> folderName
-    }
-
     /** Whether [video] belongs to the folder named [name], the Favorites folder included. */
     private fun isIn(video: VideoItem, name: String?): Boolean =
         if (name == FAVORITES_FOLDER) video.id in favoriteIds else video.folder == name
 
     private fun isInOpenFolder(video: VideoItem): Boolean = folder == null || isIn(video, folder)
-
-    private fun folderComparatorFor(order: FolderSort): Comparator<FolderItem> {
-        val newestFirst = comparatorFor(LibrarySort.NEWEST)
-        val byName = compareBy<FolderItem, String>(String.CASE_INSENSITIVE_ORDER) { it.label }
-        return when (order) {
-            FolderSort.NEWEST -> Comparator<FolderItem> { a, b -> newestFirst.compare(a.cover, b.cover) }.then(byName)
-            FolderSort.NAME -> byName
-            FolderSort.MOST_VIDEOS -> compareByDescending<FolderItem> { it.videoCount }.then(byName)
-        }
-    }
-
-    private fun comparatorFor(order: LibrarySort): Comparator<VideoItem> = when (order) {
-        LibrarySort.NEWEST -> compareByDescending<VideoItem> { it.addedSeconds }.thenBy { it.id }
-        LibrarySort.OLDEST -> compareBy<VideoItem> { it.addedSeconds }.thenBy { it.id }
-        LibrarySort.NAME -> compareBy<VideoItem, String>(String.CASE_INSENSITIVE_ORDER) { it.title }.thenBy { it.id }
-        LibrarySort.LONGEST -> compareByDescending<VideoItem> { it.durationMs }.thenBy { it.id }
-        LibrarySort.LARGEST -> compareByDescending<VideoItem> { it.sizeBytes }.thenBy { it.id }
-    }
-
-    private companion object {
-        const val OTHER_FOLDER_LABEL = "Other"
-        const val FAVORITES_LABEL = "Favorites"
-        const val FOLDERS_SCROLL_KEY = "folders"
-
-        /** Android only lets videos live under these top folders. */
-        val VIDEO_ROOTS = setOf("DCIM", "Movies", "Pictures")
-
-        /** New folders are made here. */
-        const val NEW_FOLDER_ROOT = "Movies"
-        const val MAX_FOLDER_NAME_LENGTH = 60
-        val ILLEGAL_NAME_CHARACTERS = Regex("[\\\\/:*?\"<>|\\p{Cntrl}]")
-    }
 }
