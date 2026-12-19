@@ -18,6 +18,8 @@ class LibraryController(
     private val pinnedStore: PinnedFolderStore = MemoryPinnedFolderStore(),
     private val favoriteStore: FavoriteStore = MemoryFavoriteStore(),
     private val sortStore: SortStore = MemorySortStore(),
+    /** The name of a folder to show people. The app passes one in the user's language. */
+    private val labelOf: (folderName: String) -> String = ::defaultFolderLabel,
 ) {
     /** Every video found, in no particular order. */
     var allVideos by mutableStateOf<List<VideoItem>>(emptyList())
@@ -77,13 +79,9 @@ class LibraryController(
     val searching: Boolean
         get() = query.isNotBlank()
 
-    /** What the search box says while it is empty. */
-    val searchHint: String
-        get() = if (showingFolders) "Search folders" else "Search videos"
-
     /** The name of the open folder to show people, or null at the top level. */
     val folderLabel: String?
-        get() = folder?.let(::labelOf)
+        get() = folder?.let(labelOf)
 
     /** The folders that hold videos, the one with the newest video first. */
     val folderItems: List<FolderItem> by derivedStateOf {
@@ -151,7 +149,7 @@ class LibraryController(
     val newFolderState: TextFieldState get() = selection.newFolderState
     val request: LibraryRequest? get() = selection.request
     val shareRequest: List<VideoItem>? get() = selection.shareRequest
-    val message: String? get() = selection.message
+    val message: LibraryNote? get() = selection.message
     val moveDestinations: List<FolderItem> get() = selection.moveDestinations
     val newFolderName: String get() = selection.newFolderName
     val canCreateFolder: Boolean get() = selection.canCreateFolder
@@ -222,7 +220,7 @@ class LibraryController(
     fun onVideoHeld(videoId: Long) = selection.onVideoHeld(videoId)
     fun onSelectAllClicked() = selection.onSelectAllClicked()
     fun onSelectionCleared() = selection.clear()
-    fun destinationDetails(folder: FolderItem): String = selection.destinationDetails(folder)
+    fun destinationDetails(folder: FolderItem): DestinationDetails = selection.destinationDetails(folder)
     fun onMoveClicked() = selection.onMoveClicked()
     fun onMoveDialogDismissed() = selection.onMoveDialogDismissed()
     fun onMoveDestinationChosen(folder: FolderItem) = selection.onMoveDestinationChosen(folder)

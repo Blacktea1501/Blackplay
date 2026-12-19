@@ -1,5 +1,7 @@
 package dev.blacktea.videoplayer.view.components
 
+import dev.blacktea.videoplayer.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.ColumnScope
@@ -51,7 +53,7 @@ fun StyledMenuItem(text: String, selected: Boolean, onClick: () -> Unit) {
             )
         },
         onClick = onClick,
-        trailingIcon = { if (selected) Icon(Icons.Filled.Check, contentDescription = "Selected", tint = Color.White) },
+        trailingIcon = { if (selected) Icon(Icons.Filled.Check, contentDescription = stringResource(R.string.selected), tint = Color.White) },
         modifier = Modifier
             .padding(horizontal = 8.dp, vertical = 1.dp)
             .clip(RoundedCornerShape(14.dp))

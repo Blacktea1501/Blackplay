@@ -50,6 +50,12 @@ All in [`view/components/`](../../app/src/main/java/dev/blacktea/videoplayer/vie
 
 Theme: [`view/theme/`](../../app/src/main/java/dev/blacktea/videoplayer/view/theme/) has the Material theme and the overlay color (black at 55%).
 
+## Text and languages
+
+All text the user reads is in `res/values/strings.xml` (English), with a translation in `res/values-de/strings.xml` (German). The system language picks the file. To add a language, copy `strings.xml` into `res/values-xx/` and translate it. Counts use `<plurals>`, so each language gets its own plural rules.
+
+The controller holds no text. It reports what happened, such as `LibraryNote.Moved(moved, total, folder)` or `DestinationDetails`, and the view turns that into words with `stringResource` ([LibraryTexts.kt](../../app/src/main/java/dev/blacktea/videoplayer/view/LibraryTexts.kt)). The one exception is the folder name, which the library searches and sorts by: `MainActivity` passes the controller a function that translates the two names that are not real folders, Favorites and Other.
+
 ## The gesture layer
 
 `VideoSurface` puts a transparent box over the picture. Several detectors share it, and their order in the modifier chain matters, because the one written last sees touch events first:

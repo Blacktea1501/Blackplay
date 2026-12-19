@@ -1,5 +1,7 @@
 package dev.blacktea.videoplayer.view.components
 
+import dev.blacktea.videoplayer.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.*
@@ -15,6 +17,6 @@ fun ShareButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
         colors = IconButtonDefaults.iconButtonColors(contentColor = Color.White),
         modifier = modifier,
     ) {
-        Icon(Icons.Filled.Share, contentDescription = "Share")
+        Icon(Icons.Filled.Share, contentDescription = stringResource(R.string.share))
     }
 }

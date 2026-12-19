@@ -1,5 +1,7 @@
 package dev.blacktea.videoplayer.view.components
 
+import dev.blacktea.videoplayer.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -38,7 +40,7 @@ fun MoveFolderDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = LibraryCardColor,
-        title = { Text("Move to", color = Color.White) },
+        title = { Text(stringResource(R.string.move_to), color = Color.White) },
         text = {
             Column {
                 if (folders.isNotEmpty()) {
@@ -57,7 +59,7 @@ fun MoveFolderDialog(
                     }
                     Spacer(Modifier.height(12.dp))
                 }
-                Text("New folder", color = Color.White.copy(alpha = 0.7f), style = MaterialTheme.typography.labelLarge)
+                Text(stringResource(R.string.new_folder), color = Color.White.copy(alpha = 0.7f), style = MaterialTheme.typography.labelLarge)
                 Spacer(Modifier.height(6.dp))
                 BasicTextField(
                     state = nameState,
@@ -75,7 +77,7 @@ fun MoveFolderDialog(
                                 .background(Color.Black.copy(alpha = 0.35f), CircleShape)
                                 .padding(horizontal = 16.dp),
                         ) {
-                            if (nameState.text.isEmpty()) Text("Folder name", color = Color.White.copy(alpha = 0.5f), maxLines = 1)
+                            if (nameState.text.isEmpty()) Text(stringResource(R.string.folder_name), color = Color.White.copy(alpha = 0.5f), maxLines = 1)
                             innerTextField()
                         }
                     },
@@ -83,10 +85,10 @@ fun MoveFolderDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onCreate, enabled = canCreate) { Text("Create and move") }
+            TextButton(onClick = onCreate, enabled = canCreate) { Text(stringResource(R.string.create_and_move)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel", color = Color.White) }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel), color = Color.White) }
         },
     )
 }

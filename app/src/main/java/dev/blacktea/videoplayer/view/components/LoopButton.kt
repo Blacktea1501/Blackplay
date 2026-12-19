@@ -1,5 +1,6 @@
 package dev.blacktea.videoplayer.view.components
 
+import androidx.compose.ui.res.stringResource
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -19,6 +20,6 @@ fun LoopButton(looping: Boolean, onClick: () -> Unit, modifier: Modifier = Modif
         ),
         modifier = modifier,
     ) {
-        Icon(painterResource(R.drawable.ic_loop), contentDescription = if (looping) "Loop on" else "Loop off")
+        Icon(painterResource(R.drawable.ic_loop), contentDescription = stringResource(if (looping) R.string.loop_on else R.string.loop_off))
     }
 }

@@ -1,5 +1,7 @@
 package dev.blacktea.videoplayer.view.components
 
+import dev.blacktea.videoplayer.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
@@ -61,7 +63,7 @@ fun LibrarySearchField(
                     IconButton(onClick = onClear, modifier = Modifier.size(36.dp)) {
                         Icon(
                             Icons.Filled.Clear,
-                            contentDescription = "Clear search",
+                            contentDescription = stringResource(R.string.clear_search),
                             tint = Color.White.copy(alpha = 0.7f),
                             modifier = Modifier.size(20.dp),
                         )

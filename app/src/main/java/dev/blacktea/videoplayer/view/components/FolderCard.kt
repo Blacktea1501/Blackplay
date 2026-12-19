@@ -1,5 +1,7 @@
 package dev.blacktea.videoplayer.view.components
 
+import dev.blacktea.videoplayer.R
+import androidx.compose.ui.res.stringResource
 import android.graphics.Bitmap
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
@@ -78,7 +80,7 @@ fun FolderCard(
             if (pinned) {
                 Icon(
                     PinIcon,
-                    contentDescription = "Pinned",
+                    contentDescription = stringResource(R.string.pinned),
                     tint = Color.Black,
                     modifier = Modifier
                         .align(Alignment.TopEnd)

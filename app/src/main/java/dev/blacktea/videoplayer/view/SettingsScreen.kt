@@ -1,5 +1,8 @@
 package dev.blacktea.videoplayer.view
 
+import dev.blacktea.videoplayer.R
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -34,65 +37,74 @@ fun SettingsScreen(model: PlayerModel, controller: PlayerController, modifier: M
                 onClick = controller::onSettingsClosed,
                 colors = IconButtonDefaults.iconButtonColors(contentColor = Color.White),
             ) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
             }
-            Text("Settings", color = Color.White, style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(R.string.settings), color = Color.White, style = MaterialTheme.typography.titleLarge)
         }
 
+        val unknown = stringResource(R.string.info_unknown)
         LazyColumn {
-            item { SettingsSectionHeader("Controls") }
+            item { SettingsSectionHeader(stringResource(R.string.settings_controls)) }
             item {
                 SwitchRow(
-                    label = "Hide controls automatically",
+                    label = stringResource(R.string.settings_hide_controls),
                     checked = model.autoHideControls,
                     onCheckedChange = controller::onAutoHideToggled,
                 )
             }
             item {
                 SwitchRow(
-                    label = "Fade controls in and out",
+                    label = stringResource(R.string.settings_fade_controls),
                     checked = model.fadeControls,
                     onCheckedChange = controller::onFadeToggled,
                 )
             }
             if (model.autoHideControls) {
-                item { SettingsSectionHeader("Hide controls after") }
+                item { SettingsSectionHeader(stringResource(R.string.settings_hide_after)) }
                 items(PlayerSettings.AUTO_HIDE_OPTIONS) { seconds ->
                     RadioRow(
-                        label = "$seconds seconds",
+                        label = pluralStringResource(R.plurals.seconds_count, seconds, seconds),
                         selected = seconds == model.autoHideSeconds,
                         onClick = { controller.onAutoHideSecondsSelected(seconds) },
                     )
                 }
             }
 
-            item { SettingsSectionHeader("Skip interval") }
+            item { SettingsSectionHeader(stringResource(R.string.settings_skip_interval)) }
             items(PlayerSettings.SKIP_OPTIONS) { seconds ->
                 RadioRow(
-                    label = "$seconds seconds",
+                    label = pluralStringResource(R.plurals.seconds_count, seconds, seconds),
                     selected = seconds == model.skipSeconds,
                     onClick = { controller.onSkipSecondsSelected(seconds) },
                 )
             }
 
-            item { SettingsSectionHeader("Video information") }
+            item { SettingsSectionHeader(stringResource(R.string.settings_video_information)) }
             val info = model.videoInfo
             if (info == null) {
-                item { InfoRow("Video", "No video loaded") }
+                item { InfoRow(stringResource(R.string.info_video), stringResource(R.string.info_no_video)) }
             } else {
-                item { InfoRow("Resolution", formatResolution(info.width, info.height)) }
-                item { InfoRow("Frame rate (file)", info.frameRate?.let(::formatFps) ?: "Unknown") }
-                item { InfoRow("Frame rate (playing)", formatFps(info.renderedFps)) }
-                item { InfoRow("Dropped frames", info.droppedFrames.toString()) }
-                item { InfoRow("Video codec", formatCodec(info.videoMimeType)) }
-                item { InfoRow("Decoder", info.decoderName ?: "Unknown") }
-                item { InfoRow("Video bitrate", info.bitrate?.let(::formatBitrate) ?: "Unknown") }
-                item { InfoRow("Dynamic range", formatDynamicRange(info.dynamicRange)) }
-                item { InfoRow("Duration", formatTime(info.durationMs)) }
-                item { InfoRow("Audio codec", formatCodec(info.audioMimeType)) }
-                item { InfoRow("Audio channels", info.audioChannels?.let(::formatChannels) ?: "Unknown") }
-                item { InfoRow("Audio sample rate", info.audioSampleRate?.let { "$it Hz" } ?: "Unknown") }
+                item { InfoRow(stringResource(R.string.info_resolution), formatResolution(info.width, info.height) ?: unknown) }
+                item { InfoRow(stringResource(R.string.info_frame_rate_file), info.frameRate?.let(::formatFps) ?: unknown) }
+                item { InfoRow(stringResource(R.string.info_frame_rate_playing), formatFps(info.renderedFps)) }
+                item { InfoRow(stringResource(R.string.info_dropped_frames), info.droppedFrames.toString()) }
+                item { InfoRow(stringResource(R.string.info_video_codec), info.videoMimeType?.let(::formatCodec) ?: unknown) }
+                item { InfoRow(stringResource(R.string.info_decoder), info.decoderName ?: unknown) }
+                item { InfoRow(stringResource(R.string.info_video_bitrate), info.bitrate?.let(::formatBitrate) ?: unknown) }
+                item { InfoRow(stringResource(R.string.info_dynamic_range), formatDynamicRange(info.dynamicRange)) }
+                item { InfoRow(stringResource(R.string.info_duration), formatTime(info.durationMs)) }
+                item { InfoRow(stringResource(R.string.info_audio_codec), info.audioMimeType?.let(::formatCodec) ?: unknown) }
+                item { InfoRow(stringResource(R.string.info_audio_channels), info.audioChannels?.let { channelsText(it) } ?: unknown) }
+                item { InfoRow(stringResource(R.string.info_audio_sample_rate), info.audioSampleRate?.let { stringResource(R.string.sample_rate_hz, it) } ?: unknown) }
             }
         }
     }
+}
+
+/** The channel layout in words: mono, stereo, a surround name such as 5.1, or the count. */
+@Composable
+private fun channelsText(channels: Int): String = when (channels) {
+    1 -> stringResource(R.string.channels_mono)
+    2 -> stringResource(R.string.channels_stereo)
+    else -> formatChannels(channels) ?: pluralStringResource(R.plurals.channels_count, channels, channels)
 }

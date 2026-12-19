@@ -18,8 +18,11 @@ const val FAVORITES_FOLDER = "\u0000favorites"
 private const val OTHER_FOLDER_LABEL = "Other"
 private const val FAVORITES_LABEL = "Favorites"
 
-/** The name of a folder to show people. */
-internal fun labelOf(folderName: String): String = when (folderName) {
+/**
+ * The name of a folder to show people, in English. The app passes its own function that translates
+ * the two names that are not folder names, [FAVORITES_FOLDER] and the empty name of videos outside any folder.
+ */
+fun defaultFolderLabel(folderName: String): String = when (folderName) {
     FAVORITES_FOLDER -> FAVORITES_LABEL
     "" -> OTHER_FOLDER_LABEL
     else -> folderName

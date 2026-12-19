@@ -156,6 +156,17 @@ class LibraryControllerTest {
     }
 
     @Test
+    fun `folder labels come from the function the app passes in`() = runTest {
+        val labels = { name: String -> if (name.isEmpty()) "Andere" else defaultFolderLabel(name) }
+        val controller = LibraryController(FakeVideoLibrary(sample + video(5, "Loose", folder = "")), backgroundScope, labelOf = labels)
+        controller.onAccessChecked(true)
+        runCurrent()
+        assertEquals("Andere", controller.folderItems.single { it.name.isEmpty() }.label)
+        controller.onFolderOpened("")
+        assertEquals("Andere", controller.folderLabel)
+    }
+
+    @Test
     fun `videos without a folder name are listed as Other`() = runTest {
         val [controller, _] = newController(sample + video(5, "Loose", folder = ""))
         val other = controller.folderItems.single { it.name.isEmpty() }
@@ -409,11 +420,11 @@ class LibraryControllerTest {
     }
 
     @Test
-    fun `the search box hint says what is searched`() = runTest {
+    fun `the search looks for folders until one is opened`() = runTest {
         val [controller, _] = newController()
-        assertEquals("Search folders", controller.searchHint)
+        assertTrue(controller.showingFolders)
         controller.onFolderOpened("Camera")
-        assertEquals("Search videos", controller.searchHint)
+        assertFalse(controller.showingFolders)
     }
 
     @Test

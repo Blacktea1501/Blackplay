@@ -1,5 +1,6 @@
 package dev.blacktea.videoplayer.view.components
 
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
@@ -33,7 +34,7 @@ fun SelectionBar(
         IconButton(
             onClick = onClose,
             colors = IconButtonDefaults.iconButtonColors(contentColor = Color.White),
-        ) { Icon(Icons.Filled.Close, contentDescription = "Cancel selecting") }
+        ) { Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.cancel_selecting)) }
         Text(
             text = countText,
             color = Color.White,
@@ -41,16 +42,16 @@ fun SelectionBar(
             maxLines = 1,
             modifier = Modifier.weight(1f).padding(start = 4.dp),
         )
-        TextButton(onClick = onSelectAll) { Text(if (allSelected) "None" else "All", color = Color.White) }
+        TextButton(onClick = onSelectAll) { Text(stringResource(if (allSelected) R.string.select_none else R.string.select_all), color = Color.White) }
         // Icons, so five controls fit in a bar on a phone about 360 dp wide.
         IconButton(onClick = onShare, colors = IconButtonDefaults.iconButtonColors(contentColor = Color.White)) {
-            Icon(Icons.Filled.Share, contentDescription = "Share")
+            Icon(Icons.Filled.Share, contentDescription = stringResource(R.string.share))
         }
         IconButton(onClick = onMove, colors = IconButtonDefaults.iconButtonColors(contentColor = Color.White)) {
-            Icon(painterResource(R.drawable.ic_move), contentDescription = "Move")
+            Icon(painterResource(R.drawable.ic_move), contentDescription = stringResource(R.string.move))
         }
         IconButton(onClick = onDelete, colors = IconButtonDefaults.iconButtonColors(contentColor = Color(0xFFFF8A80))) {
-            Icon(Icons.Filled.Delete, contentDescription = "Delete")
+            Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.delete))
         }
     }
 }

@@ -50,17 +50,4 @@ class LibraryFormatTest {
         assertEquals("4.0 MB", formatVideoDetails(0, 0, 4L * 1024 * 1024))
         assertEquals("", formatVideoDetails(0, 0, 0))
     }
-
-    @Test
-    fun `folder counts`() {
-        assertEquals("1 folder", formatFolderCount(1))
-        assertEquals("3 folders", formatFolderCount(3))
-    }
-
-    @Test
-    fun `video counts`() {
-        assertEquals("0 videos", formatVideoCount(0))
-        assertEquals("1 video", formatVideoCount(1))
-        assertEquals("12 videos", formatVideoCount(12))
-    }
 }

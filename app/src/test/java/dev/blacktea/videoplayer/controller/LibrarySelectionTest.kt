@@ -164,7 +164,7 @@ class LibrarySelectionTest {
         controller.onVideoHeld(sample[1].id)
         // Holiday is under Download, which Android refuses for videos.
         val holiday = controller.moveDestinations.first { it.name == "Holiday" }
-        assertEquals("1 video · saved in Movies/Holiday", controller.destinationDetails(holiday))
+        assertEquals(DestinationDetails(1, "Movies/Holiday"), controller.destinationDetails(holiday))
         controller.onMoveDestinationChosen(holiday)
         assertEquals(LibraryRequest.Move(listOf(sample[1]), "Movies/Holiday/", "Holiday"), controller.request)
     }
@@ -173,7 +173,7 @@ class LibrarySelectionTest {
     fun `an allowed folder shows only its video count`() = runTest {
         val [controller, _] = newController()
         controller.onVideoHeld(sample[0].id)
-        assertEquals("2 videos", controller.destinationDetails(controller.moveDestinations.first { it.name == "Movies" }))
+        assertEquals(DestinationDetails(2, null), controller.destinationDetails(controller.moveDestinations.first { it.name == "Movies" }))
     }
 
     @Test
@@ -279,7 +279,7 @@ class LibrarySelectionTest {
         controller.onRequestResult(true)
         runCurrent()
         assertEquals(listOf(listOf(1L, 4L) to "Movies/"), fake.moves)
-        assertEquals("Moved 2 videos to Movies", controller.message)
+        assertEquals(LibraryNote.Moved(2, 2, "Movies"), controller.message)
         assertNull(controller.request)
         assertFalse(controller.selecting)
         assertEquals(2, fake.loads)
@@ -294,7 +294,7 @@ class LibrarySelectionTest {
         controller.onMoveDestinationChosen(controller.moveDestinations.first { it.name == "Movies" })
         controller.onRequestResult(true)
         runCurrent()
-        assertEquals("Moved 1 of 2 videos to Movies", controller.message)
+        assertEquals(LibraryNote.Moved(1, 2, "Movies"), controller.message)
     }
 
     @Test
@@ -305,7 +305,7 @@ class LibrarySelectionTest {
         controller.onMoveDestinationChosen(controller.moveDestinations.first { it.name == "Movies" })
         controller.onRequestResult(true)
         runCurrent()
-        assertEquals("Could not move the videos", controller.message)
+        assertEquals(LibraryNote.MoveFailed, controller.message)
     }
 
     @Test
@@ -375,7 +375,7 @@ class LibrarySelectionTest {
         fake.videos = sample.filter { it.id != 2L }
         controller.onRequestResult(true)
         runCurrent()
-        assertEquals("1 video moved to the trash", controller.message)
+        assertEquals(LibraryNote.Trashed(1), controller.message)
         assertEquals(setOf(2L), trashed)
         assertFalse(controller.selecting)
         assertEquals(4, controller.allVideos.size)

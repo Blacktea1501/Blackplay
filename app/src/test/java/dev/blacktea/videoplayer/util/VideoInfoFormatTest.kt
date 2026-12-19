@@ -2,6 +2,7 @@ package dev.blacktea.videoplayer.util
 
 import dev.blacktea.videoplayer.model.DynamicRange
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class VideoInfoFormatTest {
@@ -19,7 +20,7 @@ class VideoInfoFormatTest {
 
     @Test
     fun `unknown resolution`() {
-        assertEquals("Unknown", formatResolution(0, 0))
+        assertNull(formatResolution(0, 0))
     }
 
     @Test
@@ -38,7 +39,6 @@ class VideoInfoFormatTest {
     fun `codec names`() {
         assertEquals("H.264 (AVC)", formatCodec("video/avc"))
         assertEquals("AV1", formatCodec("video/av01"))
-        assertEquals("Unknown", formatCodec(null))
         assertEquals("x-unknown", formatCodec("video/x-unknown"))
     }
 
@@ -51,9 +51,9 @@ class VideoInfoFormatTest {
 
     @Test
     fun `channel names`() {
-        assertEquals("Mono", formatChannels(1))
-        assertEquals("Stereo", formatChannels(2))
         assertEquals("5.1", formatChannels(6))
-        assertEquals("3 channels", formatChannels(3))
+        assertEquals("7.1", formatChannels(8))
+        assertNull(formatChannels(2))
+        assertNull(formatChannels(3))
     }
 }

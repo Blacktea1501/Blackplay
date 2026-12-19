@@ -1,5 +1,6 @@
 package dev.blacktea.videoplayer.view.components
 
+import androidx.compose.ui.res.stringResource
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -15,6 +16,6 @@ fun OpenButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
         colors = IconButtonDefaults.iconButtonColors(contentColor = Color.White),
         modifier = modifier,
     ) {
-        Icon(painterResource(R.drawable.ic_library), contentDescription = "Library")
+        Icon(painterResource(R.drawable.ic_library), contentDescription = stringResource(R.string.library))
     }
 }

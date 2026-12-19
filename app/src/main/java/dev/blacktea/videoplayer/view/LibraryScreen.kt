@@ -1,5 +1,7 @@
 package dev.blacktea.videoplayer.view
 
+import dev.blacktea.videoplayer.R
+import androidx.compose.ui.res.stringResource
 import android.app.Activity
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
@@ -68,7 +70,7 @@ fun LibraryScreen(
     ) {
         if (controller.selecting) {
             SelectionBar(
-                countText = "${controller.selectedIds.size} selected",
+                countText = stringResource(R.string.selected_count, controller.selectedIds.size),
                 allSelected = controller.videos.all { it.id in controller.selectedIds },
                 onClose = controller::onSelectionCleared,
                 onSelectAll = controller::onSelectAllClicked,
@@ -82,7 +84,7 @@ fun LibraryScreen(
         if (controller.moveDialogVisible) {
             val destinations = controller.moveDestinations
             MoveFolderDialog(
-                folders = destinations.map { FolderOption(it.label, controller.destinationDetails(it)) },
+                folders = destinations.map { FolderOption(it.label, destinationText(controller.destinationDetails(it))) },
                 nameState = controller.newFolderState,
                 canCreate = controller.canCreateFolder,
                 onFolderChosen = { controller.onMoveDestinationChosen(destinations[it]) },
@@ -108,15 +110,15 @@ fun LibraryScreen(
             when {
                 !controller.hasAccess -> HeaderAndMessage(header) {
                     LibraryMessage(
-                        title = "Allow access to your videos",
-                        text = "Blackplay needs permission to list the videos on this device.",
+                        title = stringResource(R.string.allow_access_title),
+                        text = stringResource(R.string.allow_access_text),
                     ) {
                         Button(
                             onClick = onAllowAccess,
                             colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color.Black),
-                        ) { Text("Allow access") }
-                        TextButton(onClick = onOpenAppSettings) { Text("Open app settings", color = Color.White) }
-                        TextButton(onClick = onBrowseFiles) { Text("Browse files instead", color = Color.White) }
+                        ) { Text(stringResource(R.string.allow_access)) }
+                        TextButton(onClick = onOpenAppSettings) { Text(stringResource(R.string.open_app_settings), color = Color.White) }
+                        TextButton(onClick = onBrowseFiles) { Text(stringResource(R.string.browse_files_instead), color = Color.White) }
                     }
                 }
                 !controller.loaded || controller.loading -> HeaderAndMessage(header) {
@@ -124,16 +126,16 @@ fun LibraryScreen(
                 }
                 controller.allVideos.isEmpty() -> HeaderAndMessage(header) {
                     LibraryMessage(
-                        title = "No videos found",
-                        text = "Videos on this device show up here.",
+                        title = stringResource(R.string.no_videos_title),
+                        text = stringResource(R.string.no_videos_text),
                     ) {
-                        TextButton(onClick = onBrowseFiles) { Text("Browse files", color = Color.White) }
+                        TextButton(onClick = onBrowseFiles) { Text(stringResource(R.string.browse_files), color = Color.White) }
                     }
                 }
                 !controller.hasResults -> HeaderAndMessage(header) {
                     LibraryMessage(
-                        title = "No matches",
-                        text = "Nothing fits this search. Try another word or folder.",
+                        title = stringResource(R.string.no_matches_title),
+                        text = stringResource(R.string.no_matches_text),
                     )
                 }
                 // A new grid for each level. It opens where the controller remembers it was left.
@@ -145,7 +147,7 @@ fun LibraryScreen(
                                 Box {
                                     FolderCard(
                                         name = folder.label,
-                                        details = formatVideoCount(folder.videoCount),
+                                        details = videoCountText(folder.videoCount),
                                         loadThumbnail = { controller.thumbnailFor(folder.cover) },
                                         onClick = { controller.onFolderOpened(folder.name) },
                                         onLongClick = { controller.onFolderHeld(folder.name) },
@@ -154,7 +156,7 @@ fun LibraryScreen(
                                     )
                                     StyledMenu(expanded = controller.folderMenu == folder.name, onDismiss = controller::onFolderMenuDismissed) {
                                         StyledMenuItem(
-                                            text = if (pinned) "Unpin" else "Pin to top",
+                                            text = stringResource(if (pinned) R.string.unpin else R.string.pin_to_top),
                                             selected = false,
                                             onClick = { controller.onPinToggled(folder.name) },
                                         )
@@ -205,7 +207,7 @@ private fun ChangeRequestEffects(controller: LibraryController) {
     }
     LaunchedEffect(controller.message) {
         controller.message?.let {
-            Toast.makeText(context, it, Toast.LENGTH_LONG).show()
+            Toast.makeText(context, context.textOf(it), Toast.LENGTH_LONG).show()
             controller.onMessageShown()
         }
     }
@@ -224,12 +226,12 @@ private fun SearchBar(controller: LibraryController, onBack: (() -> Unit)?) {
                 IconButton(
                     onClick = onBack,
                     colors = IconButtonDefaults.iconButtonColors(contentColor = Color.White),
-                ) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") }
+                ) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back)) }
             }
         }
         LibrarySearchField(
             state = controller.queryState,
-            hint = controller.searchHint,
+            hint = stringResource(if (controller.showingFolders) R.string.search_folders else R.string.search_videos),
             onClear = { controller.onQueryChanged("") },
             modifier = Modifier.weight(1f),
         )
@@ -238,7 +240,7 @@ private fun SearchBar(controller: LibraryController, onBack: (() -> Unit)?) {
                 IconButton(
                     onClick = controller::onSortButtonClicked,
                     colors = IconButtonDefaults.iconButtonColors(contentColor = Color.White),
-                ) { Icon(Icons.AutoMirrored.Filled.List, contentDescription = "Sort order: ${currentSortLabel(controller)}") }
+                ) { Icon(Icons.AutoMirrored.Filled.List, contentDescription = stringResource(R.string.sort_order, currentSortLabel(controller))) }
             }
         }
     }
@@ -277,7 +279,7 @@ private fun FolderTitle(name: String, onBack: () -> Unit) {
         IconButton(
             onClick = onBack,
             colors = IconButtonDefaults.iconButtonColors(contentColor = Color.White),
-        ) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back to the folders") }
+        ) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back_to_folders)) }
         Text(
             text = name,
             color = Color.White,
@@ -300,16 +302,16 @@ private fun LibraryTitle(onClose: (() -> Unit)?, onBrowseFiles: () -> Unit) {
             IconButton(
                 onClick = onClose,
                 colors = IconButtonDefaults.iconButtonColors(contentColor = Color.White),
-            ) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back to the video") }
+            ) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back_to_video)) }
         }
         Text(
-            text = "Library",
+            text = stringResource(R.string.library),
             color = Color.White,
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.weight(1f).padding(start = if (onClose == null) 0.dp else 4.dp),
         )
-        TextButton(onClick = onBrowseFiles) { Text("Browse files", color = Color.White.copy(alpha = 0.8f)) }
+        TextButton(onClick = onBrowseFiles) { Text(stringResource(R.string.browse_files), color = Color.White.copy(alpha = 0.8f)) }
     }
 }
 
@@ -324,8 +326,8 @@ private fun CountRow(controller: LibraryController) {
         Text(
             text = when {
                 !ready -> ""
-                controller.showingFolders -> formatFolderCount(controller.matchingFolders.size)
-                else -> formatVideoCount(controller.videos.size)
+                controller.showingFolders -> folderCountText(controller.matchingFolders.size)
+                else -> videoCountText(controller.videos.size)
             },
             color = Color.White.copy(alpha = 0.55f),
             style = MaterialTheme.typography.labelLarge,
@@ -425,19 +427,26 @@ private fun Modifier.ignoreSidePadding(padding: Dp): Modifier = layout { measura
     layout(constraints.maxWidth, placeable.height) { placeable.place(-padding.roundToPx(), 0) }
 }
 
+@Composable
 private fun currentSortLabel(controller: LibraryController): String =
     if (controller.showingFolders) folderSortLabel(controller.folderSort) else sortLabel(controller.sort)
 
-private fun folderSortLabel(sort: FolderSort): String = when (sort) {
-    FolderSort.NEWEST -> "Newest"
-    FolderSort.NAME -> "Name"
-    FolderSort.MOST_VIDEOS -> "Most videos"
-}
+@Composable
+private fun folderSortLabel(sort: FolderSort): String = stringResource(
+    when (sort) {
+        FolderSort.NEWEST -> R.string.sort_newest
+        FolderSort.NAME -> R.string.sort_name
+        FolderSort.MOST_VIDEOS -> R.string.sort_most_videos
+    },
+)
 
-private fun sortLabel(sort: LibrarySort): String = when (sort) {
-    LibrarySort.NEWEST -> "Newest"
-    LibrarySort.OLDEST -> "Oldest"
-    LibrarySort.NAME -> "Name"
-    LibrarySort.LONGEST -> "Longest"
-    LibrarySort.LARGEST -> "Largest"
-}
+@Composable
+private fun sortLabel(sort: LibrarySort): String = stringResource(
+    when (sort) {
+        LibrarySort.NEWEST -> R.string.sort_newest
+        LibrarySort.OLDEST -> R.string.sort_oldest
+        LibrarySort.NAME -> R.string.sort_name
+        LibrarySort.LONGEST -> R.string.sort_longest
+        LibrarySort.LARGEST -> R.string.sort_largest
+    },
+)

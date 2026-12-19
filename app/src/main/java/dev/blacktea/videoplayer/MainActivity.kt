@@ -1,5 +1,6 @@
 package dev.blacktea.videoplayer
 
+import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.net.Uri
@@ -71,7 +72,7 @@ private fun PlayerApp(externalVideoUri: Uri?, resumeCount: Int, onExternalVideoO
     val context = LocalContext.current
     val model = remember { ExoPlayerModel(context) }
     val scope = remember { CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate) }
-    val library = remember { LibraryController(MediaStoreVideoLibrary(context), scope, PreferencesPinnedFolderStore(context), PreferencesFavoriteStore(context), PreferencesSortStore(context)) }
+    val library = remember { LibraryController(MediaStoreVideoLibrary(context), scope, PreferencesPinnedFolderStore(context), PreferencesFavoriteStore(context), PreferencesSortStore(context)) { name -> folderLabel(context, name) } }
     val controller = remember {
         PlayerController(model, scope, playlist = { library.playlistAround(model.videoId) })
             .also { library.onVideosTrashed = it::onVideosRemoved }
@@ -91,4 +92,11 @@ private fun PlayerApp(externalVideoUri: Uri?, resumeCount: Int, onExternalVideoO
         externalVideoUri = externalVideoUri,
         onExternalVideoOpened = onExternalVideoOpened,
     )
+}
+
+/** The name of a folder to show people: the two names that are no real folders are translated, other folders show as they are called. */
+private fun folderLabel(context: Context, name: String): String = when (name) {
+    FAVORITES_FOLDER -> context.getString(R.string.folder_favorites)
+    "" -> context.getString(R.string.folder_other)
+    else -> name
 }

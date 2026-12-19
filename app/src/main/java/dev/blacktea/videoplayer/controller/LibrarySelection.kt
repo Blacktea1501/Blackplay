@@ -9,7 +9,6 @@ import androidx.compose.runtime.setValue
 import dev.blacktea.videoplayer.model.FolderItem
 import dev.blacktea.videoplayer.model.VideoItem
 import dev.blacktea.videoplayer.model.VideoLibrary
-import dev.blacktea.videoplayer.util.formatVideoCount
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
@@ -67,7 +66,7 @@ internal class LibrarySelection(
         private set
 
     /** A short note for the user about what just happened. The view shows it, then calls [onMessageShown]. */
-    var message by mutableStateOf<String?>(null)
+    var message by mutableStateOf<LibraryNote?>(null)
         private set
 
     /** Ends picking. */
@@ -122,10 +121,8 @@ internal class LibrarySelection(
         }
 
     /** What the dialog shows under a destination: its video count, and where the videos really go when that is not the folder itself. */
-    fun destinationDetails(folder: FolderItem): String {
-        val count = formatVideoCount(folder.videoCount)
-        return if (isMovable(folder.path)) count else "$count · saved in ${destinationPath(folder)?.trimEnd('/')}"
-    }
+    fun destinationDetails(folder: FolderItem): DestinationDetails =
+        DestinationDetails(folder.videoCount, if (isMovable(folder.path)) null else destinationPath(folder)?.trimEnd('/'))
 
     /** The path the videos of a move to [folder] get, or null when no allowed path exists for it. */
     private fun destinationPath(folder: FolderItem): String? {
@@ -207,23 +204,19 @@ internal class LibrarySelection(
         }
         when (answered) {
             is LibraryRequest.Trash -> {
-                finishRequest("${formatVideoCount(answered.videos.size)} moved to the trash")
+                finishRequest(LibraryNote.Trashed(answered.videos.size))
                 onTrashed(answered.videos.mapTo(HashSet()) { it.id })
             }
             is LibraryRequest.Move -> scope.launch {
                 val moved = library.move(answered.videos, answered.relativePath)
                 finishRequest(
-                    when {
-                        moved == 0 -> "Could not move the videos"
-                        moved < answered.videos.size -> "Moved $moved of ${answered.videos.size} videos to ${answered.folderLabel}"
-                        else -> "Moved ${formatVideoCount(moved)} to ${answered.folderLabel}"
-                    },
+                    if (moved == 0) LibraryNote.MoveFailed else LibraryNote.Moved(moved, answered.videos.size, answered.folderLabel),
                 )
             }
         }
     }
 
-    private fun finishRequest(note: String) {
+    private fun finishRequest(note: LibraryNote) {
         request = null
         selectedIds = emptySet()
         message = note

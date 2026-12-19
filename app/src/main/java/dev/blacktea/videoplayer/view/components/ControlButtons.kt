@@ -1,5 +1,8 @@
 package dev.blacktea.videoplayer.view.components
 
+import dev.blacktea.videoplayer.R
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -35,7 +38,7 @@ fun StepButton(forward: Boolean, onClick: () -> Unit, modifier: Modifier = Modif
             } else {
                 Icons.AutoMirrored.Filled.KeyboardArrowLeft
             },
-            contentDescription = if (forward) "Next frame" else "Previous frame",
+            contentDescription = stringResource(if (forward) R.string.next_frame else R.string.previous_frame),
             modifier = Modifier.size(28.dp),
         )
     }
@@ -70,9 +73,9 @@ fun PlayPauseButton(
                 }
             }
         } else if (hasEnded) {
-            Icon(Icons.Filled.Refresh, contentDescription = "Replay", modifier = Modifier.size(36.dp))
+            Icon(Icons.Filled.Refresh, contentDescription = stringResource(R.string.replay), modifier = Modifier.size(36.dp))
         } else {
-            Icon(Icons.Filled.PlayArrow, contentDescription = "Play", modifier = Modifier.size(40.dp))
+            Icon(Icons.Filled.PlayArrow, contentDescription = stringResource(R.string.play), modifier = Modifier.size(40.dp))
         }
     }
 }
@@ -80,6 +83,7 @@ fun PlayPauseButton(
 /** Circular button for the next or previous video: a triangle with a bar, like the usual media buttons. */
 @Composable
 fun NeighbourVideoButton(forward: Boolean, enabled: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val description = stringResource(if (forward) R.string.next_video else R.string.previous_video)
     FilledIconButton(
         onClick = onClick,
         enabled = enabled,
@@ -97,7 +101,7 @@ fun NeighbourVideoButton(forward: Boolean, enabled: Boolean, onClick: () -> Unit
         Canvas(
             Modifier
                 .size(16.dp)
-                .semantics { contentDescription = if (forward) "Next video" else "Previous video" },
+                .semantics { contentDescription = description },
         ) {
             withTransform({ if (!forward) scale(-1f, 1f, pivot = center) }) {
                 val bar = size.width * 0.18f
@@ -118,6 +122,10 @@ fun NeighbourVideoButton(forward: Boolean, enabled: Boolean, onClick: () -> Unit
 /** Circular button that skips by a set number of seconds, labelled with that number. */
 @Composable
 fun SkipButton(forward: Boolean, seconds: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val description = stringResource(
+        if (forward) R.string.skip_forward else R.string.skip_back,
+        pluralStringResource(R.plurals.seconds_count, seconds, seconds),
+    )
     FilledIconButton(
         onClick = onClick,
         shape = CircleShape,
@@ -133,6 +141,6 @@ fun SkipButton(forward: Boolean, seconds: Int, onClick: () -> Unit, modifier: Mo
             fontWeight = FontWeight.Bold,
         )
         // Spoken label for screen readers.
-        Box(Modifier.semantics { contentDescription = "Skip ${if (forward) "forward" else "back"} $seconds seconds" })
+        Box(Modifier.semantics { contentDescription = description })
     }
 }

@@ -7,9 +7,9 @@ import dev.blacktea.videoplayer.model.DynamicRange
 import java.math.*
 import java.util.Locale
 
-/** Names a video resolution the usual way, e.g. 1920x1080 -> "1920×1080 (1080p)". */
-fun formatResolution(width: Int, height: Int): String {
-    if (width <= 0 || height <= 0) return "Unknown"
+/** Names a video resolution the usual way, e.g. 1920x1080 -> "1920×1080 (1080p)". Null when the size is unknown. */
+fun formatResolution(width: Int, height: Int): String? {
+    if (width <= 0 || height <= 0) return null
     return "$width×$height (${minOf(width, height).let { if (it >= 2160) "4K" else "${it}p" }})"
 }
 
@@ -27,8 +27,7 @@ fun formatBitrate(bitsPerSecond: Int): String =
 
 /** A readable codec name for a MIME type such as `video/avc`. */
 @OptIn(UnstableApi::class)
-fun formatCodec(mimeType: String?): String = when (mimeType) {
-    null -> "Unknown"
+fun formatCodec(mimeType: String): String = when (mimeType) {
     MimeTypes.VIDEO_H264 -> "H.264 (AVC)"
     MimeTypes.VIDEO_H265 -> "H.265 (HEVC)"
     MimeTypes.VIDEO_AV1 -> "AV1"
@@ -49,10 +48,9 @@ fun formatDynamicRange(range: DynamicRange): String = when (range) {
     DynamicRange.HLG -> "HDR (HLG)"
 }
 
-fun formatChannels(channels: Int): String = when (channels) {
-    1 -> "Mono"
-    2 -> "Stereo"
+/** The name of a surround layout, "5.1" or "7.1". Null for other counts, which the view words in the user's language. */
+fun formatChannels(channels: Int): String? = when (channels) {
     6 -> "5.1"
     8 -> "7.1"
-    else -> "$channels channels"
+    else -> null
 }

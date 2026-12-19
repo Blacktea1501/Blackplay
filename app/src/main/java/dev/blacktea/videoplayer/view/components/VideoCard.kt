@@ -1,5 +1,7 @@
 package dev.blacktea.videoplayer.view.components
 
+import dev.blacktea.videoplayer.R
+import androidx.compose.ui.res.stringResource
 import android.graphics.Bitmap
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
@@ -124,7 +126,7 @@ private fun FavoriteHeart(favorite: Boolean, onClick: () -> Unit, modifier: Modi
         ) {
             Icon(
                 if (favorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
-                contentDescription = if (favorite) "Remove from favorites" else "Add to favorites",
+                contentDescription = stringResource(if (favorite) R.string.remove_from_favorites else R.string.add_to_favorites),
                 tint = if (favorite) Color(0xFFFF4D6D) else Color.White,
                 modifier = Modifier.size(16.dp),
             )
@@ -143,6 +145,6 @@ private fun SelectionMark(selected: Boolean, modifier: Modifier = Modifier) {
             .background(if (selected) Color.White else Color.Black.copy(alpha = 0.45f))
             .border(2.dp, Color.White, CircleShape),
     ) {
-        if (selected) Icon(Icons.Filled.Check, contentDescription = "Selected", tint = Color.Black, modifier = Modifier.size(16.dp))
+        if (selected) Icon(Icons.Filled.Check, contentDescription = stringResource(R.string.selected), tint = Color.Black, modifier = Modifier.size(16.dp))
     }
 }
