@@ -16,7 +16,7 @@ Tap the video to hide or show the controls. They also hide on their own after 5 
 |---|---|---|
 | `Loop` (top bar) | Repeat the video. Filled white when on. | [Playback controls](../features/playback-controls.md) |
 | Speed (top bar) | Pick 0.25x to 2x from a menu. | [Playback controls](../features/playback-controls.md) |
-| `Library` (top bar) | Pause the video and open the video gallery. Back returns to the video. | [Library](../features/library.md) |
+| Library icon, four squares (top bar) | Pause the video and open the video gallery. Back returns to the video. | [Library](../features/library.md) |
 | `⋮` (top bar) | Opens the settings page, a scrolling list. Turns the controls' fade animation and auto-hide on or off, sets the auto-hide delay (3 to 30 seconds), sets the skip interval (5, 10, 15, 30 or 60 seconds, saved) and shows video information: resolution, file and playing frame rate, dropped frames, codecs, decoder, bitrate, dynamic range, duration and audio details. Back returns to the player. | [Settings and video info](../features/settings-and-video-info.md) |
 | Seek bar | Tap or drag to jump. The video pauses and the picture follows your finger; it carries on when you let go. | [Seek bar](../features/seek-bar.md) |
 | Previous / next video | Previous: one press restarts the video, a quick double press goes to the video before it in the library list. Next video: goes to the one after it (dimmed on the last video). | [Playback controls](../features/playback-controls.md) |

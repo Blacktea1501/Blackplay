@@ -4,17 +4,17 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import dev.blacktea.videoplayer.view.theme.OverlayColor
+import androidx.compose.ui.res.painterResource
+import dev.blacktea.videoplayer.R
 
-/** Small button shown over the video, to open the library and switch to another video. */
+/** Icon button (four squares) shown over the video, to open the library and switch to another video. */
 @Composable
 fun OpenButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
-    FilledTonalButton(
+    IconButton(
         onClick = onClick,
-        colors = ButtonDefaults.filledTonalButtonColors(
-            containerColor = OverlayColor,
-            contentColor = Color.White,
-        ),
+        colors = IconButtonDefaults.iconButtonColors(contentColor = Color.White),
         modifier = modifier,
-    ) { Text("Library") }
+    ) {
+        Icon(painterResource(R.drawable.ic_library), contentDescription = "Library")
+    }
 }

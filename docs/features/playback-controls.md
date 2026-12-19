@@ -10,7 +10,7 @@ Play and pause, replay, loop, next and previous video, skip and the speed menu. 
 - **Previous** and **next video** buttons at the two ends of the bottom row. Next is dimmed on the last video.
 - **Skip** buttons (`-10` and `+10` by default) between them and the step buttons.
 - **Step** buttons (`‹` and `›`) between skip and play. See [Frame stepping](frame-stepping.md).
-- A **Loop** pill in the top bar. It is filled white when on.
+- A **Loop** button in the top bar, a repeat icon only. It is filled white when on.
 - A **speed** pill in the top bar (shows `1x`) that opens a menu from 0.25x to 2x.
 
 ## How it works
@@ -34,7 +34,7 @@ The speeds in the menu come from `PlayerModel.AVAILABLE_SPEEDS`.
 - The skip-video icons are drawn by hand, because the core icon set has none.
 
 - The replay icon appears when `model.hasEnded` is true. The icon is `Icons.Filled.Refresh`.
-- There is no pause or repeat icon in the core icon set, so the pause icon is drawn with two bars and Loop is text. See [Design decisions](../architecture/decisions.md).
+- There is no pause or repeat icon in the core icon set, so the pause icon is drawn with two bars and the repeat icon is a vector drawable (`ic_loop.xml`). See [Design decisions](../architecture/decisions.md).
 - The speed menu keeps the controls open while it is showing. See [Auto-hide controls](auto-hide-controls.md).
 - Speed can also change temporarily by holding the screen. See [Speed and the hold gesture](speed-and-hold-gesture.md).
 

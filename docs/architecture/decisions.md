@@ -42,7 +42,7 @@ Each entry says what was chosen, why, and what it costs. Add an entry when you m
 
 ## Only the core icon set
 
-**Chosen:** `material-icons-core` only. **Why:** it avoids pulling in the much larger extended icon library. **Cost:** there is no pause or repeat icon, so the pause icon is drawn by hand and Loop is a text pill. See [Playback controls](../features/playback-controls.md).
+**Chosen:** `material-icons-core` only. **Why:** it avoids pulling in the much larger extended icon library. **Cost:** there is no pause, repeat or folder-move icon, so the pause icon is drawn by hand and the repeat and move icons are vector drawables (`ic_loop.xml`, `ic_move.xml`). See [Playback controls](../features/playback-controls.md).
 
 ## Controls hide on a timer owned by the controller
 

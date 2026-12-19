@@ -12,7 +12,7 @@ The app appears in Android's "Open with" list for videos and in the Share sheet,
 - On the very first start Android asks "Allow Blackplay to access photos and videos". The app asks only once; refusing shows no message, because the file picker works without the permission.
 - The system file picker (`Browse files` in the [library](library.md)) needs no permission.
 - Without the permission the library offers `Allow access`, `Open app settings` and `Browse files instead`.
-- Pressing `Library` in the player pauses the video and opens the library. Back returns to the video, which carries on if it was playing. Choosing a video opens it and plays it.
+- Pressing the Library icon (four squares) in the player pauses the video and opens the library. Back returns to the video, which carries on if it was playing. Choosing a video opens it and plays it.
 - The back gesture from a video closes it and shows the library. Back from the library leaves the app. On the settings page, back returns to the player first.
 
 ## How a video arrives
@@ -32,7 +32,7 @@ The manifest has an intent filter for `SEND` with MIME type `video/*`, for the S
 |---|---|---|
 | App starts | `onAppStarted(hasPermission)` | Asks for the permission once (`storagePermissionAsked` is saved in the settings). |
 | `Allow access` pressed | `onAllowAccessClicked()` | Sets `permissionRequested`, so the view shows the system dialog. |
-| `Library` pressed | `onLibraryClicked()` | Pauses a playing video, sets `libraryRequested`. |
+| Library icon pressed | `onLibraryClicked()` | Pauses a playing video, sets `libraryRequested`. |
 | Back from the library over a video | `onLibraryClosed()` | Clears `libraryRequested`, resumes the video if it was playing before. |
 | `Browse files` pressed | `onBrowseFilesClicked()` | Sets `pickerRequested`. |
 | Back gesture from a video | `onBackPressed()` | Resets hold, zoom, scrubbing and menus, calls `model.close()`. The library shows because no video is open. |

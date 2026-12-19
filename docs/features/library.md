@@ -14,7 +14,7 @@ A gallery of the videos on the device, grouped by folder, with thumbnails, searc
 - **Sort:** `Newest`, `Oldest`, `Name`, `Longest` or `Largest`, from the menu on the right. It applies to videos, so it shows inside a folder and in search results, not on the folder list.
 - **Next and previous** (in the player) move through the videos of the open video's folder, in the chosen sort order.
 - **Browse files:** opens Android's own file picker, for a video the library does not list.
-- **Library button** (top bar of the player): pauses the video and opens the library over it. The back arrow, or the back gesture, returns to the video, which carries on if it was playing. Choosing the same video again does the same.
+- **Library button** (the four-squares icon in the top bar of the player): pauses the video and opens the library over it. The back arrow, or the back gesture, returns to the video, which carries on if it was playing. Choosing the same video again does the same.
 - **Back gesture from a video:** closes the video and shows the library.
 - **Without permission:** the library explains that it needs access and offers `Allow access`, `Open app settings` and `Browse files instead`. When the permission is granted (in the dialog or in the system settings) the list loads by itself.
 - **Pinned search, scrolling header:** the search box stays at the top. The title and the count row scroll away with the cards. Once they are gone, the search row also shows a back arrow (up to the folders inside a folder, back to the video at the top level when one is open) and, when videos are listed, a sort button.
