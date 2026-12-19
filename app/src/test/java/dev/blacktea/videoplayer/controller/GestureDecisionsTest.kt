@@ -14,6 +14,15 @@ class GestureDecisionsTest {
 
     private fun TestScope.newController() = PlayerController(model, backgroundScope, clock = { 0L })
 
+    /** A tap that goes down at ([x], [y]) and comes up there at [upMs], with the given double tap limits. */
+    private fun PlayerController.tapAt(
+        x: Float,
+        y: Float,
+        upMs: Long,
+        timeoutMs: Long = DOUBLE_TAP_TIMEOUT_MS,
+        slop: Float = DOUBLE_TAP_SLOP,
+    ): Boolean = taps.onPictureTapped(x, y, x, upMs, width, height, timeoutMs, slop)
+
     @Test
     fun `a swipe may not start inside the system gesture strips`() = runTest {
         val controller = newController()
@@ -58,32 +67,52 @@ class GestureDecisionsTest {
     @Test
     fun `two close taps make a double tap and the first one is not`() = runTest {
         val controller = newController()
-        assertFalse(controller.taps.onPictureTapped(1000f, 500f, 1000f, 1_000L, width, height))
-        assertTrue(controller.taps.onPictureTapped(1010f, 505f, 1010f, 1_200L, width, height))
-        
+        assertFalse(controller.tapAt(1000f, 500f, 1_000L))
+        assertTrue(controller.tapAt(1010f, 505f, 1_200L))
+    }
+
+    @Test
+    fun `the double tap limits are the ones the view passes`() = runTest {
+        val controller = newController()
+        // A device with a slower double tap and a larger slop: 400 ms and 150 px apart still pair up.
+        controller.tapAt(1000f, 500f, 1_000L, timeoutMs = 500L, slop = 200f)
+        assertTrue(controller.tapAt(1150f, 500f, 1_400L, timeoutMs = 500L, slop = 200f))
+    }
+
+    @Test
+    fun `a tap in a skip zone waits a little longer than the double tap timeout`() = runTest {
+        val controller = newController()
+        controller.tapAt(1900f, 500f, 1_000L, timeoutMs = 500L)
+        assertTrue(controller.controlsVisible)
+        advanceTimeBy(500)
+        runCurrent()
+        assertTrue("a second tap may still come", controller.controlsVisible)
+        advanceTimeBy(100)
+        runCurrent()
+        assertFalse(controller.controlsVisible)
     }
 
     @Test
     fun `a second tap too late or too far away is a new first tap`() = runTest {
         val controller = newController()
-        assertFalse(controller.taps.onPictureTapped(1000f, 500f, 1000f, 1_000L, width, height))
-        assertFalse(controller.taps.onPictureTapped(1000f, 500f, 1000f, 1_301L, width, height))
-        assertFalse(controller.taps.onPictureTapped(1150f, 500f, 1150f, 1_400L, width, height))
+        assertFalse(controller.tapAt(1000f, 500f, 1_000L))
+        assertFalse(controller.tapAt(1000f, 500f, 1_301L))
+        assertFalse(controller.tapAt(1150f, 500f, 1_400L))
     }
 
     @Test
     fun `a double tap uses up the pair so a third tap starts over`() = runTest {
         val controller = newController()
-        controller.taps.onPictureTapped(1000f, 500f, 1000f, 1_000L, width, height)
-        assertTrue(controller.taps.onPictureTapped(1000f, 500f, 1000f, 1_100L, width, height))
-        assertFalse(controller.taps.onPictureTapped(1000f, 500f, 1000f, 1_200L, width, height))
+        controller.tapAt(1000f, 500f, 1_000L)
+        assertTrue(controller.tapAt(1000f, 500f, 1_100L))
+        assertFalse(controller.tapAt(1000f, 500f, 1_200L))
     }
 
     @Test
     fun `a double tap in a skip zone skips`() = runTest {
         val controller = newController()
-        controller.taps.onPictureTapped(1900f, 500f, 1900f, 1_000L, width, height)
-        assertTrue(controller.taps.onPictureTapped(1900f, 500f, 1900f, 1_100L, width, height))
+        controller.tapAt(1900f, 500f, 1_000L)
+        assertTrue(controller.tapAt(1900f, 500f, 1_100L))
         assertNotNull(controller.taps.skipFlash)
         assertTrue(controller.taps.skipFlash!!.forward)
     }

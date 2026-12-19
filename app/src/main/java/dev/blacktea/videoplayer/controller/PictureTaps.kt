@@ -9,6 +9,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.hypot
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 
 /**
@@ -18,12 +19,11 @@ import kotlin.time.Duration.Companion.milliseconds
  */
 private const val SKIP_ZONE = 1f / 3f
 
-/** A tap in a skip zone waits this long for a second tap before it shows or hides the controls. A little longer than the double tap window. */
-private val DOUBLE_TAP_WAIT = 350.milliseconds
-
-/** Two taps count as a double tap when they come this close together in time and place. */
-private const val DOUBLE_TAP_WINDOW_MS = 300L
-private const val DOUBLE_TAP_MAX_DISTANCE_PX = 100f
+/**
+ * A tap in a skip zone waits for a second tap before it shows or hides the controls: as long as a double tap may
+ * take, and this much more, so a second tap right at the limit still finds it waiting.
+ */
+private val DOUBLE_TAP_WAIT_MARGIN = 50.milliseconds
 
 /** How long the "skipped" label stays on screen. */
 private val SKIP_FLASH_TIME = 700.milliseconds
@@ -64,9 +64,9 @@ class PictureTaps internal constructor(
 
     /**
      * A tap at [x] on the picture, which is [width] pixels wide. It shows or hides the controls. In the skip zones the
-     * tap waits a moment first, because it may be the start of a double tap, which skips and must not touch the controls.
+     * tap waits for [wait] first, because it may be the start of a double tap, which skips and must not touch the controls.
      */
-    private fun onSurfaceTapped(x: Float, width: Float) {
+    private fun onSurfaceTapped(x: Float, width: Float, wait: Duration) {
         interacted()
         if (!inSkipZone(x, width)) {
             controlsBeforeTap = controlsVisible()
@@ -77,7 +77,7 @@ class PictureTaps internal constructor(
         // An older tap that still waits is not part of this pair: it goes first.
         pendingTap?.let { it.cancel(); toggleControls() }
         pendingTap = scope.launch {
-            delay(DOUBLE_TAP_WAIT)
+            delay(wait)
             pendingTap = null
             toggleControls()
         }
@@ -85,14 +85,26 @@ class PictureTaps internal constructor(
 
     /**
      * A finger went down at ([downX], [downY]) and came up at [upX] at [upTimeMs]; the picture is [width] by [height] pixels.
-     * A second tap close to the first in time and place is a double tap, otherwise it is a tap.
+     * A second tap that comes up within [doubleTapTimeoutMs] of the first and goes down within [doubleTapSlop] pixels
+     * of it is a double tap, otherwise it is a tap. The view passes the system's values for both, so a double tap
+     * feels as it does everywhere else on the device.
      * Returns true for a double tap, which the view then does not pass on as a tap to anything else.
      */
-    fun onPictureTapped(downX: Float, downY: Float, upX: Float, upTimeMs: Long, width: Float, height: Float): Boolean {
+    fun onPictureTapped(
+        downX: Float,
+        downY: Float,
+        upX: Float,
+        upTimeMs: Long,
+        width: Float,
+        height: Float,
+        doubleTapTimeoutMs: Long,
+        doubleTapSlop: Float,
+    ): Boolean {
+        val timeout = doubleTapTimeoutMs.milliseconds
         val lastUp = lastTapUpMs
         val isSecondTap = lastUp != null &&
-            upTimeMs - lastUp <= DOUBLE_TAP_WINDOW_MS &&
-            hypot(downX - lastTapDownX, downY - lastTapDownY) <= DOUBLE_TAP_MAX_DISTANCE_PX
+            (upTimeMs - lastUp).milliseconds <= timeout &&
+            hypot(downX - lastTapDownX, downY - lastTapDownY) <= doubleTapSlop
         if (isSecondTap) {
             lastTapUpMs = null
             onDoubleTapped(upX, width, height)
@@ -100,7 +112,7 @@ class PictureTaps internal constructor(
             lastTapUpMs = upTimeMs
             lastTapDownX = downX
             lastTapDownY = downY
-            onSurfaceTapped(upX, width)
+            onSurfaceTapped(upX, width, wait = timeout + DOUBLE_TAP_WAIT_MARGIN)
         }
         return isSecondTap
     }

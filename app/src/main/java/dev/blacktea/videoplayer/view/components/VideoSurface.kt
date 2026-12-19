@@ -9,6 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.media3.common.Player
@@ -21,7 +22,16 @@ import dev.blacktea.videoplayer.controller.SwipeVerdict
 @Composable
 fun VideoSurface(
     player: Player,
-    onTap: (downX: Float, downY: Float, upX: Float, upTimeMs: Long, width: Float, height: Float) -> Boolean,
+    onTap: (
+        downX: Float,
+        downY: Float,
+        upX: Float,
+        upTimeMs: Long,
+        width: Float,
+        height: Float,
+        doubleTapTimeoutMs: Long,
+        doubleTapSlop: Float,
+    ) -> Boolean,
     canStartHold: (downX: Float, width: Float) -> Boolean,
     onHoldStart: () -> Unit,
     onHoldDrag: (rightFraction: Float) -> Unit,
@@ -40,6 +50,9 @@ fun VideoSurface(
     // The strips at the screen edges that the system keeps for its back gesture.
     val gestureInsets = WindowInsets.systemGestures
     val layoutDirection = LocalLayoutDirection.current
+    // How far apart two taps may go down and still be a double tap. Compose's own configuration does not carry it.
+    val context = LocalContext.current
+    val doubleTapSlop = remember(context) { android.view.ViewConfiguration.get(context).scaledDoubleTapSlop.toFloat() }
     Box(modifier = modifier.fillMaxSize()) {
         AndroidView(
             modifier = Modifier.fillMaxSize(),
@@ -69,14 +82,16 @@ fun VideoSurface(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                // Reports each tap; the controller tells a tap from a double tap. A double tap is consumed, so nothing else sees its second tap.
-                .pointerInput(Unit) {
+                // Reports each tap, with the system's double tap limits; the controller tells a tap from a double tap.
+                // A double tap is consumed, so nothing else sees its second tap.
+                .pointerInput(doubleTapSlop) {
                     awaitEachGesture {
                         val down = awaitFirstDown(requireUnconsumed = false)
                         val up = waitForUpOrCancellation() ?: return@awaitEachGesture
                         val isDoubleTap = onTap(
                             down.position.x, down.position.y, up.position.x, up.uptimeMillis,
                             size.width.toFloat(), size.height.toFloat(),
+                            viewConfiguration.doubleTapTimeoutMillis, doubleTapSlop,
                         )
                         if (isDoubleTap) up.consume()
                     }

@@ -48,7 +48,7 @@ Applying the transform with a Compose `graphicsLayer` did not work: after zoomin
 
 ## Gesture detection
 
-Three detectors in `VideoSurface` work together, in this order: a non-consuming double-tap detector, `detectTransformGestures` for pinch and drag, and the hold gesture. The double-tap detector watches taps without consuming them, so a single tap still toggles the controls. Two taps within 300 ms and 100 px count as a double tap. The tap that starts a double tap also toggles the controls, and so does the second one, so the controls end up as they were.
+Three detectors in `VideoSurface` work together, in this order: a non-consuming double-tap detector, `detectTransformGestures` for pinch and drag, and the hold gesture. The double-tap detector watches taps without consuming them, so a single tap still toggles the controls. Two taps count as a double tap within the system's double tap timeout (300 ms by default, measured between the two releases) and double tap slop (the distance between the two touches, 100 dp by default). `VideoSurface` reads both from the platform and passes them with each tap, so the controller follows what the device is set to. A tap in a skip zone waits the timeout plus 50 ms for a second tap. The tap that starts a double tap also toggles the controls, and so does the second one, so the controls end up as they were.
 
 See [View](../architecture/view.md) for why the order matters.
 

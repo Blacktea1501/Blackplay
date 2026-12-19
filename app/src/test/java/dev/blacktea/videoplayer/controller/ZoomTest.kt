@@ -119,9 +119,9 @@ class ZoomTest {
         assertFalse(controller.controlsVisible)
         // A double tap on the right: the first tap waits, so the controls do not flash up.
         val x = width * 0.9f
-        controller.taps.onPictureTapped(x, height / 2, x, 1_000L, width, height)
+        controller.taps.onPictureTapped(x, height / 2, x, 1_000L, width, height, DOUBLE_TAP_TIMEOUT_MS, DOUBLE_TAP_SLOP)
         assertFalse(controller.controlsVisible)
-        assertTrue(controller.taps.onPictureTapped(x, height / 2, x, 1_100L, width, height))
+        assertTrue(controller.taps.onPictureTapped(x, height / 2, x, 1_100L, width, height, DOUBLE_TAP_TIMEOUT_MS, DOUBLE_TAP_SLOP))
         advanceTimeBy(1_000)
         assertFalse(controller.controlsVisible)
         assertEquals(1, model.skips.size)
@@ -131,9 +131,9 @@ class ZoomTest {
     fun `shown controls never hide when a double tap skips`() = runTest {
         val controller = newController()
         val x = width * 0.1f
-        controller.taps.onPictureTapped(x, height / 2, x, 1_000L, width, height)
+        controller.taps.onPictureTapped(x, height / 2, x, 1_000L, width, height, DOUBLE_TAP_TIMEOUT_MS, DOUBLE_TAP_SLOP)
         assertTrue(controller.controlsVisible)
-        assertTrue(controller.taps.onPictureTapped(x, height / 2, x, 1_100L, width, height))
+        assertTrue(controller.taps.onPictureTapped(x, height / 2, x, 1_100L, width, height, DOUBLE_TAP_TIMEOUT_MS, DOUBLE_TAP_SLOP))
         advanceTimeBy(1_000)
         assertTrue(controller.controlsVisible)
     }
