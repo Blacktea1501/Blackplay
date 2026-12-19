@@ -53,11 +53,12 @@ fun LibraryScreen(
     onOpenAppSettings: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val selection = controller.selection
     // Back from a folder goes up to the folders. Registered here, so it wins over the player's back handlers.
     BackHandler(enabled = controller.folder != null, onBack = controller::onFolderClosed)
     // Back while videos are picked only cancels the picking. Registered last, so it wins over the folder one.
-    BackHandler(enabled = controller.selecting, onBack = controller::onSelectionCleared)
-    ChangeRequestEffects(controller)
+    BackHandler(enabled = selection.selecting, onBack = selection::onCancelled)
+    ChangeRequestEffects(selection)
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -66,28 +67,28 @@ fun LibraryScreen(
             .displayCutoutPadding()
             .imePadding(),
     ) {
-        if (controller.selecting) {
+        if (selection.selecting) {
             SelectionBar(
-                countText = stringResource(R.string.selected_count, controller.selectedIds.size),
-                allSelected = controller.allSelected,
-                onClose = controller::onSelectionCleared,
-                onSelectAll = controller::onSelectAllClicked,
-                onShare = controller::onShareClicked,
-                onMove = controller::onMoveClicked,
-                onDelete = controller::onDeleteClicked,
+                countText = stringResource(R.string.selected_count, selection.selectedIds.size),
+                allSelected = selection.allSelected,
+                onClose = selection::onCancelled,
+                onSelectAll = selection::onSelectAllClicked,
+                onShare = selection::onShareClicked,
+                onMove = selection::onMoveClicked,
+                onDelete = selection::onDeleteClicked,
             )
         } else {
             SearchBar(controller = controller, onBack = if (controller.folder != null) controller::onFolderClosed else onClose)
         }
-        if (controller.moveDialogVisible) {
-            val destinations = controller.moveDestinations
+        if (selection.moveDialogVisible) {
+            val destinations = selection.moveDestinations
             MoveFolderDialog(
-                folders = destinations.map { FolderOption(it.label, destinationText(controller.destinationDetails(it))) },
-                nameState = controller.newFolderState,
-                canCreate = controller.canCreateFolder,
-                onFolderChosen = { controller.onMoveDestinationChosen(destinations[it]) },
-                onCreate = controller::onNewFolderConfirmed,
-                onDismiss = controller::onMoveDialogDismissed,
+                folders = destinations.map { FolderOption(it.label, destinationText(selection.destinationDetails(it))) },
+                nameState = selection.newFolderState,
+                canCreate = selection.canCreateFolder,
+                onFolderChosen = { selection.onMoveDestinationChosen(destinations[it]) },
+                onCreate = selection::onNewFolderConfirmed,
+                onDismiss = selection::onMoveDialogDismissed,
             )
         }
         val header: @Composable () -> Unit = { LibraryHeader(controller = controller, onClose = onClose, onBrowseFiles = onBrowseFiles) }
@@ -138,7 +139,7 @@ fun LibraryScreen(
                 }
                 // A new grid for each level. It opens where the controller remembers it was left.
                 else -> key(controller.folder, controller.searching) {
-                    LibraryGrid(controller = controller, scrollKey = controller.scrollKey, header = header, dragSelectVideos = !controller.showingFolders && controller.canSelect) {
+                    LibraryGrid(controller = controller, scrollKey = controller.scrollKey, header = header, dragSelectVideos = !controller.showingFolders && selection.canSelect) {
                         if (controller.showingFolders) {
                             items(controller.matchingFolders, key = { "folder:${it.name}" }) { folder ->
                                 val pinned = controller.isPinned(folder.name)
@@ -169,8 +170,8 @@ fun LibraryScreen(
                                     details = formatVideoDetails(video.width, video.height, video.sizeBytes),
                                     loadThumbnail = { controller.thumbnailFor(video) },
                                     onClick = { controller.onVideoClicked(video) },
-                                    selecting = controller.selecting,
-                                    selected = video.id in controller.selectedIds,
+                                    selecting = selection.selecting,
+                                    selected = video.id in selection.selectedIds,
                                     favorite = controller.isFavorite(video.id),
                                     onFavoriteClick = { controller.onFavoriteToggled(video.id) },
                                 )
@@ -188,25 +189,25 @@ fun LibraryScreen(
  * controller the answer, and shows the controller's notes as toasts. The controller decides everything else.
  */
 @Composable
-private fun ChangeRequestEffects(controller: LibraryController) {
+private fun ChangeRequestEffects(selection: LibrarySelection) {
     val context = LocalContext.current
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
-        controller.onRequestResult(result.resultCode == Activity.RESULT_OK)
+        selection.onRequestResult(result.resultCode == Activity.RESULT_OK)
     }
-    LaunchedEffect(controller.request) {
-        if (controller.request == null) return@LaunchedEffect
-        val sender = controller.requestSender()
-        if (sender != null) launcher.launch(IntentSenderRequest.Builder(sender).build()) else controller.onRequestResult(false)
+    LaunchedEffect(selection.request) {
+        if (selection.request == null) return@LaunchedEffect
+        val sender = selection.requestSender()
+        if (sender != null) launcher.launch(IntentSenderRequest.Builder(sender).build()) else selection.onRequestResult(false)
     }
-    LaunchedEffect(controller.shareRequest) {
-        val videos = controller.shareRequest ?: return@LaunchedEffect
+    LaunchedEffect(selection.shareRequest) {
+        val videos = selection.shareRequest ?: return@LaunchedEffect
         context.shareVideos(videos.map { it.uri })
-        controller.onShareLaunched()
+        selection.onShareLaunched()
     }
-    LaunchedEffect(controller.message) {
-        controller.message?.let {
+    LaunchedEffect(selection.message) {
+        selection.message?.let {
             Toast.makeText(context, context.textOf(it), Toast.LENGTH_LONG).show()
-            controller.onMessageShown()
+            selection.onMessageShown()
         }
     }
 }
@@ -388,7 +389,7 @@ private fun LibraryGrid(
         contentPadding = PaddingValues(start = GRID_SIDE_PADDING, end = GRID_SIDE_PADDING, top = 0.dp, bottom = 16.dp + navigationBarHeight),
         horizontalArrangement = Arrangement.spacedBy(14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
-        modifier = Modifier.fillMaxSize().dragSelect(gridState, enabled = dragSelectVideos) { key -> (key as? Long)?.let(controller::onVideoHeld) },
+        modifier = Modifier.fillMaxSize().dragSelect(gridState, enabled = dragSelectVideos) { key -> (key as? Long)?.let(controller.selection::onVideoHeld) },
     ) {
         // Item 0, as the controller expects. It spans every column and ignores the grid's side padding.
         item(key = HEADER_KEY, span = { GridItemSpan(maxLineSpan) }) {

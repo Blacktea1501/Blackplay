@@ -155,7 +155,7 @@ class VideoNavigationTest {
         controller.doubleTap(500f, 1000f, 2000f)
         controller.onLibraryClicked()
         controller.onNextClicked()
-        assertEquals(1f, controller.zoom)
+        assertEquals(1f, controller.zoom.scale)
         assertFalse(controller.libraryRequested)
     }
 }

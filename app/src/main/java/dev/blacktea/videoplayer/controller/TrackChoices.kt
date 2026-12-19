@@ -7,9 +7,9 @@ import dev.blacktea.videoplayer.model.TrackOption
 
 /**
  * The audio and subtitle menu: which choices it lists, picking a track, and loading a subtitle file.
- * [PlayerController] creates it and passes the calls on.
+ * Reached as `controller.tracks`.
  */
-class TrackChoices(
+class TrackChoices internal constructor(
     private val model: PlayerModel,
     private val interacted: () -> Unit,
 ) {
@@ -85,8 +85,8 @@ class TrackChoices(
         fileRejected = false
     }
 
-    /** Closes the menu without a choice. */
-    fun close() {
+    /** Closes the menu without a choice, for when the video closes or the app shrinks to a floating window. */
+    internal fun close() {
         menuVisible = false
     }
 }

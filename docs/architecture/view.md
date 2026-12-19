@@ -70,7 +70,7 @@ The controller holds no text. It reports what happened, such as `LibraryNote.Mov
 
 An earlier version used `detectTapGestures` for the double tap. It consumed every tap, so single taps stopped working. See [Known issues](../reference/known-issues.md).
 
-The layer only reports raw touches. The controller makes the decisions, so the unit tests cover them: whether two taps are a double tap (`onPictureTapped`), where a hold may start (`canStartHold`), where a swipe seek may start, which excludes the system gesture strips at the screen edges (`canStartSwipeSeek`), and whether a drag is a seek or something else (`swipeVerdict`).
+The layer only reports raw touches. The controller makes the decisions, so the unit tests cover them: whether two taps are a double tap (`taps.onPictureTapped`), where a hold may start (`hold.canStart`), where a swipe seek may start, which excludes the system gesture strips at the screen edges (`scrubber.canStartSwipeSeek`), and whether a drag is a seek or something else (`scrubber.swipeVerdict`).
 
 How the gestures behave is described in [Zoom](../features/zoom.md) and [Speed and the hold gesture](../features/speed-and-hold-gesture.md).
 

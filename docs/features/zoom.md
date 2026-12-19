@@ -17,7 +17,7 @@ Opening a different video resets the zoom.
 
 ## State
 
-All in [PlayerController.kt](../../app/src/main/java/dev/blacktea/videoplayer/controller/PlayerController.kt): `zoom` (1 to 8), `panX` and `panY` (pixels from the center). The view reads them and applies them.
+All in [ZoomState.kt](../../app/src/main/java/dev/blacktea/videoplayer/controller/ZoomState.kt), reached as `controller.zoom`: `scale` (1 to 8), `panX` and `panY` (pixels from the center). The view reads them and applies them.
 
 ## The math
 
@@ -32,7 +32,7 @@ The pan is then limited to `±(zoom - 1) * size / 2` in each direction, so the p
 
 ### Fill zoom
 
-A double tap in the middle third of the picture zooms (`ZoomState.onDoubleTapped(width, height)`, reached through `onPictureTapped`, which tells the double tap apart). It needs the video's shape. It asks `model.videoAspectRatio` and compares it with the view's aspect ratio:
+A double tap in the middle third of the picture zooms (`ZoomState.onDoubleTapped(width, height)`, reached through `taps.onPictureTapped`, which tells the double tap apart). It needs the video's shape. It asks `model.videoAspectRatio` and compares it with the view's aspect ratio:
 
 ```
 fillZoom = max(videoAspect / viewAspect, viewAspect / videoAspect)
@@ -55,7 +55,7 @@ See [View](../architecture/view.md) for why the order matters.
 ## Code
 
 - View: [VideoSurface.kt](../../app/src/main/java/dev/blacktea/videoplayer/view/components/VideoSurface.kt)
-- Controller: `onZoomGesture`, `onPictureTapped` (a double tap in the middle third), `ZoomState.apply`, `ZoomState.reset`
+- Controller: `zoom.onGesture`, `taps.onPictureTapped` (a double tap in the middle third), `ZoomState.apply`, `ZoomState.reset`
 - Model: `videoAspectRatio` in [ExoPlayerModel.kt](../../app/src/main/java/dev/blacktea/videoplayer/model/ExoPlayerModel.kt)
 - Tests: `ZoomTest` (limits, fixed point, edge limits, fill on portrait and landscape screens)
 

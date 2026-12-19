@@ -33,9 +33,10 @@ class SkipFlash(val forward: Boolean, val seconds: Int)
 
 /**
  * What a tap or double tap on the picture does: a tap shows or hides the controls, a double tap skips or zooms.
- * The state it changes belongs to the controller, so it works through [controlsVisible], [skip] and [zoomToggle].
+ * Reached as `controller.taps`. The state it changes belongs to the controller, so it works through
+ * [controlsVisible], [skip] and [zoomToggle].
  */
-internal class PictureTaps(
+class PictureTaps internal constructor(
     private val model: PlayerModel,
     private val scope: CoroutineScope,
     private val interacted: () -> Unit,

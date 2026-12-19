@@ -37,7 +37,7 @@ class PictureInPictureTest {
     @Test
     fun `dragging the seek bar may not`() = runTest {
         val controller = newController()
-        controller.onScrubStarted()
+        controller.scrubber.onScrubStarted()
         assertFalse(controller.canEnterPictureInPicture)
     }
 
@@ -65,13 +65,13 @@ class PictureInPictureTest {
     @Test
     fun `entering the window hides the controls and the zoom`() = runTest {
         val controller = newController()
-        controller.onZoomGesture(0f, 0f, 0f, 0f, 2f, 1000f, 500f)
+        controller.zoom.onGesture(0f, 0f, 0f, 0f, 2f, 1000f, 500f)
         controller.onSpeedButtonClicked()
         controller.onPictureInPictureModeChanged(true)
         assertTrue(controller.pictureInPictureActive)
         assertFalse(controller.controlsVisible)
         assertFalse(controller.speedMenuVisible)
-        assertEquals(1f, controller.zoom, 0f)
+        assertEquals(1f, controller.zoom.scale, 0f)
     }
 
     @Test

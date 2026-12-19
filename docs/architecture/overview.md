@@ -43,7 +43,7 @@ A fourth package, `util/`, holds small pure helpers (time, speed and video infor
 
 1. The user acts on a component, for example a drag on the seek bar.
 2. The component calls a callback it was given. Components never import the model or controller.
-3. The callback is a controller function such as `onScrubChanged`. The controller updates the model (`seekTo`) or its own state.
+3. The callback is a controller function such as `scrubber.onScrubChanged`. The controller updates the model (`seekTo`) or its own state.
 4. Both expose Compose state (`mutableStateOf`). Compose notices the read values changed and redraws the screens that read them.
 
 Nothing is pushed to the view. The view reads, and Compose does the rest.

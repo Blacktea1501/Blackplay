@@ -28,16 +28,19 @@ enum class SwipeVerdict {
 
 /**
  * Moving through the video by hand: dragging the seek bar and swiping across the picture. Both pause the video
- * and make the picture follow the finger. [isZoomedIn] is asked when a swipe could start, and [interacted] restarts
- * the controls' auto-hide countdown.
+ * and make the picture follow the finger. Reached as `controller.scrubber`. [isZoomedIn] is asked when a swipe
+ * could start, and [interacted] restarts the controls' auto-hide countdown.
  */
-internal class Scrubber(
+class Scrubber internal constructor(
     private val model: PlayerModel,
     private val isZoomedIn: () -> Boolean,
     private val interacted: () -> Unit,
 ) {
+    /** True while the seek bar or a swipe on the picture is being dragged. */
     var scrubbing by mutableStateOf(false)
         private set
+
+    /** Where the drag is, as a share of the video's length. */
     var scrubFraction by mutableFloatStateOf(0f)
         private set
 
@@ -112,7 +115,7 @@ internal class Scrubber(
     }
 
     /** Drops a drag in progress without seeking, for when the video closes. */
-    fun cancel() {
+    internal fun cancel() {
         scrubbing = false
         swipeSeekDeltaMs = null
         wasPlayingBeforeScrub = false

@@ -1,6 +1,5 @@
 package dev.blacktea.videoplayer.controller
 
-import android.content.IntentSender
 import android.graphics.Bitmap
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
@@ -129,7 +128,8 @@ class LibraryController(
         matching.sortedWith(comparatorFor(sort))
     }
 
-    private val selection = LibrarySelection(
+    /** Picking videos, and moving, sharing and deleting the picked ones. */
+    val selection = LibrarySelection(
         library = library,
         scope = scope,
         allVideos = { allVideos },
@@ -139,21 +139,6 @@ class LibraryController(
         onTrashed = { onVideosTrashed(it) },
     )
     private val scrollMemory = ScrollMemory()
-
-    // Picking videos, and moving, sharing and deleting the picked ones: see LibrarySelection.
-    val selectedIds: Set<Long> get() = selection.selectedIds
-    val selecting: Boolean get() = selection.selecting
-    val allSelected: Boolean get() = selection.allSelected
-    val canSelect: Boolean get() = selection.canSelect
-    val selectedVideos: List<VideoItem> get() = selection.selectedVideos
-    val moveDialogVisible: Boolean get() = selection.moveDialogVisible
-    val newFolderState: TextFieldState get() = selection.newFolderState
-    val request: LibraryRequest? get() = selection.request
-    val shareRequest: List<VideoItem>? get() = selection.shareRequest
-    val message: LibraryNote? get() = selection.message
-    val moveDestinations: List<FolderItem> get() = selection.moveDestinations
-    val newFolderName: String get() = selection.newFolderName
-    val canCreateFolder: Boolean get() = selection.canCreateFolder
 
     /** Told which videos went to the trash, so the player can close one that was open. */
     var onVideosTrashed: (Set<Long>) -> Unit = {}
@@ -222,22 +207,8 @@ class LibraryController(
 
     /** A video card was tapped: while videos are picked it is picked or unpicked, otherwise it plays. */
     fun onVideoClicked(video: VideoItem) {
-        if (selection.onVideoClicked(video)) onVideoChosen(video)
+        if (!selection.togglePicked(video)) onVideoChosen(video)
     }
-    fun onVideoHeld(videoId: Long) = selection.onVideoHeld(videoId)
-    fun onSelectAllClicked() = selection.onSelectAllClicked()
-    fun onSelectionCleared() = selection.clear()
-    fun destinationDetails(folder: FolderItem): DestinationDetails = selection.destinationDetails(folder)
-    fun onMoveClicked() = selection.onMoveClicked()
-    fun onMoveDialogDismissed() = selection.onMoveDialogDismissed()
-    fun onMoveDestinationChosen(folder: FolderItem) = selection.onMoveDestinationChosen(folder)
-    fun onNewFolderConfirmed() = selection.onNewFolderConfirmed()
-    fun onShareClicked() = selection.onShareClicked()
-    fun onShareLaunched() = selection.onShareLaunched()
-    fun onDeleteClicked() = selection.onDeleteClicked()
-    fun requestSender(): IntentSender? = selection.requestSender()
-    fun onRequestResult(granted: Boolean) = selection.onRequestResult(granted)
-    fun onMessageShown() = selection.onMessageShown()
 
     /**
      * The videos Next and Previous move through for the open video [videoId]: the videos of its folder,

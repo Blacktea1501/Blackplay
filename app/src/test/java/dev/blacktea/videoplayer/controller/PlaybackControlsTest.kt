@@ -51,39 +51,39 @@ class PlaybackControlsTest {
     fun `the seek bar shows the drag position while dragging`() = runTest {
         model.positionMs = 10_000
         val controller = newController()
-        assertEquals(10_000L, controller.displayedPositionMs)
-        controller.onScrubStarted()
-        controller.onScrubChanged(0.5f)
-        assertEquals(50_000L, controller.displayedPositionMs)
+        assertEquals(10_000L, controller.scrubber.displayedPositionMs)
+        controller.scrubber.onScrubStarted()
+        controller.scrubber.onScrubChanged(0.5f)
+        assertEquals(50_000L, controller.scrubber.displayedPositionMs)
     }
 
     @Test
     fun `the picture follows the finger while dragging`() = runTest {
         val controller = newController()
-        controller.onScrubStarted()
-        controller.onScrubChanged(0.25f)
-        controller.onScrubChanged(0.75f)
+        controller.scrubber.onScrubStarted()
+        controller.scrubber.onScrubChanged(0.25f)
+        controller.scrubber.onScrubChanged(0.75f)
         assertEquals(listOf(25_000L, 75_000L), model.seeks)
     }
 
     @Test
     fun `dragging uses scrubbing mode and letting go seeks exactly`() = runTest {
         val controller = newController()
-        controller.onScrubStarted()
-        controller.onScrubChanged(0.5f)
-        controller.onScrubFinished()
+        controller.scrubber.onScrubStarted()
+        controller.scrubber.onScrubChanged(0.5f)
+        controller.scrubber.onScrubFinished()
         assertEquals(listOf(true, false), model.scrubbingModeChanges)
         assertEquals(listOf(50_000L, 50_000L), model.seeks)
-        assertFalse(controller.scrubbing)
+        assertFalse(controller.scrubber.scrubbing)
     }
 
     @Test
     fun `a playing video pauses while dragging and carries on after`() = runTest {
         val controller = newController()
         model.isPlaying = true
-        controller.onScrubStarted()
+        controller.scrubber.onScrubStarted()
         assertFalse(model.isPlaying)
-        controller.onScrubFinished()
+        controller.scrubber.onScrubFinished()
         assertTrue(model.isPlaying)
     }
 
@@ -91,8 +91,8 @@ class PlaybackControlsTest {
     fun `a paused video stays paused after dragging`() = runTest {
         val controller = newController()
         model.isPlaying = false
-        controller.onScrubStarted()
-        controller.onScrubFinished()
+        controller.scrubber.onScrubStarted()
+        controller.scrubber.onScrubFinished()
         assertFalse(model.isPlaying)
         assertEquals(0, model.plays)
     }
@@ -101,10 +101,10 @@ class PlaybackControlsTest {
     fun `a video dragged to its end does not restart`() = runTest {
         val controller = newController()
         model.isPlaying = true
-        controller.onScrubStarted()
-        controller.onScrubChanged(1f)
+        controller.scrubber.onScrubStarted()
+        controller.scrubber.onScrubChanged(1f)
         model.hasEnded = true
-        controller.onScrubFinished()
+        controller.scrubber.onScrubFinished()
         assertFalse(model.isPlaying)
     }
 

@@ -22,10 +22,10 @@ private val ILLEGAL_NAME_CHARACTERS = Regex("[\\\\/:*?\"<>|\\p{Cntrl}]")
 
 /**
  * Picking videos in the library, and what can be done with the picked ones: move, share and delete.
- * What the library shows is asked for through [allVideos], [listedVideos] and [folders], and [refresh] reads
- * the list again after a change. [onTrashed] is told which videos went to the trash.
+ * Reached as `controller.selection`. What the library shows is asked for through [allVideos], [listedVideos]
+ * and [folders], and [refresh] reads the list again after a change. [onTrashed] is told which videos went to the trash.
  */
-internal class LibrarySelection(
+class LibrarySelection internal constructor(
     private val library: VideoLibrary,
     private val scope: CoroutineScope,
     private val allVideos: () -> List<VideoItem>,
@@ -69,24 +69,27 @@ internal class LibrarySelection(
     var message by mutableStateOf<LibraryNote?>(null)
         private set
 
-    /** Ends picking. */
-    fun clear() {
+    /** The selection bar's close button, or Back while picking: picking ends. */
+    fun onCancelled() = clear()
+
+    /** Ends picking, for when another folder opens. */
+    internal fun clear() {
         selectedIds = emptySet()
     }
 
     /** Drops picked videos that are no longer in the library, [present] being the ids of those that are. */
-    fun keepOnly(present: Set<Long>) {
+    internal fun keepOnly(present: Set<Long>) {
         if (!present.containsAll(selectedIds)) selectedIds = selectedIds.filterTo(HashSet()) { it in present }
     }
 
     /**
-     * A video card was tapped. While videos are being picked this adds or removes the video and
-     * returns false; otherwise it returns true, meaning the view should play the video.
+     * A video card was tapped. While videos are being picked this adds or removes the video and returns true.
+     * Otherwise it returns false, and the tap plays the video: see [LibraryController.onVideoClicked].
      */
-    fun onVideoClicked(video: VideoItem): Boolean {
-        if (!selecting) return true
+    internal fun togglePicked(video: VideoItem): Boolean {
+        if (!selecting) return false
         toggleSelected(video.id)
-        return false
+        return true
     }
 
     /**

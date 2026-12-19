@@ -14,23 +14,23 @@ class ZoomTest {
     private fun TestScope.newController() = PlayerController(model, backgroundScope, clock = { 0L })
 
     private fun PlayerController.pinch(zoomChange: Float, x: Float = width / 2, y: Float = height / 2) =
-        onZoomGesture(x, y, 0f, 0f, zoomChange, width, height)
+        zoom.onGesture(x, y, 0f, 0f, zoomChange, width, height)
 
     @Test
     fun `starts unzoomed`() = runTest {
         val controller = newController()
-        assertEquals(1f, controller.zoom)
-        assertEquals(0f, controller.panX)
-        assertEquals(0f, controller.panY)
+        assertEquals(1f, controller.zoom.scale)
+        assertEquals(0f, controller.zoom.panX)
+        assertEquals(0f, controller.zoom.panY)
     }
 
     @Test
     fun `pinching at the center zooms without moving the picture`() = runTest {
         val controller = newController()
         controller.pinch(2f)
-        assertEquals(2f, controller.zoom, 0.001f)
-        assertEquals(0f, controller.panX, 0.001f)
-        assertEquals(0f, controller.panY, 0.001f)
+        assertEquals(2f, controller.zoom.scale, 0.001f)
+        assertEquals(0f, controller.zoom.panX, 0.001f)
+        assertEquals(0f, controller.zoom.panY, 0.001f)
     }
 
     @Test
@@ -38,8 +38,8 @@ class ZoomTest {
         val controller = newController()
         controller.pinch(2f, x = 270f, y = 600f)
         // A point at p moves to center + zoom * (p - center) + pan, so p = 270,600 must map to itself.
-        val screenX = width / 2 + controller.zoom * (270f - width / 2) + controller.panX
-        val screenY = height / 2 + controller.zoom * (600f - height / 2) + controller.panY
+        val screenX = width / 2 + controller.zoom.scale * (270f - width / 2) + controller.zoom.panX
+        val screenY = height / 2 + controller.zoom.scale * (600f - height / 2) + controller.zoom.panY
         assertEquals(270f, screenX, 0.01f)
         assertEquals(600f, screenY, 0.01f)
     }
@@ -48,9 +48,9 @@ class ZoomTest {
     fun `zoom is limited to between 1x and 8x`() = runTest {
         val controller = newController()
         controller.pinch(100f)
-        assertEquals(8f, controller.zoom, 0.001f)
+        assertEquals(8f, controller.zoom.scale, 0.001f)
         controller.pinch(0.001f)
-        assertEquals(1f, controller.zoom, 0.001f)
+        assertEquals(1f, controller.zoom.scale, 0.001f)
     }
 
     @Test
@@ -58,27 +58,27 @@ class ZoomTest {
         val controller = newController()
         controller.pinch(3f, x = 100f, y = 200f)
         controller.pinch(0.1f, x = 100f, y = 200f)
-        assertEquals(1f, controller.zoom, 0.001f)
-        assertEquals(0f, controller.panX, 0.001f)
-        assertEquals(0f, controller.panY, 0.001f)
+        assertEquals(1f, controller.zoom.scale, 0.001f)
+        assertEquals(0f, controller.zoom.panX, 0.001f)
+        assertEquals(0f, controller.zoom.panY, 0.001f)
     }
 
     @Test
     fun `dragging cannot move the picture past its edges`() = runTest {
         val controller = newController()
         controller.pinch(2f)
-        controller.onZoomGesture(width / 2, height / 2, 5_000f, -5_000f, 1f, width, height)
+        controller.zoom.onGesture(width / 2, height / 2, 5_000f, -5_000f, 1f, width, height)
         // At 2x the picture is one extra half-screen wider and taller on each side.
-        assertEquals(width / 2, controller.panX, 0.001f)
-        assertEquals(-height / 2, controller.panY, 0.001f)
+        assertEquals(width / 2, controller.zoom.panX, 0.001f)
+        assertEquals(-height / 2, controller.zoom.panY, 0.001f)
     }
 
     @Test
     fun `dragging does nothing when not zoomed in`() = runTest {
         val controller = newController()
-        controller.onZoomGesture(width / 2, height / 2, 300f, 300f, 1f, width, height)
-        assertEquals(0f, controller.panX, 0.001f)
-        assertEquals(0f, controller.panY, 0.001f)
+        controller.zoom.onGesture(width / 2, height / 2, 300f, 300f, 1f, width, height)
+        assertEquals(0f, controller.zoom.panX, 0.001f)
+        assertEquals(0f, controller.zoom.panY, 0.001f)
     }
 
     @Test
@@ -88,7 +88,7 @@ class ZoomTest {
         val controller = newController()
         controller.doubleTap(width * 0.9f, width, height)
         assertEquals(listOf(15_000L), model.skips)
-        assertEquals(1f, controller.zoom, 0.001f)
+        assertEquals(1f, controller.zoom.scale, 0.001f)
     }
 
     @Test
@@ -105,9 +105,9 @@ class ZoomTest {
         val controller = newController()
         controller.doubleTap(width / 2, width, height)
         assertTrue(model.skips.isEmpty())
-        assertTrue(controller.zoom > 1f)
+        assertTrue(controller.zoom.scale > 1f)
         controller.doubleTap(width / 2, width, height)
-        assertEquals(1f, controller.zoom, 0.001f)
+        assertEquals(1f, controller.zoom.scale, 0.001f)
     }
 
     @Test
@@ -117,9 +117,9 @@ class ZoomTest {
         assertFalse(controller.controlsVisible)
         // A double tap on the right: the first tap waits, so the controls do not flash up.
         val x = width * 0.9f
-        controller.onPictureTapped(x, height / 2, x, 1_000L, width, height)
+        controller.taps.onPictureTapped(x, height / 2, x, 1_000L, width, height)
         assertFalse(controller.controlsVisible)
-        assertTrue(controller.onPictureTapped(x, height / 2, x, 1_100L, width, height))
+        assertTrue(controller.taps.onPictureTapped(x, height / 2, x, 1_100L, width, height))
         advanceTimeBy(1_000)
         assertFalse(controller.controlsVisible)
         assertEquals(1, model.skips.size)
@@ -129,9 +129,9 @@ class ZoomTest {
     fun `shown controls never hide when a double tap skips`() = runTest {
         val controller = newController()
         val x = width * 0.1f
-        controller.onPictureTapped(x, height / 2, x, 1_000L, width, height)
+        controller.taps.onPictureTapped(x, height / 2, x, 1_000L, width, height)
         assertTrue(controller.controlsVisible)
-        assertTrue(controller.onPictureTapped(x, height / 2, x, 1_100L, width, height))
+        assertTrue(controller.taps.onPictureTapped(x, height / 2, x, 1_100L, width, height))
         advanceTimeBy(1_000)
         assertTrue(controller.controlsVisible)
     }
@@ -157,7 +157,7 @@ class ZoomTest {
         val controller = newController()
         controller.doubleTap(width / 2, width, height)
         assertTrue(controller.controlsVisible)
-        assertTrue(controller.zoom > 1f)
+        assertTrue(controller.zoom.scale > 1f)
     }
 
     @Test
@@ -165,10 +165,10 @@ class ZoomTest {
         model.skipSeconds = 10
         val controller = newController()
         controller.doubleTap(width * 0.9f, width, height)
-        assertTrue(controller.skipFlash!!.forward)
-        assertEquals(10, controller.skipFlash!!.seconds)
+        assertTrue(controller.taps.skipFlash!!.forward)
+        assertEquals(10, controller.taps.skipFlash!!.seconds)
         advanceTimeBy(1_000)
-        assertNull(controller.skipFlash)
+        assertNull(controller.taps.skipFlash)
     }
 
     @Test
@@ -177,9 +177,9 @@ class ZoomTest {
         val controller = newController()
         controller.doubleTap(width / 2, width, height)
         // The video is as wide as the screen but only 608 pixels tall; it must grow to 2400.
-        assertEquals(height / (width / (16f / 9f)), controller.zoom, 0.01f)
-        assertEquals(0f, controller.panX, 0.001f)
-        assertEquals(0f, controller.panY, 0.001f)
+        assertEquals(height / (width / (16f / 9f)), controller.zoom.scale, 0.01f)
+        assertEquals(0f, controller.zoom.panX, 0.001f)
+        assertEquals(0f, controller.zoom.panY, 0.001f)
     }
 
     @Test
@@ -188,7 +188,7 @@ class ZoomTest {
         val controller = newController()
         controller.doubleTap(1200f, 2400f, 1080f)
         // The screen is wider (2.22) than the video (1.78), so the video grows until its width fits.
-        assertEquals((2400f / 1080f) / (16f / 9f), controller.zoom, 0.01f)
+        assertEquals((2400f / 1080f) / (16f / 9f), controller.zoom.scale, 0.01f)
     }
 
     @Test
@@ -196,8 +196,8 @@ class ZoomTest {
         val controller = newController()
         controller.doubleTap(width / 2, width, height)
         controller.doubleTap(width / 2, width, height)
-        assertEquals(1f, controller.zoom)
-        assertEquals(0f, controller.panX)
+        assertEquals(1f, controller.zoom.scale)
+        assertEquals(0f, controller.zoom.panX)
     }
 
     @Test
@@ -205,6 +205,6 @@ class ZoomTest {
         model.videoAspectRatio = null
         val controller = newController()
         controller.doubleTap(width / 2, width, height)
-        assertEquals(1f, controller.zoom)
+        assertEquals(1f, controller.zoom.scale)
     }
 }

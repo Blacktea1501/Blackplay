@@ -127,21 +127,21 @@ class NavigationTest {
     fun `back during a hold gives the speed back`() = runTest {
         val controller = newController()
         model.playbackSpeed = 1.5f
-        controller.onHoldStarted()
+        controller.hold.onStarted()
         controller.onBackPressed()
         assertEquals(1.5f, model.playbackSpeed)
-        assertEquals(null, controller.holdSpeed)
+        assertEquals(null, controller.hold.speed)
     }
 
     @Test
     fun `back resets zoom, scrubbing and the speed menu`() = runTest {
         val controller = newController()
         controller.doubleTap(500f, 1000f, 2000f)
-        controller.onScrubStarted()
+        controller.scrubber.onScrubStarted()
         controller.onSpeedButtonClicked()
         controller.onBackPressed()
-        assertEquals(1f, controller.zoom)
-        assertFalse(controller.scrubbing)
+        assertEquals(1f, controller.zoom.scale)
+        assertFalse(controller.scrubber.scrubbing)
         assertFalse(controller.speedMenuVisible)
         assertTrue(controller.controlsVisible)
     }

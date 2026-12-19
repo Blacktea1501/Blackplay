@@ -6,12 +6,12 @@ private var lastHelperTapMs = 0L
 /** A single tap at [x] on a picture [width] by [height], reported the way the view reports it. */
 fun PlayerController.tap(x: Float, width: Float, height: Float) {
     lastHelperTapMs += 10_000
-    onPictureTapped(x, height / 2, x, lastHelperTapMs, width, height)
+    taps.onPictureTapped(x, height / 2, x, lastHelperTapMs, width, height)
 }
 
 /** Two quick taps at [x] on a picture [width] by [height]: a double tap. */
 fun PlayerController.doubleTap(x: Float, width: Float, height: Float) {
     lastHelperTapMs += 10_000
-    onPictureTapped(x, height / 2, x, lastHelperTapMs, width, height)
-    onPictureTapped(x, height / 2, x, lastHelperTapMs + 100, width, height)
+    taps.onPictureTapped(x, height / 2, x, lastHelperTapMs, width, height)
+    taps.onPictureTapped(x, height / 2, x, lastHelperTapMs + 100, width, height)
 }

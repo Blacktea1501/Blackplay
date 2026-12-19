@@ -136,24 +136,27 @@ fun PlayerScreen(
         onDispose { window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }
     }
 
+    val hold = controller.hold
+    val scrubber = controller.scrubber
+    val zoom = controller.zoom
     Box(modifier = modifier.fillMaxSize().background(Color.Black)) {
         if (model.videoUri != null) {
             VideoSurface(
                 player = player,
-                onTap = controller::onPictureTapped,
-                canStartHold = controller::canStartHold,
-                onHoldStart = controller::onHoldStarted,
-                onHoldDrag = controller::onHoldDragged,
-                onHoldEnd = controller::onHoldEnded,
-                canStartSeek = controller::canStartSwipeSeek,
-                seekVerdict = controller::swipeVerdict,
-                onSeekStart = controller::onSwipeSeekStarted,
-                onSeekDrag = controller::onSwipeSeekDragged,
-                onSeekEnd = controller::onSwipeSeekEnded,
-                zoom = controller.zoom,
-                panX = controller.panX,
-                panY = controller.panY,
-                onZoomGesture = controller::onZoomGesture,
+                onTap = controller.taps::onPictureTapped,
+                canStartHold = hold::canStart,
+                onHoldStart = hold::onStarted,
+                onHoldDrag = hold::onDragged,
+                onHoldEnd = hold::onEnded,
+                canStartSeek = scrubber::canStartSwipeSeek,
+                seekVerdict = scrubber::swipeVerdict,
+                onSeekStart = scrubber::onSwipeSeekStarted,
+                onSeekDrag = scrubber::onSwipeSeekDragged,
+                onSeekEnd = scrubber::onSwipeSeekEnded,
+                zoom = zoom.scale,
+                panX = zoom.panX,
+                panY = zoom.panY,
+                onZoomGesture = zoom::onGesture,
             )
             model.playbackError?.let { error ->
                 Text(
@@ -164,7 +167,7 @@ fun PlayerScreen(
                     modifier = Modifier.align(Alignment.Center).padding(horizontal = 32.dp).widthIn(max = 560.dp),
                 )
             }
-            controller.skipFlash?.let { flash ->
+            controller.taps.skipFlash?.let { flash ->
                 SkipFlashLabel(
                     forward = flash.forward,
                     seconds = flash.seconds,
@@ -174,14 +177,14 @@ fun PlayerScreen(
                         .padding(horizontal = 48.dp),
                 )
             }
-            controller.swipeSeekDeltaMs?.let { delta ->
+            scrubber.swipeSeekDeltaMs?.let { delta ->
                 SwipeSeekLabel(
-                    positionMs = controller.displayedPositionMs,
+                    positionMs = scrubber.displayedPositionMs,
                     deltaMs = delta,
                     modifier = Modifier.align(Alignment.Center),
                 )
             }
-            controller.holdSpeed?.let { speed ->
+            hold.speed?.let { speed ->
                 HoldSpeedLabel(
                     speed = speed,
                     modifier = Modifier
@@ -225,7 +228,7 @@ fun PlayerScreen(
                             .padding(horizontal = 8.dp, vertical = 4.dp),
                     )
                     PlayerControls(
-                        positionMs = controller.displayedPositionMs,
+                        positionMs = scrubber.displayedPositionMs,
                         durationMs = model.durationMs,
                         isPlaying = model.isPlaying,
                         hasEnded = model.hasEnded,
@@ -236,9 +239,9 @@ fun PlayerScreen(
                         onSkipClick = controller::onSkipClicked,
                         onStepClick = controller::onStepClicked,
                         onPlayPauseClick = controller::onPlayPauseClicked,
-                        onScrubStart = controller::onScrubStarted,
-                        onScrub = controller::onScrubChanged,
-                        onScrubEnd = controller::onScrubFinished,
+                        onScrubStart = scrubber::onScrubStarted,
+                        onScrub = scrubber::onScrubChanged,
+                        onScrubEnd = scrubber::onScrubFinished,
                         modifier = Modifier.align(Alignment.BottomCenter),
                     )
                 }

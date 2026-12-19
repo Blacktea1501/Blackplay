@@ -14,13 +14,13 @@ Start the hold a little left of the right edge, so the finger has room to drag r
 
 ## How it works
 
-The gesture is detected in `VideoSurface` ([VideoSurface.kt](../../app/src/main/java/dev/blacktea/videoplayer/view/components/VideoSurface.kt)). It reports raw facts; the controller decides what they mean.
+The gesture is detected in `VideoSurface` ([VideoSurface.kt](../../app/src/main/java/dev/blacktea/videoplayer/view/components/VideoSurface.kt)). It reports raw facts; the controller's `HoldGesture`, reached as `controller.hold`, decides what they mean.
 
 | Event | View calls | Controller does |
 |---|---|---|
-| Long press in the right half | `onHoldStart` -> `onHoldStarted()` | Remembers the current speed and whether the video was paused. Plays if paused. Applies the base speed (2x). |
-| Finger moves | `onHoldDrag(rightFraction)` -> `onHoldDragged` | Maps the drag to a speed (below). |
-| Finger lifts | `onHoldEnd` -> `onHoldEnded()` | Restores the speed. Pauses again if it was paused before. |
+| Long press in the right half | `onHoldStart` -> `hold.onStarted()` | Remembers the current speed and whether the video was paused. Plays if paused. Applies the base speed (2x). |
+| Finger moves | `onHoldDrag(rightFraction)` -> `hold.onDragged` | Maps the drag to a speed (below). |
+| Finger lifts | `onHoldEnd` -> `hold.onEnded()` | Restores the speed. Pauses again if it was paused before. |
 
 `rightFraction` is how far the finger moved right from where it started, as a share of the screen width.
 
@@ -37,7 +37,7 @@ The hold only starts when the first touch lands in the right half of the screen 
 
 ### Interaction with other features
 
-- While `holdSpeed` is set, the [controls do not auto-hide](auto-hide-controls.md).
+- While `hold.speed` is set, the [controls do not auto-hide](auto-hide-controls.md).
 - A pinch or drag that moves before the long-press time passes cancels the hold, so [zoom gestures](zoom.md) do not trigger it.
 
 ## The speed menu

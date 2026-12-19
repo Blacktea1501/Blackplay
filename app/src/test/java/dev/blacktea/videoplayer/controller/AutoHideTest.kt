@@ -59,10 +59,10 @@ class AutoHideTest {
     @Test
     fun `controls stay while the seek bar is dragged`() = runTest {
         val controller = newController()
-        controller.onScrubStarted()
+        controller.scrubber.onScrubStarted()
         waitMs(20_000)
         assertTrue(controller.controlsVisible)
-        controller.onScrubFinished()
+        controller.scrubber.onScrubFinished()
         waitMs(5_200)
         assertFalse(controller.controlsVisible)
     }
@@ -94,7 +94,7 @@ class AutoHideTest {
     @Test
     fun `controls stay while the screen is held`() = runTest {
         val controller = newController()
-        controller.onHoldStarted()
+        controller.hold.onStarted()
         waitMs(20_000)
         assertTrue(controller.controlsVisible)
     }

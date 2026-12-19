@@ -49,7 +49,7 @@ Changing the delay or the switch counts as an interaction, so the controls do no
 
 ## Code
 
-- Controller: `interacted`, `isIdle`, the loop started by `onAppVisible`, `onPictureTapped`, `onAutoHide...`, `onFadeToggled`
+- Controller: `interacted`, `isIdle`, the loop started by `onAppVisible`, `taps.onPictureTapped`, `onAutoHide...`, `onFadeToggled`
 - View: `AnimatedVisibility` in [PlayerScreen.kt](../../app/src/main/java/dev/blacktea/videoplayer/view/PlayerScreen.kt)
 - Model: [PlayerSettings.kt](../../app/src/main/java/dev/blacktea/videoplayer/model/PlayerSettings.kt)
 - Tests: `AutoHideTest` (idle time, custom delay, off, reset, each keep-open case)

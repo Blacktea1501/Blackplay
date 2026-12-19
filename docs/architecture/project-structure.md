@@ -28,11 +28,11 @@ Use this page to find the file for a thing. For how the pieces fit together, rea
 | `model/VideoInfo.kt` | Model | Data for the [settings page](../features/settings-and-video-info.md). |
 | `model/VideoItem.kt`, `model/VideoLibrary.kt`, `model/MediaStoreVideoLibrary.kt` | Model | The [library](../features/library.md): one video, the interface, and the MediaStore implementation with thumbnails. |
 | `controller/PlayerController.kt` | Controller | What the views call, and the state the parts share. See [Controller](controller.md). |
-| `controller/ZoomState.kt`, `controller/HoldGesture.kt`, `controller/Scrubber.kt`, `controller/PictureTaps.kt` | Controller | Zoom, the hold gesture, seek bar and swipe seeking, and taps. Used by `PlayerController`. |
+| `controller/ZoomState.kt`, `controller/HoldGesture.kt`, `controller/Scrubber.kt`, `controller/PictureTaps.kt` | Controller | Zoom, the hold gesture, seek bar and swipe seeking, and taps. Made by `PlayerController`, which exposes them as `zoom`, `hold`, `scrubber` and `taps`. |
 | `controller/TrackChoices.kt` | Controller | The audio and subtitle menu and the subtitle file picker. |
 | `util/TrackFormat.kt` | Util | Track names and the subtitle format of a file name. |
 | `controller/LibraryController.kt`, `controller/LibraryRequest.kt` | Controller | Library list, search, folder and sort. What the library views call. |
-| `controller/LibrarySelection.kt`, `controller/ScrollMemory.kt`, `controller/LibraryOrdering.kt` | Controller | Select mode with move, share and delete; remembered scroll positions; sort orders and folder labels. Used by `LibraryController`. |
+| `controller/LibrarySelection.kt`, `controller/ScrollMemory.kt`, `controller/LibraryOrdering.kt` | Controller | Select mode with move, share and delete; remembered scroll positions; sort orders and folder labels. Used by `LibraryController`, which exposes the selection as `selection`. |
 | `view/PlayerScreen.kt` | View | The main screen. See [View](view.md). |
 | `view/LibraryScreen.kt` | View | The video gallery. |
 | `view/SettingsScreen.kt` | View | The settings page. |

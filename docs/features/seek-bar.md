@@ -12,13 +12,15 @@ A thin seek bar. Dragging it moves the video itself, so the big picture follows 
 
 ## How it works
 
+The controller side is `Scrubber`, reached as `controller.scrubber`.
+
 | Step | Who | What |
 |---|---|---|
-| Touch down | `SeekBar` -> `controller.onScrubStarted()` | `scrubbing = true`. Pauses a playing video and remembers it was playing. Turns scrubbing mode on. |
-| Move | `SeekBar` -> `controller.onScrubChanged(fraction)` | Stores `scrubFraction` and calls `model.seekTo(fraction * duration)`. |
-| Release | `controller.onScrubFinished()` | Turns scrubbing mode off, does one last frame-exact `seekTo`, sets `scrubbing = false`, and resumes playing if it was playing (and the video did not end). |
+| Touch down | `SeekBar` -> `scrubber.onScrubStarted()` | `scrubbing = true`. Pauses a playing video and remembers it was playing. Turns scrubbing mode on. |
+| Move | `SeekBar` -> `scrubber.onScrubChanged(fraction)` | Stores `scrubFraction` and calls `model.seekTo(fraction * duration)`. |
+| Release | `scrubber.onScrubFinished()` | Turns scrubbing mode off, does one last frame-exact `seekTo`, sets `scrubbing = false`, and resumes playing if it was playing (and the video did not end). |
 
-While `scrubbing`, `controller.displayedPositionMs` returns the drag position, so the time labels and thumb follow the finger and not the video.
+While `scrubbing`, `scrubber.displayedPositionMs` returns the drag position, so the time labels and thumb follow the finger and not the video.
 
 ### Scrubbing mode while dragging
 

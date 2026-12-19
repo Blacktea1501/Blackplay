@@ -17,8 +17,8 @@ private const val HOLD_DRAG_RANGE = 0.3f
 /** Holding starts only in the right part of the screen, from this share of the width on. */
 private const val HOLD_ZONE_START = 0.5f
 
-/** The temporary fast speed while the screen is held. [interacted] restarts the controls' auto-hide countdown. */
-internal class HoldGesture(
+/** The temporary fast speed while the screen is held. Reached as `controller.hold`. [interacted] restarts the controls' auto-hide countdown. */
+class HoldGesture internal constructor(
     private val model: PlayerModel,
     private val interacted: () -> Unit,
 ) {
@@ -59,7 +59,7 @@ internal class HoldGesture(
     }
 
     /** Gives the speed back without any other effect, for when the video closes in the middle of a hold. */
-    fun cancel() {
+    internal fun cancel() {
         // The speed outlives the video in the player, so a hold in progress must give it back.
         if (speed != null) model.changePlaybackSpeed(speedBeforeHold)
         speed = null
