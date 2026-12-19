@@ -137,8 +137,18 @@ fun PlayerScreen(
                 panX = controller.panX,
                 panY = controller.panY,
                 onZoomGesture = controller::onZoomGesture,
-                onDoubleTap = controller::onZoomDoubleTapped,
+                onDoubleTap = controller::onDoubleTapped,
             )
+            controller.skipFlash?.let { flash ->
+                SkipFlashLabel(
+                    forward = flash.forward,
+                    seconds = flash.seconds,
+                    modifier = Modifier
+                        .align(if (flash.forward) Alignment.CenterEnd else Alignment.CenterStart)
+                        .displayCutoutPadding()
+                        .padding(horizontal = 48.dp),
+                )
+            }
             controller.holdSpeed?.let { speed ->
                 HoldSpeedLabel(
                     speed = speed,

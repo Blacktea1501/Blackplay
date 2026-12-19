@@ -1,7 +1,7 @@
 package dev.blacktea.videoplayer.controller
 
 import kotlinx.coroutines.test.*
-import org.junit.Assert.assertEquals
+import org.junit.Assert.*
 import org.junit.Test
 
 class ZoomTest {
@@ -79,6 +79,86 @@ class ZoomTest {
         controller.onZoomGesture(width / 2, height / 2, 300f, 300f, 1f, width, height)
         assertEquals(0f, controller.panX, 0.001f)
         assertEquals(0f, controller.panY, 0.001f)
+    }
+
+    @Test
+    fun `double tap on the right skips forward by the skip time`() = runTest {
+        model.skipSeconds = 15
+        model.videoAspectRatio = 16f / 9f
+        val controller = newController()
+        controller.onDoubleTapped(width * 0.9f, width, height)
+        assertEquals(listOf(15_000L), model.skips)
+        assertEquals(1f, controller.zoom, 0.001f)
+    }
+
+    @Test
+    fun `double tap on the left skips back by the skip time`() = runTest {
+        model.skipSeconds = 5
+        val controller = newController()
+        controller.onDoubleTapped(width * 0.1f, width, height)
+        assertEquals(listOf(-5_000L), model.skips)
+    }
+
+    @Test
+    fun `double tap in the middle still zooms and does not skip`() = runTest {
+        model.videoAspectRatio = 16f / 9f
+        val controller = newController()
+        controller.onDoubleTapped(width / 2, width, height)
+        assertTrue(model.skips.isEmpty())
+        assertTrue(controller.zoom > 1f)
+        controller.onDoubleTapped(width / 2, width, height)
+        assertEquals(1f, controller.zoom, 0.001f)
+    }
+
+    @Test
+    fun `hidden controls never show when a double tap skips`() = runTest {
+        val controller = newController()
+        controller.onSurfaceTapped() // a tap in the middle hides them at once
+        assertFalse(controller.controlsVisible)
+        // A double tap on the right: the first tap waits, so the controls do not flash up.
+        controller.onSurfaceTapped(width * 0.9f, width)
+        assertFalse(controller.controlsVisible)
+        controller.onDoubleTapped(width * 0.9f, width, height)
+        advanceTimeBy(1_000)
+        assertFalse(controller.controlsVisible)
+        assertEquals(1, model.skips.size)
+    }
+
+    @Test
+    fun `shown controls never hide when a double tap skips`() = runTest {
+        val controller = newController()
+        controller.onSurfaceTapped(width * 0.1f, width)
+        assertTrue(controller.controlsVisible)
+        controller.onDoubleTapped(width * 0.1f, width, height)
+        advanceTimeBy(1_000)
+        assertTrue(controller.controlsVisible)
+    }
+
+    @Test
+    fun `a single tap in a skip zone toggles the controls after a short wait`() = runTest {
+        val controller = newController()
+        controller.onSurfaceTapped(width * 0.9f, width)
+        assertTrue(controller.controlsVisible)
+        advanceTimeBy(1_000)
+        assertFalse(controller.controlsVisible)
+    }
+
+    @Test
+    fun `a single tap in the middle toggles the controls at once`() = runTest {
+        val controller = newController()
+        controller.onSurfaceTapped(width / 2, width)
+        assertFalse(controller.controlsVisible)
+    }
+
+    @Test
+    fun `a skip by double tap shows its label for a moment`() = runTest {
+        model.skipSeconds = 10
+        val controller = newController()
+        controller.onDoubleTapped(width * 0.9f, width, height)
+        assertTrue(controller.skipFlash!!.forward)
+        assertEquals(10, controller.skipFlash!!.seconds)
+        advanceTimeBy(1_000)
+        assertNull(controller.skipFlash)
     }
 
     @Test

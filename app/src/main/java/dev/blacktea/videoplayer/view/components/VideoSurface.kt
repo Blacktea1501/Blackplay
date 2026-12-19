@@ -2,9 +2,7 @@ package dev.blacktea.videoplayer.view.components
 
 import android.view.ViewGroup
 import androidx.annotation.OptIn
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.*
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -27,7 +25,7 @@ private const val DOUBLE_TAP_MAX_DISTANCE_PX = 100f
 @Composable
 fun VideoSurface(
     player: Player,
-    onTap: () -> Unit,
+    onTap: (x: Float, width: Float) -> Unit,
     onHoldStart: () -> Unit,
     onHoldDrag: (rightFraction: Float) -> Unit,
     onHoldEnd: () -> Unit,
@@ -35,7 +33,7 @@ fun VideoSurface(
     panX: Float,
     panY: Float,
     onZoomGesture: (centroidX: Float, centroidY: Float, panX: Float, panY: Float, zoomChange: Float, width: Float, height: Float) -> Unit,
-    onDoubleTap: (width: Float, height: Float) -> Unit,
+    onDoubleTap: (x: Float, width: Float, height: Float) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Box(modifier = modifier.fillMaxSize()) {
@@ -65,12 +63,7 @@ fun VideoSurface(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .clickable(
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = null,
-                    onClick = onTap,
-                )
-                // Looks for two quick taps without consuming anything, so the clickable still gets every tap.
+                // Tells a tap from a double tap. The first tap is reported as a tap, the second one only as a double tap.
                 .pointerInput(Unit) {
                     var lastTapTime = 0L
                     var lastTapPosition = Offset.Zero
@@ -81,10 +74,12 @@ fun VideoSurface(
                             (down.position - lastTapPosition).getDistance() <= DOUBLE_TAP_MAX_DISTANCE_PX
                         if (isSecondTap) {
                             lastTapTime = 0L
-                            onDoubleTap(size.width.toFloat(), size.height.toFloat())
+                            onDoubleTap(up.position.x, size.width.toFloat(), size.height.toFloat())
+                            up.consume()
                         } else {
                             lastTapTime = up.uptimeMillis
                             lastTapPosition = down.position
+                            onTap(up.position.x, size.width.toFloat())
                         }
                     }
                 }
