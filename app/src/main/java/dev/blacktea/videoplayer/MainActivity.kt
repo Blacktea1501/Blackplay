@@ -38,7 +38,7 @@ class MainActivity : ComponentActivity() {
         )
         setContent {
             VideoplayerTheme {
-                PlayerApp(externalVideoUri, resumeCount, onExternalVideoOpened = ::forgetExternalVideo)
+                PlayerApp(externalVideoUri, resumeCount, onExternalVideoHandled = ::forgetExternalVideo)
             }
         }
     }
@@ -80,7 +80,7 @@ private const val KEY_EXTERNAL_VIDEO_HANDLED = "external_video_handled"
 
 /** Draws the player screen for the model and controllers of the [PlayerViewModel], which outlive the activity. */
 @Composable
-private fun PlayerApp(externalVideoUri: Uri?, resumeCount: Int, onExternalVideoOpened: () -> Unit) {
+private fun PlayerApp(externalVideoUri: Uri?, resumeCount: Int, onExternalVideoHandled: () -> Unit) {
     val viewModel: PlayerViewModel = viewModel()
     PlayerScreen(
         model = viewModel.model,
@@ -89,6 +89,6 @@ private fun PlayerApp(externalVideoUri: Uri?, resumeCount: Int, onExternalVideoO
         library = viewModel.library,
         accessCheckCount = resumeCount,
         externalVideoUri = externalVideoUri,
-        onExternalVideoOpened = onExternalVideoOpened,
+        onExternalVideoHandled = onExternalVideoHandled,
     )
 }

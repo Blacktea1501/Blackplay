@@ -19,7 +19,7 @@ The app appears in Android's "Open with" list for videos and in the Share sheet,
 
 | Source | Path through the code |
 |---|---|
-| Library card | `LibraryScreen` -> `PlayerScreen` -> `controller.onVideoPicked(uri)` |
+| Library card | `LibraryScreen` -> `LibraryController.onVideoClicked(video)` -> `onVideoChosen` -> `PlayerController.onLibraryVideoChosen(video)` |
 | `Browse files` | `ActivityResultContracts.OpenDocument` in `PlayerScreen` -> `controller.onVideoPicked(uri)` |
 | Another app (Open with) | `ACTION_VIEW` intent -> `MainActivity` -> `externalVideoUri` -> `PlayerScreen` -> `controller.onExternalVideoReceived(uri, hasPermission)` |
 | Another app (Share) | `ACTION_SEND` intent, video in `EXTRA_STREAM` -> `MainActivity` -> the same path as Open with |
@@ -47,10 +47,10 @@ The controller makes the decision in `onExternalVideoReceived`:
 
 1. If the video is a `file` URI and there is no permission: remember the URI and set `permissionRequested`.
 2. `PlayerScreen` sees that and shows the system dialog.
-3. The result goes to `onPermissionResult(granted)`. If granted, the video opens; otherwise `permissionDenied` is set.
-4. `PlayerScreen` shows a toast, calls `onPermissionMessageShown()`, and drops the request.
+3. The result goes to `onPermissionResult(granted)`. If granted, the video opens; otherwise `permissionDenied` is set. Either way `externalRequestFinished` is set.
+4. For `permissionDenied`, `PlayerScreen` shows a toast and calls `onPermissionMessageShown()`.
 
-Otherwise the video opens straight away.
+Otherwise the video opens straight away, and `externalRequestFinished` is set.
 
 ## Why the order of effects matters
 
@@ -58,14 +58,14 @@ Granting a runtime permission can restart the activity. The requested video must
 
 - `MainActivity` reads the intent on every start, not only fresh ones, until the video was opened or refused (`forgetExternalVideo`). It saves that in its instance state (`externalVideoHandled`): after the process was killed, Android recreates the activity with the intent that first started it, and without the saved flag that old video would replace the one restored from before.
 - `PlayerViewModel` keeps the model, so a recreated activity finds the open video still playing. After the process was killed, it reopens the saved video at the saved position when it is created.
-- The effects run in this order: apply the external video, then tell the activity the request is done.
-- A denied request is also dropped, so a later request for the same file counts as new.
+- The effects run in this order: apply the external video, then, once the controller sets `externalRequestFinished`, tell the activity the request is done (`onExternalVideoHandled`) and call `onExternalRequestDropped()`.
+- A denied request is also finished, so a later request for the same file counts as new.
 
 ## Code
 
 - [MainActivity.kt](../../app/src/main/java/dev/blacktea/videoplayer/MainActivity.kt)
 - [PlayerScreen.kt](../../app/src/main/java/dev/blacktea/videoplayer/view/PlayerScreen.kt)
-- Controller: `onAppStarted`, `onLibraryClicked`, `onLibraryClosed`, `onBrowseFilesClicked`, `onPickerLaunched`, `onAllowAccessClicked`, `onBackPressed`, `onVideoPicked`, `onExternalVideoReceived`, `onPermissionResult`, `onPermissionMessageShown`
+- Controller: `onAppStarted`, `onLibraryClicked`, `onLibraryClosed`, `onBrowseFilesClicked`, `onPickerLaunched`, `onAllowAccessClicked`, `onBackPressed`, `onVideoPicked`, `onLibraryVideoChosen`, `onExternalVideoReceived`, `onPermissionResult`, `onPermissionMessageShown`, `onExternalRequestDropped`
 - Tests: `NavigationTest`
 - [AndroidManifest.xml](../../app/src/main/AndroidManifest.xml)
 

@@ -37,6 +37,7 @@ class NavigationTest {
         controller.onPermissionResult(granted = false)
         assertFalse(controller.permissionRequested)
         assertFalse(controller.permissionDenied)
+        assertFalse("no video from another app was waiting", controller.externalRequestFinished)
     }
 
     @Test

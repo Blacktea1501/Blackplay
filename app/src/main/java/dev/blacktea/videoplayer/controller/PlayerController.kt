@@ -49,6 +49,13 @@ class PlayerController(
     var permissionDenied by mutableStateOf(false)
         private set
 
+    /**
+     * True once a video from another app was opened or refused. The view tells the activity to drop the request,
+     * so a later start does not open it again, then calls [onExternalRequestDropped].
+     */
+    var externalRequestFinished by mutableStateOf(false)
+        private set
+
     /** True while the system file picker should be shown. The view opens it, then calls [onPickerLaunched]. */
     var pickerRequested by mutableStateOf(false)
         private set
@@ -292,23 +299,31 @@ class PlayerController(
             permissionRequested = true
         } else {
             startVideo(uri)
+            externalRequestFinished = true
         }
     }
 
     fun onPermissionResult(granted: Boolean) {
         permissionRequested = false
-        val uri = uriWaitingForPermission
+        val uri = uriWaitingForPermission ?: return
         uriWaitingForPermission = null
-        if (granted && uri != null) {
+        if (granted) {
             startVideo(uri)
-        } else if (uri != null) {
+        } else {
             // Only a refused request for a video is worth a message. The library shows its own hint.
             permissionDenied = true
         }
+        // Either way the request is over, so a later request for the same video is a new one.
+        externalRequestFinished = true
     }
 
     fun onPermissionMessageShown() {
         permissionDenied = false
+    }
+
+    /** The view has told the activity that the request from the other app is finished. */
+    fun onExternalRequestDropped() {
+        externalRequestFinished = false
     }
 
     /** The app became a floating window, or grew back to full size. The window is too small for controls, so they hide. */

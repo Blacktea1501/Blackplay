@@ -40,7 +40,7 @@ fun PlayerScreen(
     accessCheckCount: Int,
     modifier: Modifier = Modifier,
     externalVideoUri: Uri? = null,
-    onExternalVideoOpened: () -> Unit = {},
+    onExternalVideoHandled: () -> Unit = {},
 ) {
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) controller.onVideoPicked(uri)
@@ -92,17 +92,18 @@ fun PlayerScreen(
         if (controller.permissionDenied) {
             Toast.makeText(context, R.string.storage_permission_needed, Toast.LENGTH_LONG).show()
             controller.onPermissionMessageShown()
-            // The request is over, so a later request for the same video is a new one.
-            onExternalVideoOpened()
         }
     }
     LaunchedEffect(Unit) { controller.onAppStarted(context.hasVideoReadPermission()) }
     LaunchedEffect(externalVideoUri) {
         externalVideoUri?.let { controller.onExternalVideoReceived(it, context.hasVideoReadPermission()) }
     }
-    // Once the video from the other app is open, tell the activity to drop the request.
-    LaunchedEffect(model.videoUri, externalVideoUri) {
-        if (externalVideoUri != null && model.videoUri == externalVideoUri) onExternalVideoOpened()
+    // Platform glue only: the controller decides when the request from the other app is finished.
+    LaunchedEffect(controller.externalRequestFinished) {
+        if (controller.externalRequestFinished) {
+            onExternalVideoHandled()
+            controller.onExternalRequestDropped()
+        }
     }
 
     // Platform glue only: the controller decides when the bars are hidden.
