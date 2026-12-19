@@ -57,7 +57,7 @@ Otherwise the video opens straight away.
 Granting a runtime permission can restart the activity. The requested video must still open afterwards, and a video restored from before the restart must not win. So:
 
 - `MainActivity` reads the intent on every start, not only fresh ones, and clears it only once the video is open (`forgetExternalVideo`).
-- `PlayerViewModel` keeps the model, so a recreated activity finds the open video still playing.
+- `PlayerViewModel` keeps the model, so a recreated activity finds the open video still playing. After the process was killed, it reopens the saved video at the saved position when it is created.
 - The effects run in this order: apply the external video, then tell the activity the request is done.
 - A denied request is also dropped, so a later request for the same file counts as new.
 

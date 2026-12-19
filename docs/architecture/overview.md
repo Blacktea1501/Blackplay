@@ -57,6 +57,8 @@ Nothing is pushed to the view. The view reads, and Compose does the rest.
 3. `MainActivity` draws `PlayerScreen(model, player, controller, ...)` from them.
 4. When the ViewModel is cleared (the activity is finished for good), the scope is cancelled and `model.release()` frees the player.
 
+If Android ends the whole process while the app is in the background, `PlayerViewModel` saves the open video's link and position with a `SavedStateHandle` and reopens the video at that position on the next start.
+
 Because the player outlives the activity, `VideoSurface` detaches its `PlayerView` from the player when the view is released.
 
 The activity also reads "Open with" intents. See [Open with and permissions](../features/open-with-and-permissions.md).
