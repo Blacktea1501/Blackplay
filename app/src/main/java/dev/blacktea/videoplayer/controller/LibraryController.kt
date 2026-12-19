@@ -24,6 +24,7 @@ data class ScrollPosition(val firstVisibleItem: Int = 0, val offset: Int = 0)
 class LibraryController(
     private val library: VideoLibrary,
     private val scope: CoroutineScope,
+    private val pinnedStore: PinnedFolderStore = MemoryPinnedFolderStore(),
 ) {
     /** Every video found, in no particular order. */
     var allVideos by mutableStateOf<List<VideoItem>>(emptyList())
@@ -47,6 +48,14 @@ class LibraryController(
     /** The search text. */
     val query: String get() = queryState.text.toString()
     var sort by mutableStateOf(LibrarySort.NEWEST)
+        private set
+
+    /** The names of the folders pinned to the top of the folder list. */
+    var pinnedFolders by mutableStateOf(pinnedStore.load())
+        private set
+
+    /** The folder whose menu (pin or unpin) is open, or null. */
+    var folderMenu by mutableStateOf<String?>(null)
         private set
 
     /** The order of the folder list. */
@@ -89,10 +98,10 @@ class LibraryController(
             .sortedWith(folderComparatorFor(FolderSort.NEWEST))
     }
 
-    /** The [folderItems] whose name fits the search, or all of them without a search, in the chosen [folderSort] order. */
+    /** The [folderItems] whose name fits the search, or all of them without a search. Pinned folders come first, then the chosen [folderSort] order. */
     val matchingFolders: List<FolderItem> by derivedStateOf {
         val words = searchWords()
-        folderItems.filter { item -> words.all { item.label.lowercase().contains(it) } }.sortedWith(folderComparatorFor(folderSort))
+        folderItems.filter { item -> words.all { item.label.lowercase().contains(it) } }.sortedWith(compareByDescending<FolderItem> { it.name in pinnedFolders }.then(folderComparatorFor(folderSort)))
     }
 
     /** True when the list on screen, folders or videos, has something to show. */
@@ -418,6 +427,24 @@ class LibraryController(
     fun onSortSelected(selected: LibrarySort) {
         sort = selected
         sortMenuVisible = false
+    }
+
+    fun isPinned(folderName: String): Boolean = folderName in pinnedFolders
+
+    /** A folder card was held: its menu opens. */
+    fun onFolderHeld(name: String) {
+        folderMenu = name
+    }
+
+    fun onFolderMenuDismissed() {
+        folderMenu = null
+    }
+
+    /** Pin or unpin from the folder's menu. */
+    fun onPinToggled(name: String) {
+        pinnedFolders = if (name in pinnedFolders) pinnedFolders - name else pinnedFolders + name
+        pinnedStore.save(pinnedFolders)
+        folderMenu = null
     }
 
     fun onFolderSortSelected(selected: FolderSort) {

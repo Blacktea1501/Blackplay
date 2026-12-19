@@ -1,5 +1,6 @@
 package dev.blacktea.videoplayer.controller
 
+import dev.blacktea.videoplayer.model.MemoryPinnedFolderStore
 import dev.blacktea.videoplayer.model.VideoItem
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.*
@@ -232,6 +233,54 @@ class LibraryControllerTest {
         controller.onFolderSortSelected(FolderSort.NAME)
         assertFalse(controller.sortMenuVisible)
         assertEquals(LibrarySort.NEWEST, controller.sort)
+    }
+
+    @Test
+    fun `holding a folder opens its menu and pinning closes it`() = runTest {
+        val [controller, _] = newController()
+        controller.onFolderHeld("Camera")
+        assertEquals("Camera", controller.folderMenu)
+        controller.onPinToggled("Camera")
+        assertNull(controller.folderMenu)
+        assertTrue(controller.isPinned("Camera"))
+    }
+
+    @Test
+    fun `a pinned folder stays at the top whatever the sort order`() = runTest {
+        val [controller, _] = newController()
+        // Movies is first by default, since it holds the newest video.
+        controller.onPinToggled("Camera")
+        assertEquals(listOf("Camera", "Movies"), controller.matchingFolders.map { it.name })
+        controller.onFolderSortSelected(FolderSort.NAME)
+        assertEquals(listOf("Camera", "Movies"), controller.matchingFolders.map { it.name })
+        controller.onFolderSortSelected(FolderSort.MOST_VIDEOS)
+        assertEquals("Camera", controller.matchingFolders.first().name)
+    }
+
+    @Test
+    fun `unpinning puts the folder back in order`() = runTest {
+        val [controller, _] = newController()
+        controller.onPinToggled("Camera")
+        controller.onPinToggled("Camera")
+        assertFalse(controller.isPinned("Camera"))
+        assertEquals(listOf("Movies", "Camera"), controller.matchingFolders.map { it.name })
+    }
+
+    @Test
+    fun `pinned folders are kept and found again`() = runTest {
+        val store = MemoryPinnedFolderStore()
+        val first = LibraryController(FakeVideoLibrary(sample), backgroundScope, store)
+        first.onPinToggled("Camera")
+        val second = LibraryController(FakeVideoLibrary(sample), backgroundScope, store)
+        assertTrue(second.isPinned("Camera"))
+    }
+
+    @Test
+    fun `pinned folders also stay first in a search`() = runTest {
+        val [controller, _] = newController()
+        controller.onPinToggled("Camera")
+        controller.onQueryChanged("a")
+        assertEquals("Camera", controller.matchingFolders.first().name)
     }
 
     @Test

@@ -123,12 +123,25 @@ fun LibraryScreen(
                     LibraryGrid(controller = controller, scrollKey = controller.scrollKey, header = header, dragSelectVideos = !controller.showingFolders && controller.canSelect) {
                         if (controller.showingFolders) {
                             items(controller.matchingFolders, key = { "folder:${it.name}" }) { folder ->
-                                FolderCard(
-                                    name = folder.label,
-                                    details = formatVideoCount(folder.videoCount),
-                                    loadThumbnail = { controller.thumbnailFor(folder.cover) },
-                                    onClick = { controller.onFolderOpened(folder.name) },
-                                )
+                                val pinned = controller.isPinned(folder.name)
+                                Box {
+                                    FolderCard(
+                                        name = folder.label,
+                                        details = formatVideoCount(folder.videoCount),
+                                        loadThumbnail = { controller.thumbnailFor(folder.cover) },
+                                        onClick = { controller.onFolderOpened(folder.name) },
+                                        onLongClick = { controller.onFolderHeld(folder.name) },
+                                        pinned = pinned,
+                                        modifier = Modifier.fillMaxWidth(),
+                                    )
+                                    StyledMenu(expanded = controller.folderMenu == folder.name, onDismiss = controller::onFolderMenuDismissed) {
+                                        StyledMenuItem(
+                                            text = if (pinned) "Unpin" else "Pin to top",
+                                            selected = false,
+                                            onClick = { controller.onPinToggled(folder.name) },
+                                        )
+                                    }
+                                }
                             }
                         } else {
                             items(controller.videos, key = { it.id }) { video ->

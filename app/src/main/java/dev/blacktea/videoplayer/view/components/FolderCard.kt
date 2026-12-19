@@ -3,6 +3,7 @@ package dev.blacktea.videoplayer.view.components
 import android.graphics.Bitmap
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
@@ -11,7 +12,9 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.*
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.*
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.blacktea.videoplayer.view.theme.LibraryCardColor
@@ -27,15 +30,24 @@ fun FolderCard(
     details: String,
     loadThumbnail: suspend () -> Bitmap?,
     onClick: () -> Unit,
+    onLongClick: () -> Unit,
+    pinned: Boolean,
     modifier: Modifier = Modifier,
 ) {
+    val haptics = LocalHapticFeedback.current
     val thumbnail by produceState<Bitmap?>(initialValue = null, key1 = name) {
         value = loadThumbnail()
     }
     Column(
         modifier = modifier
             .clip(RoundedCornerShape(14.dp))
-            .clickable(onClick = onClick),
+            .combinedClickable(
+                onClick = onClick,
+                onLongClick = {
+                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                    onLongClick()
+                },
+            ),
     ) {
         // Two thin sheets behind the picture, each a little narrower, make it look like a pile.
         StackSheet(widthFraction = 0.82f, alpha = 0.14f)
@@ -61,6 +73,19 @@ fun FolderCard(
                     contentDescription = null,
                     tint = Color.White.copy(alpha = 0.18f),
                     modifier = Modifier.align(Alignment.Center).size(40.dp),
+                )
+            }
+            if (pinned) {
+                Icon(
+                    PinIcon,
+                    contentDescription = "Pinned",
+                    tint = Color.Black,
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(8.dp)
+                        .background(Color.White, CircleShape)
+                        .padding(5.dp)
+                        .size(16.dp),
                 )
             }
         }
