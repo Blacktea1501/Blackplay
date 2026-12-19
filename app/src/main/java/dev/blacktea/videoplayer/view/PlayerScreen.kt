@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.view.*
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.media3.common.Player
 import dev.blacktea.videoplayer.R
 import dev.blacktea.videoplayer.controller.*
@@ -83,6 +84,11 @@ fun PlayerScreen(
     // Platform glue only: the controller decides what the permission means for the library. Checked each time the app
     // comes to the front, because the user may have changed the permission in the system settings meanwhile.
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { library.onAccessChecked(context.hasVideoReadPermission()) }
+    // Platform glue only: tells the controller whether the app can be seen. A floating window counts, as it stays started.
+    LifecycleStartEffect(controller) {
+        controller.onAppVisible()
+        onStopOrDispose { controller.onAppHidden() }
+    }
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         controller.onPermissionResult(granted)
     }

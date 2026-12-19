@@ -157,9 +157,18 @@ class PlayerController(
     val hasNextVideo: Boolean
         get() = videoNextTo(+1) != null
 
+    /** The loop that keeps the position current and hides idle controls. It runs only while the app can be seen. */
+    private var pollJob: Job? = null
+
     init {
-        // Keeps the model's position current, but only while someone can see it.
-        scope.launch {
+        // The controller is made as the app comes up, so it starts out visible.
+        onAppVisible()
+    }
+
+    /** The app can be seen again, on screen or as a floating window: the position and the auto-hide countdown are checked again. */
+    fun onAppVisible() {
+        if (pollJob?.isActive == true) return
+        pollJob = scope.launch {
             while (isActive) {
                 if (controlsVisible && model.hasVideo) model.refreshProgress()
                 if (controlsVisible && isIdle()) controlsVisible = false
@@ -167,6 +176,12 @@ class PlayerController(
                 delay(PROGRESS_POLL)
             }
         }
+    }
+
+    /** The app is out of sight: nothing on screen needs updating, so the checks stop until [onAppVisible]. */
+    fun onAppHidden() {
+        pollJob?.cancel()
+        pollJob = null
     }
 
     /** Restarts the auto-hide countdown. Every user action calls this. */

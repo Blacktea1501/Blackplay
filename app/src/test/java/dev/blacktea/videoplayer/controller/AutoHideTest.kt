@@ -109,6 +109,31 @@ class AutoHideTest {
     }
 
     @Test
+    fun `nothing is checked while the app is out of sight`() = runTest {
+        val controller = newController()
+        controller.onAppHidden()
+        val before = model.progressRefreshes
+        waitMs(60_000)
+        assertEquals(before, model.progressRefreshes)
+        assertTrue("the countdown is not running", controller.controlsVisible)
+        controller.onAppVisible()
+        waitMs(200)
+        assertTrue(model.progressRefreshes > before)
+        assertFalse("hidden at once, the idle time is long over", controller.controlsVisible)
+    }
+
+    @Test
+    fun `showing the app twice runs one loop`() = runTest {
+        val controller = newController()
+        controller.onAppVisible()
+        controller.onAppVisible()
+        val before = model.progressRefreshes
+        waitMs(1_000)
+        // 100 ms apart: about ten refreshes in a second, not twenty.
+        assertTrue(model.progressRefreshes - before <= 11)
+    }
+
+    @Test
     fun `progress is only refreshed while the controls are visible`() = runTest {
         val controller = newController()
         waitMs(1_000)

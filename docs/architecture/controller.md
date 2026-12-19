@@ -57,7 +57,8 @@ The view calls these. Each starts with `on` and is named after the user's action
 
 | Group | Functions |
 |---|---|
-| Opening | `onVideoPicked`, `onExternalVideoReceived`, `onPermissionResult`, `onPermissionMessageShown`, `onAppStarted` |
+| Opening | `onVideoPicked`, `onLibraryVideoChosen`, `onExternalVideoReceived`, `onPermissionResult`, `onPermissionMessageShown`, `onExternalRequestDropped`, `onAppStarted` |
+| App visibility | `onAppVisible`, `onAppHidden` (start and stop the background loop) |
 | Library | `onLibraryClicked`, `onLibraryClosed`, `onBrowseFilesClicked`, `onPickerLaunched`, `onAllowAccessClicked`, `onBackPressed`, `onVideosRemoved` (closes the open video when the library trashed it) |
 | Surface | `onSurfaceTapped`, `onPictureTapped`, `onDoubleTapped`, `canStartHold`, `canStartSwipeSeek`, `swipeVerdict`, `onSwipeSeekStarted`, `onSwipeSeekDragged`, `onSwipeSeekEnded`, `onZoomGesture`, `onHoldStarted`, `onHoldDragged`, `onHoldEnded` |
 | Buttons | `onPlayPauseClicked`, `onLoopClicked`, `onStepClicked`, `onSkipClicked`, `onPreviousClicked`, `onNextClicked`, `onSettingsButtonClicked`, `onSettingsClosed`, `onShareClicked`, `onShareLaunched` |
@@ -67,15 +68,17 @@ The view calls these. Each starts with `on` and is named after the user's action
 
 ## The background loop
 
-The `init` block starts one coroutine that wakes every 100 ms (`PROGRESS_POLL_MS`) and does three jobs:
+One coroutine wakes every 100 ms (`PROGRESS_POLL`) and does three jobs:
 
 1. While the controls are visible and a video is open, `model.refreshProgress()` copies position and duration into state. Nothing is polled while the controls are hidden.
 2. While the controls are visible, it hides them if the user has been idle long enough.
 3. While the settings page is open, `model.refreshVideoInfo()` updates the frame rate and other details.
 
+It runs only while the app can be seen. The `init` block starts it, `PlayerScreen` calls `onAppHidden()` when the activity stops and `onAppVisible()` when it starts again (`LifecycleStartEffect`). A floating window counts as visible, because the activity stays started.
+
 ## Idle tracking
 
-Every action calls `interacted()`, which stores the current time. `isIdle()` is true when auto-hide is on, nothing holds the controls open (dragging, speed menu, settings page, holding), and the configured delay has passed. The clock is injected so tests can use virtual time.
+Every action calls `interacted()`, which stores the current time. `isIdle()` is true when auto-hide is on, nothing holds the controls open (dragging, speed menu, settings page, holding, a video that cannot play), and the configured delay has passed. The clock is injected so tests can use virtual time.
 
 ## What the controller does not do
 

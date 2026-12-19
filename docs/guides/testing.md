@@ -44,7 +44,7 @@ private fun TestScope.newController() =
     PlayerController(model, backgroundScope, clock = { currentTime })
 ```
 
-- `backgroundScope` is cancelled when the test ends, so the endless loop does not hang the test.
+- `backgroundScope` is cancelled when the test ends, so the loop, which runs until `onAppHidden()`, does not hang the test.
 - `clock = { currentTime }` ties the idle clock to the test's virtual time.
 - `advanceTimeBy(ms)` then `runCurrent()` moves time forward at no real cost.
 
