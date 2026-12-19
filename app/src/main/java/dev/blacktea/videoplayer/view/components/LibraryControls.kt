@@ -14,6 +14,7 @@ import androidx.compose.ui.*
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import dev.blacktea.videoplayer.view.theme.LibraryCardColor
@@ -27,8 +28,11 @@ fun LibrarySearchField(
     modifier: Modifier = Modifier,
 ) {
     val empty = state.text.isEmpty()
+    // Platform glue only: the search key of the keyboard also closes the keyboard.
+    val focusManager = LocalFocusManager.current
     BasicTextField(
         state = state,
+        onKeyboardAction = { focusManager.clearFocus() },
         lineLimits = TextFieldLineLimits.SingleLine,
         textStyle = MaterialTheme.typography.bodyLarge.copy(color = Color.White),
         cursorBrush = SolidColor(Color.White),
