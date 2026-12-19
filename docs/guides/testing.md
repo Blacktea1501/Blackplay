@@ -2,7 +2,7 @@
 
 [Docs home](../README.md) › Guides › Testing
 
-Tests use JUnit 4. They cover the business logic, not the screens: the controller (auto-hide, hold speed, zoom, skip, seek bar), the formatting helpers and the saved settings. Drawing code is left out.
+Tests use JUnit 4. They cover the business logic, not the screens: the controller (auto-hide, hold speed, zoom, skip, seek bar, library selection), the formatting helpers and the saved settings. Drawing code is left out.
 
 ## Running the tests
 
@@ -21,7 +21,7 @@ Put pure logic in unit tests. Put anything that needs a `Context` (such as saved
 
 | Area | Kind | Where |
 |---|---|---|
-| Controller rules: auto-hide, hold speed, zoom, skip, seek bar, settings, system bars, navigation, library search, folders and sort | Unit | `app/src/test/.../controller/` |
+| Controller rules: auto-hide, hold speed, zoom, skip, seek bar, settings, system bars, navigation, library search, folders and sort, select mode, move, delete and share | Unit | `app/src/test/.../controller/` |
 | Formatting helpers | Unit | `app/src/test/.../util/` |
 | Saved settings | Instrumented | `app/src/androidTest/.../model/PlayerSettingsTest.kt` |
 | ExoPlayer code (`ExoPlayerModel`, `FrameStepper`), `MediaStoreVideoLibrary` | Not tested | Needs a real player or Android storage. |
@@ -64,17 +64,18 @@ Use one when the code needs an Android `Context` or a real device feature, like 
 
 ## Coverage
 
-Line coverage of the unit tests, measured with JaCoCo. These numbers are from the day this table was written.
+Line coverage of the unit tests, measured with JaCoCo. These numbers are from 2026-12-19, at version 0.3.0.
 
 | Package | Lines covered | Coverage |
 |---|---|---|
-| `controller` | 133 / 160 | 83% |
-| `util` | 34 / 44 | 77% |
-| `model` | 2 / 219 | 1% |
-| `view` (all) | 0 / 589 | 0% |
-| **All** | **169 / 1051** | **16%** |
+| `controller` | 401 / 424 | 95% |
+| `util` | 55 / 65 | 85% |
+| `model` | 19 / 315 | 6% |
+| `view` (all) | 0 / 1285 | 0% |
+| `(root)` (`MainActivity`) | 0 / 50 | 0% |
+| **All** | **475 / 2139** | **22%** |
 
-The business logic in `controller` and `util` is well covered (82% together). `model` is mostly code that talks to ExoPlayer, and `view` is drawing code, so neither is unit tested on purpose. The saved settings in `model` are covered by instrumented tests, which this report does not include.
+The business logic in `controller` and `util` is well covered (93% together). `model` is mostly code that talks to ExoPlayer, and `view` is drawing code, so neither is unit tested on purpose. The saved settings in `model` are covered by instrumented tests, which this report does not include.
 
 To measure the current state:
 
