@@ -40,7 +40,7 @@ A gallery of the videos on the device, grouped by folder, with thumbnails, searc
 
 ### Reading the list
 
-`MediaStoreVideoLibrary.loadVideos()` queries `MediaStore.Video.Media` on the IO dispatcher. It needs the storage permission (`READ_MEDIA_VIDEO`, or `READ_EXTERNAL_STORAGE` up to API 32), so without it the list is empty. On every `ON_RESUME` of the activity (`LifecycleEventEffect`), `PlayerScreen` passes the result of the permission check to `LibraryController.onAccessChecked(granted)`. That reloads the list when the app comes back to the front, for example after the user granted the permission or added a file. While reloading, the old list stays on screen.
+`MediaStoreVideoLibrary.loadVideos()` queries `MediaStore.Video.Media` on the IO dispatcher. It needs the storage permission (`READ_MEDIA_VIDEO`, or `READ_EXTERNAL_STORAGE` up to API 32), so without it the list is empty. On every `ON_RESUME` of the activity (`LifecycleEventEffect`), `PlayerScreen` passes the result of the permission check to `LibraryController.onAccessChecked(granted)`. That reloads the list when the app comes back to the front, for example after the user granted the permission or added a file. While reloading, the old list stays on screen. `loaded` says whether there is a list at all: it is false until the first read finishes and again once access is taken away, so the view shows a spinner then, not "No videos".
 
 ### Showing the right videos
 

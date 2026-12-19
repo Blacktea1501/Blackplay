@@ -24,11 +24,10 @@ class LibraryController(
     var allVideos by mutableStateOf<List<VideoItem>>(emptyList())
         private set
 
-    /** True while the list is being read and nothing has been read yet. */
-    var loading by mutableStateOf(false)
-        private set
-
-    /** True once the list was read at least once, so "no videos" can be told apart from "not read yet". */
+    /**
+     * True once the list was read, so "no videos" can be told apart from "not read yet". Reading again keeps it,
+     * so the old list stays on screen meanwhile. Losing access clears it: there is no list then.
+     */
     var loaded by mutableStateOf(false)
         private set
 
@@ -159,15 +158,14 @@ class LibraryController(
         } else {
             loadJob?.cancel()
             allVideos = emptyList()
-            loading = false
-            loaded = true
+            // Access given back later reads the list from scratch, with the spinner, not "No videos" until it is read.
+            loaded = false
         }
     }
 
     /** Reads the list again. The list on screen stays until the new one is ready. */
     fun refresh() {
         loadJob?.cancel()
-        loading = !loaded
         loadJob = scope.launch {
             val found = library.loadVideos()
             allVideos = found
@@ -181,7 +179,6 @@ class LibraryController(
             }
             if (folder != null && found.none { isIn(it, folder) }) folder = null
             loaded = true
-            loading = false
         }
     }
 

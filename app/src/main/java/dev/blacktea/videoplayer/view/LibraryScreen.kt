@@ -120,7 +120,7 @@ fun LibraryScreen(
                         TextButton(onClick = onBrowseFiles) { Text(stringResource(R.string.browse_files_instead), color = Color.White) }
                     }
                 }
-                !controller.loaded || controller.loading -> HeaderAndMessage(header) {
+                !controller.loaded -> HeaderAndMessage(header) {
                     CircularProgressIndicator(color = Color.White)
                 }
                 controller.allVideos.isEmpty() -> HeaderAndMessage(header) {
@@ -321,10 +321,9 @@ private fun CountRow(controller: LibraryController) {
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 8.dp).heightIn(min = 48.dp),
     ) {
-        val ready = controller.hasAccess && controller.loaded
         Text(
             text = when {
-                !ready -> ""
+                !controller.loaded -> ""
                 controller.showingFolders -> folderCountText(controller.matchingFolders.size)
                 else -> videoCountText(controller.videos.size)
             },

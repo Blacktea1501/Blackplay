@@ -39,7 +39,6 @@ class LibraryControllerTest {
     fun `videos load once access is granted`() = runTest {
         val [controller, fake] = newController()
         assertTrue(controller.loaded)
-        assertFalse(controller.loading)
         assertEquals(4, controller.allVideos.size)
         assertEquals(1, fake.loads)
     }
@@ -48,7 +47,7 @@ class LibraryControllerTest {
     fun `without access nothing loads and the list is empty`() = runTest {
         val [controller, fake] = newController(granted = false)
         assertFalse(controller.hasAccess)
-        assertTrue(controller.loaded)
+        assertFalse(controller.loaded)
         assertTrue(controller.videos.isEmpty())
         assertEquals(0, fake.loads)
     }
@@ -60,6 +59,18 @@ class LibraryControllerTest {
         runCurrent()
         assertEquals(4, controller.videos.size)
         assertEquals(1, fake.loads)
+    }
+
+    @Test
+    fun `access given back counts as not read until the list is read again`() = runTest {
+        val [controller, _] = newController()
+        controller.onAccessChecked(false)
+        controller.onAccessChecked(true)
+        // Still reading: the view shows the spinner, not "No videos".
+        assertFalse(controller.loaded)
+        runCurrent()
+        assertTrue(controller.loaded)
+        assertEquals(4, controller.allVideos.size)
     }
 
     @Test
@@ -460,7 +471,7 @@ class LibraryControllerTest {
     fun `refresh keeps the list on screen while reading again`() = runTest {
         val [controller, _] = newController()
         controller.refresh()
-        assertFalse(controller.loading)
+        assertTrue(controller.loaded)
         assertEquals(4, controller.allVideos.size)
     }
 
