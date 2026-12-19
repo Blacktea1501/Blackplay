@@ -1,5 +1,6 @@
 package dev.blacktea.videoplayer.controller
 
+import dev.blacktea.videoplayer.model.MemoryFavoriteStore
 import dev.blacktea.videoplayer.model.MemoryPinnedFolderStore
 import dev.blacktea.videoplayer.model.VideoItem
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -281,6 +282,83 @@ class LibraryControllerTest {
         controller.onPinToggled("Camera")
         controller.onQueryChanged("a")
         assertEquals("Camera", controller.matchingFolders.first().name)
+    }
+
+    @Test
+    fun `no Favorites folder shows until a video is a favorite`() = runTest {
+        val [controller, _] = newController()
+        assertFalse(controller.matchingFolders.any { it.name == FAVORITES_FOLDER })
+        controller.onFavoriteToggled(4)
+        val favorites = controller.matchingFolders.first()
+        assertEquals(FAVORITES_FOLDER, favorites.name)
+        assertEquals("Favorites", favorites.label)
+        assertEquals(1, favorites.videoCount)
+    }
+
+    @Test
+    fun `the Favorites folder lists the favorites from every folder`() = runTest {
+        val [controller, _] = newController()
+        controller.onFavoriteToggled(1)
+        controller.onFavoriteToggled(3)
+        controller.onFolderOpened(FAVORITES_FOLDER)
+        assertEquals("Favorites", controller.folderLabel)
+        assertEquals(setOf(1L, 3L), controller.videos.map { it.id }.toSet())
+    }
+
+    @Test
+    fun `the Favorites folder comes before pinned folders and is not a move destination`() = runTest {
+        val [controller, _] = newController()
+        controller.onPinToggled("Camera")
+        controller.onFavoriteToggled(2)
+        assertEquals(listOf(FAVORITES_FOLDER, "Camera", "Movies"), controller.matchingFolders.map { it.name })
+        assertFalse(controller.folderItems.any { it.name == FAVORITES_FOLDER })
+    }
+
+    @Test
+    fun `the Favorites folder cannot be pinned`() = runTest {
+        val [controller, _] = newController()
+        controller.onFavoriteToggled(2)
+        controller.onFolderHeld(FAVORITES_FOLDER)
+        assertNull(controller.folderMenu)
+    }
+
+    @Test
+    fun `removing the last favorite while in the Favorites folder goes back to the folders`() = runTest {
+        val [controller, _] = newController()
+        controller.onFavoriteToggled(2)
+        controller.onFolderOpened(FAVORITES_FOLDER)
+        controller.onFavoriteToggled(2)
+        assertNull(controller.folder)
+        assertFalse(controller.isFavorite(2))
+    }
+
+    @Test
+    fun `favorites are kept and found again`() = runTest {
+        val store = MemoryFavoriteStore()
+        val first = LibraryController(FakeVideoLibrary(sample), backgroundScope, favoriteStore = store)
+        first.onFavoriteToggled(3)
+        val second = LibraryController(FakeVideoLibrary(sample), backgroundScope, favoriteStore = store)
+        assertTrue(second.isFavorite(3))
+    }
+
+    @Test
+    fun `a favorite whose video is gone is forgotten on refresh`() = runTest {
+        val [controller, fake] = newController()
+        controller.onFavoriteToggled(2)
+        controller.onFavoriteToggled(3)
+        fake.videos = sample.filter { it.id != 2L }
+        controller.refresh()
+        runCurrent()
+        assertEquals(setOf(3L), controller.favoriteIds)
+    }
+
+    @Test
+    fun `next and previous stay among the favorites when played from the Favorites folder`() = runTest {
+        val [controller, _] = newController()
+        controller.onFavoriteToggled(1)
+        controller.onFavoriteToggled(3)
+        controller.onFolderOpened(FAVORITES_FOLDER)
+        assertEquals(setOf(1L, 3L), controller.playlistAround(1).map { it.id }.toSet())
     }
 
     @Test

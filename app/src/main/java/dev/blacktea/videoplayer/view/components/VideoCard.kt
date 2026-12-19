@@ -7,6 +7,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -33,6 +35,8 @@ fun VideoCard(
     modifier: Modifier = Modifier,
     selecting: Boolean = false,
     selected: Boolean = false,
+    favorite: Boolean = false,
+    onFavoriteClick: () -> Unit = {},
 ) {
     val thumbnail by produceState<Bitmap?>(initialValue = null, key1 = title, key2 = durationText) {
         value = loadThumbnail()
@@ -67,6 +71,7 @@ fun VideoCard(
             }
             if (selected) Box(modifier = Modifier.fillMaxSize().background(Color.White.copy(alpha = 0.22f)))
             if (selecting) SelectionMark(selected = selected, modifier = Modifier.align(Alignment.TopStart).padding(8.dp))
+            if (!selecting) FavoriteHeart(favorite = favorite, onClick = onFavoriteClick, modifier = Modifier.align(Alignment.TopEnd))
             if (durationText.isNotEmpty()) {
                 Text(
                     text = durationText,
@@ -97,6 +102,31 @@ fun VideoCard(
                 style = MaterialTheme.typography.labelSmall,
                 maxLines = 1,
                 modifier = Modifier.padding(start = 2.dp, end = 2.dp, top = 2.dp, bottom = 4.dp),
+            )
+        }
+    }
+}
+
+/** The small heart in the corner of a picture: filled for a favorite. Tapping it adds or removes the video from the favorites. */
+@Composable
+private fun FavoriteHeart(favorite: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    // The touch area is bigger than the dark circle it draws.
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = modifier
+            .size(44.dp)
+            .clip(CircleShape)
+            .clickable(onClick = onClick),
+    ) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier.size(28.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.45f)),
+        ) {
+            Icon(
+                if (favorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
+                contentDescription = if (favorite) "Remove from favorites" else "Add to favorites",
+                tint = if (favorite) Color(0xFFFF4D6D) else Color.White,
+                modifier = Modifier.size(16.dp),
             )
         }
     }

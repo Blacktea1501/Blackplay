@@ -153,6 +153,8 @@ fun LibraryScreen(
                                     onClick = { if (controller.onVideoClicked(video)) onOpenVideo(video) },
                                     selecting = controller.selecting,
                                     selected = video.id in controller.selectedIds,
+                                    favorite = controller.isFavorite(video.id),
+                                    onFavoriteClick = { controller.onFavoriteToggled(video.id) },
                                 )
                             }
                         }

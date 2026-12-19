@@ -71,7 +71,7 @@ private fun PlayerApp(externalVideoUri: Uri?, resumeCount: Int, onExternalVideoO
     val context = LocalContext.current
     val model = remember { ExoPlayerModel(context) }
     val scope = remember { CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate) }
-    val library = remember { LibraryController(MediaStoreVideoLibrary(context), scope, PreferencesPinnedFolderStore(context)) }
+    val library = remember { LibraryController(MediaStoreVideoLibrary(context), scope, PreferencesPinnedFolderStore(context), PreferencesFavoriteStore(context)) }
     val controller = remember {
         PlayerController(model, scope, playlist = { library.playlistAround(model.videoId) })
             .also { library.onVideosTrashed = it::onVideosRemoved }

@@ -14,6 +14,12 @@ enum class LibrarySort { NEWEST, OLDEST, NAME, LONGEST, LARGEST }
 /** How the library lists its folders. */
 enum class FolderSort { NEWEST, NAME, MOST_VIDEOS }
 
+/**
+ * The name of the Favorites folder, which is not a real folder: it lists the videos marked with a heart,
+ * wherever they are stored. The character in front keeps it apart from any folder on the device.
+ */
+const val FAVORITES_FOLDER = "\u0000favorites"
+
 /** How far a list is scrolled: the first item in view, and how far into it the list is. */
 data class ScrollPosition(val firstVisibleItem: Int = 0, val offset: Int = 0)
 
@@ -25,6 +31,7 @@ class LibraryController(
     private val library: VideoLibrary,
     private val scope: CoroutineScope,
     private val pinnedStore: PinnedFolderStore = MemoryPinnedFolderStore(),
+    private val favoriteStore: FavoriteStore = MemoryFavoriteStore(),
 ) {
     /** Every video found, in no particular order. */
     var allVideos by mutableStateOf<List<VideoItem>>(emptyList())
@@ -60,6 +67,10 @@ class LibraryController(
 
     /** The order of the folder list. */
     var folderSort by mutableStateOf(FolderSort.NEWEST)
+        private set
+
+    /** The ids of the videos marked as favorite. */
+    var favoriteIds by mutableStateOf(favoriteStore.load())
         private set
 
     /** The folder that is open, or null at the top level, where the folders are listed. */
@@ -101,7 +112,20 @@ class LibraryController(
     /** The [folderItems] whose name fits the search, or all of them without a search. Pinned folders come first, then the chosen [folderSort] order. */
     val matchingFolders: List<FolderItem> by derivedStateOf {
         val words = searchWords()
-        folderItems.filter { item -> words.all { item.label.lowercase().contains(it) } }.sortedWith(compareByDescending<FolderItem> { it.name in pinnedFolders }.then(folderComparatorFor(folderSort)))
+        (listOfNotNull(favoritesItem) + folderItems)
+            .filter { item -> words.all { item.label.lowercase().contains(it) } }
+            .sortedWith(
+                compareByDescending<FolderItem> { it.name == FAVORITES_FOLDER }
+                    .thenByDescending { it.name in pinnedFolders }
+                    .then(folderComparatorFor(folderSort)),
+            )
+    }
+
+    /** The Favorites folder as a card in the folder list, or null while no video is a favorite. */
+    private val favoritesItem: FolderItem? by derivedStateOf {
+        val favorites = allVideos.filter { it.id in favoriteIds }
+        if (favorites.isEmpty()) null
+        else FolderItem(FAVORITES_FOLDER, labelOf(FAVORITES_FOLDER), favorites.size, favorites.minWith(comparatorFor(LibrarySort.NEWEST)))
     }
 
     /** True when the list on screen, folders or videos, has something to show. */
@@ -115,7 +139,7 @@ class LibraryController(
     val videos: List<VideoItem> by derivedStateOf {
         val words = searchWords()
         val matching = allVideos.filter { video ->
-            (folder == null || video.folder == folder) &&
+            isInOpenFolder(video) &&
                 words.all { video.title.lowercase().contains(it) || (folder == null && video.folder.lowercase().contains(it)) }
         }
         matching.sortedWith(comparatorFor(sort))
@@ -188,7 +212,11 @@ class LibraryController(
             val present = found.mapTo(HashSet()) { it.id }
             if (!present.containsAll(selectedIds)) selectedIds = selectedIds.filterTo(HashSet()) { it in present }
             // A folder that no longer holds videos must not leave the list empty.
-            if (folder != null && found.none { it.folder == folder }) folder = null
+            if (found.isNotEmpty() && !present.containsAll(favoriteIds)) {
+                favoriteIds = favoriteIds.filterTo(HashSet()) { it in present }
+                favoriteStore.save(favoriteIds)
+            }
+            if (folder != null && found.none { isIn(it, folder) }) folder = null
             loaded = true
             loading = false
         }
@@ -377,6 +405,8 @@ class LibraryController(
      * in the chosen order. Empty when the video is not in the library.
      */
     fun playlistAround(videoId: Long?): List<VideoItem> {
+        // Played from the Favorites folder: go on with the favorites.
+        if (folder == FAVORITES_FOLDER && videoId in favoriteIds) return allVideos.filter { it.id in favoriteIds }.sortedWith(comparatorFor(sort))
         val inFolder = allVideos.firstOrNull { it.id == videoId }?.folder ?: return emptyList()
         return allVideos.filter { it.folder == inFolder }.sortedWith(comparatorFor(sort))
     }
@@ -433,7 +463,18 @@ class LibraryController(
 
     /** A folder card was held: its menu opens. */
     fun onFolderHeld(name: String) {
-        folderMenu = name
+        // The Favorites folder always comes first, so there is nothing to pin.
+        if (name != FAVORITES_FOLDER) folderMenu = name
+    }
+
+    fun isFavorite(videoId: Long): Boolean = videoId in favoriteIds
+
+    /** The heart on a video card was tapped: the video joins or leaves the Favorites folder. Nothing is copied. */
+    fun onFavoriteToggled(videoId: Long) {
+        favoriteIds = if (videoId in favoriteIds) favoriteIds - videoId else favoriteIds + videoId
+        favoriteStore.save(favoriteIds)
+        // With no favorite left the Favorites folder is gone, so leave it.
+        if (folder == FAVORITES_FOLDER && favoriteIds.isEmpty()) onFolderClosed()
     }
 
     fun onFolderMenuDismissed() {
@@ -459,7 +500,17 @@ class LibraryController(
     private fun cleanFolderName(raw: String): String =
         raw.replace(ILLEGAL_NAME_CHARACTERS, "").replace(Regex("\\s+"), " ").trim().take(MAX_FOLDER_NAME_LENGTH).trim().trim('.')
 
-    private fun labelOf(folderName: String): String = folderName.ifEmpty { OTHER_FOLDER_LABEL }
+    private fun labelOf(folderName: String): String = when (folderName) {
+        FAVORITES_FOLDER -> FAVORITES_LABEL
+        "" -> OTHER_FOLDER_LABEL
+        else -> folderName
+    }
+
+    /** Whether [video] belongs to the folder named [name], the Favorites folder included. */
+    private fun isIn(video: VideoItem, name: String?): Boolean =
+        if (name == FAVORITES_FOLDER) video.id in favoriteIds else video.folder == name
+
+    private fun isInOpenFolder(video: VideoItem): Boolean = folder == null || isIn(video, folder)
 
     private fun folderComparatorFor(order: FolderSort): Comparator<FolderItem> {
         val newestFirst = comparatorFor(LibrarySort.NEWEST)
@@ -481,6 +532,7 @@ class LibraryController(
 
     private companion object {
         const val OTHER_FOLDER_LABEL = "Other"
+        const val FAVORITES_LABEL = "Favorites"
         const val FOLDERS_SCROLL_KEY = "folders"
 
         /** Android only lets videos live under these top folders. */
