@@ -11,25 +11,31 @@ class GestureDecisionsTest {
     }
     private val width = 2000f
     private val height = 1000f
-    private val density = 2f // the edge deadzone is 80 px
 
     private fun TestScope.newController() = PlayerController(model, backgroundScope, clock = { 0L })
 
     @Test
-    fun `a swipe may not start inside the edge deadzone`() = runTest {
+    fun `a swipe may not start inside the system gesture strips`() = runTest {
         val controller = newController()
-        assertFalse(controller.canStartSwipeSeek(79f, width, density))
-        assertFalse(controller.canStartSwipeSeek(width - 79f, width, density))
-        assertTrue(controller.canStartSwipeSeek(80f, width, density))
-        assertTrue(controller.canStartSwipeSeek(width - 80f, width, density))
-        assertTrue(controller.canStartSwipeSeek(width / 2, width, density))
+        assertFalse(controller.canStartSwipeSeek(79f, width, 80f, 60f))
+        assertFalse(controller.canStartSwipeSeek(width - 59f, width, 80f, 60f))
+        assertTrue(controller.canStartSwipeSeek(80f, width, 80f, 60f))
+        assertTrue(controller.canStartSwipeSeek(width - 60f, width, 80f, 60f))
+        assertTrue(controller.canStartSwipeSeek(width / 2, width, 80f, 60f))
+    }
+
+    @Test
+    fun `with no gesture strips a swipe may start at the very edge`() = runTest {
+        val controller = newController()
+        assertTrue(controller.canStartSwipeSeek(0f, width, 0f, 0f))
+        assertTrue(controller.canStartSwipeSeek(width, width, 0f, 0f))
     }
 
     @Test
     fun `a swipe may not start while zoomed in`() = runTest {
         val controller = newController()
         controller.onZoomGesture(width / 2, height / 2, 0f, 0f, 2f, width, height)
-        assertFalse(controller.canStartSwipeSeek(width / 2, width, density))
+        assertFalse(controller.canStartSwipeSeek(width / 2, width, 0f, 0f))
     }
 
     @Test

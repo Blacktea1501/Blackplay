@@ -9,6 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
@@ -25,7 +26,7 @@ fun VideoSurface(
     onHoldStart: () -> Unit,
     onHoldDrag: (rightFraction: Float) -> Unit,
     onHoldEnd: () -> Unit,
-    canStartSeek: (downX: Float, width: Float, density: Float) -> Boolean,
+    canStartSeek: (downX: Float, width: Float, leftGestureInset: Float, rightGestureInset: Float) -> Boolean,
     seekVerdict: (totalX: Float, totalY: Float, touchSlop: Float) -> SwipeVerdict,
     onSeekStart: () -> Unit,
     onSeekDrag: (rightFraction: Float) -> Unit,
@@ -36,6 +37,9 @@ fun VideoSurface(
     onZoomGesture: (centroidX: Float, centroidY: Float, panX: Float, panY: Float, zoomChange: Float, width: Float, height: Float) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // The strips at the screen edges that the system keeps for its back gesture.
+    val gestureInsets = WindowInsets.systemGestures
+    val layoutDirection = LocalLayoutDirection.current
     Box(modifier = modifier.fillMaxSize()) {
         AndroidView(
             modifier = Modifier.fillMaxSize(),
@@ -84,7 +88,9 @@ fun VideoSurface(
                 .pointerInput(Unit) {
                     awaitEachGesture {
                         val down = awaitFirstDown(requireUnconsumed = false)
-                        if (!canStartSeek(down.position.x, size.width.toFloat(), density)) return@awaitEachGesture
+                        val left = gestureInsets.getLeft(this@pointerInput, layoutDirection).toFloat()
+                        val right = gestureInsets.getRight(this@pointerInput, layoutDirection).toFloat()
+                        if (!canStartSeek(down.position.x, size.width.toFloat(), left, right)) return@awaitEachGesture
                         var total = Offset.Zero
                         var seeking = false
                         try {

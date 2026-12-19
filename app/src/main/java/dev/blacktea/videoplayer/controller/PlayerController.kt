@@ -38,9 +38,6 @@ private val DOUBLE_TAP_WAIT = 350.milliseconds
 /** Holding starts only in the right part of the screen, from this share of the width on. */
 private const val HOLD_ZONE_START = 0.5f
 
-/** A swipe that starts this close to the left or right edge never seeks, so the system back gesture still works. */
-private const val SWIPE_EDGE_DEADZONE_DP = 40f
-
 /** Two taps count as a double tap when they come this close together in time and place. */
 private const val DOUBLE_TAP_WINDOW_MS = 300L
 private const val DOUBLE_TAP_MAX_DISTANCE_PX = 100f
@@ -661,13 +658,11 @@ class PlayerController(
 
     /**
      * Whether a finger that went down at [downX] on a picture [width] pixels wide may start a swipe seek. Not while zoomed
-     * in, where a drag moves the picture, and not at the left and right edge, which belongs to the system back gesture.
-     * [density] is the screen's pixels per dp.
+     * in, where a drag moves the picture, and not in the strips at the left and right edge that the system keeps for its
+     * back gesture: [leftGestureInset] and [rightGestureInset] are their widths in pixels, 0 with button navigation.
      */
-    fun canStartSwipeSeek(downX: Float, width: Float, density: Float): Boolean {
-        val edge = SWIPE_EDGE_DEADZONE_DP * density
-        return zoom <= MIN_ZOOM && downX >= edge && downX <= width - edge
-    }
+    fun canStartSwipeSeek(downX: Float, width: Float, leftGestureInset: Float, rightGestureInset: Float): Boolean =
+        zoom <= MIN_ZOOM && downX >= leftGestureInset && downX <= width - rightGestureInset
 
     /** Tells a seek swipe from other drags: [totalX] and [totalY] are how far the finger moved since it went down, and [touchSlop] is the distance below which it has not really moved. */
     fun swipeVerdict(totalX: Float, totalY: Float, touchSlop: Float): SwipeVerdict = when {
