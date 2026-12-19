@@ -5,12 +5,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.blacktea.videoplayer.R
+import dev.blacktea.videoplayer.view.theme.*
 
 /** One entry of the track menu: the [title] is null when the file names the track in no way, and the menu numbers it. */
 data class TrackItem(val id: String, val title: String?, val selected: Boolean)
@@ -35,7 +35,7 @@ fun TracksControl(
     Box(modifier = modifier) {
         IconButton(
             onClick = onButtonClick,
-            colors = IconButtonDefaults.iconButtonColors(contentColor = Color.White),
+            colors = IconButtonDefaults.iconButtonColors(contentColor = ContentColor),
         ) {
             Icon(painterResource(R.drawable.ic_subtitles), contentDescription = stringResource(R.string.audio_and_subtitles))
         }
@@ -69,7 +69,7 @@ fun TracksControl(
 private fun MenuHeader(text: String) {
     Text(
         text = text,
-        color = Color.White.copy(alpha = 0.6f),
+        color = MutedContentColor,
         style = MaterialTheme.typography.labelLarge,
         fontWeight = FontWeight.Bold,
         modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 4.dp),

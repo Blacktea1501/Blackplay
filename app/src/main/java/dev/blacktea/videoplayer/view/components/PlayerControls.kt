@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.*
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.unit.dp
+import dev.blacktea.videoplayer.view.theme.*
 
 /** The bottom bar: seek bar on top, previous/next video, skip, frame-step and play/pause buttons below. Holds no state. */
 @Composable
@@ -29,7 +30,7 @@ fun PlayerControls(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.75f))))
+            .background(Brush.verticalGradient(listOf(Color.Transparent, ControlsShadeColor)))
             .windowInsetsPadding(WindowInsets.navigationBarsIgnoringVisibility)
             .displayCutoutPadding()
             .padding(start = 16.dp, end = 16.dp, top = 32.dp, bottom = 12.dp),

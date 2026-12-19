@@ -16,7 +16,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.*
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.*
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -34,6 +33,7 @@ import dev.blacktea.videoplayer.model.PlayerSettings
 import dev.blacktea.videoplayer.model.TrackOption
 import dev.blacktea.videoplayer.util.trackTitle
 import dev.blacktea.videoplayer.view.components.*
+import dev.blacktea.videoplayer.view.theme.*
 
 /** How long the controls take to fade in and out. Out is slower, so it reads as a gentle fade. */
 private const val CONTROLS_FADE_IN_MS = 200
@@ -144,7 +144,7 @@ fun PlayerScreen(
     val hold = controller.hold
     val scrubber = controller.scrubber
     val zoom = controller.zoom
-    Box(modifier = modifier.fillMaxSize().background(Color.Black)) {
+    Box(modifier = modifier.fillMaxSize().background(ScreenColor)) {
         if (model.videoUri != null) {
             VideoSurface(
                 player = player,
@@ -166,7 +166,7 @@ fun PlayerScreen(
             model.playbackError?.let { error ->
                 Text(
                     text = stringResource(error.messageRes()),
-                    color = Color.White,
+                    color = ContentColor,
                     style = MaterialTheme.typography.titleMedium,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.align(Alignment.Center).padding(horizontal = 32.dp).widthIn(max = 560.dp),

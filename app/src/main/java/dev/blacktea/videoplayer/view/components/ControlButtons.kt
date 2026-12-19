@@ -19,7 +19,7 @@ import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import dev.blacktea.videoplayer.view.theme.OverlayColor
+import dev.blacktea.videoplayer.view.theme.*
 
 @Composable
 fun StepButton(forward: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
@@ -28,7 +28,7 @@ fun StepButton(forward: Boolean, onClick: () -> Unit, modifier: Modifier = Modif
         shape = CircleShape,
         colors = IconButtonDefaults.filledIconButtonColors(
             containerColor = OverlayColor,
-            contentColor = Color.White,
+            contentColor = ContentColor,
         ),
         modifier = modifier.size(44.dp),
     ) {
@@ -55,8 +55,8 @@ fun PlayPauseButton(
         onClick = onClick,
         shape = CircleShape,
         colors = IconButtonDefaults.filledIconButtonColors(
-            containerColor = Color.White,
-            contentColor = Color.Black,
+            containerColor = HighlightColor,
+            contentColor = OnHighlightColor,
         ),
         modifier = modifier.size(60.dp),
     ) {
@@ -68,7 +68,7 @@ fun PlayPauseButton(
                         Modifier
                             .width(7.dp)
                             .height(24.dp)
-                            .background(Color.Black, RoundedCornerShape(2.dp)),
+                            .background(OnHighlightColor, RoundedCornerShape(2.dp)),
                     )
                 }
             }
@@ -90,9 +90,9 @@ fun NeighbourVideoButton(forward: Boolean, enabled: Boolean, onClick: () -> Unit
         shape = CircleShape,
         colors = IconButtonDefaults.filledIconButtonColors(
             containerColor = OverlayColor,
-            contentColor = Color.White,
+            contentColor = ContentColor,
             disabledContainerColor = OverlayColor,
-            disabledContentColor = Color.White.copy(alpha = 0.35f),
+            disabledContentColor = DisabledContentColor,
         ),
         modifier = modifier.size(40.dp),
     ) {
@@ -131,7 +131,7 @@ fun SkipButton(forward: Boolean, seconds: Int, onClick: () -> Unit, modifier: Mo
         shape = CircleShape,
         colors = IconButtonDefaults.filledIconButtonColors(
             containerColor = OverlayColor,
-            contentColor = Color.White,
+            contentColor = ContentColor,
         ),
         modifier = modifier.size(44.dp),
     ) {

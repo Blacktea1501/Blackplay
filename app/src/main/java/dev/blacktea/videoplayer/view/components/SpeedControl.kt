@@ -4,9 +4,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import dev.blacktea.videoplayer.util.formatSpeed
-import dev.blacktea.videoplayer.view.theme.OverlayColor
+import dev.blacktea.videoplayer.view.theme.*
 
 /** Button showing the current speed, with a menu to pick another one. Holds no state. */
 @Composable
@@ -24,7 +23,7 @@ fun SpeedControl(
             onClick = onButtonClick,
             colors = ButtonDefaults.filledTonalButtonColors(
                 containerColor = OverlayColor,
-                contentColor = Color.White,
+                contentColor = ContentColor,
             ),
         ) { Text(formatSpeed(speed)) }
         StyledMenu(expanded = menuVisible, onDismiss = onMenuDismiss) {

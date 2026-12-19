@@ -8,13 +8,13 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.*
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.*
 import dev.blacktea.videoplayer.util.formatTime
 import kotlin.math.roundToInt
+import dev.blacktea.videoplayer.view.theme.*
 
 private val TrackHeight = 3.dp
 private val ThumbSize = 12.dp
@@ -42,7 +42,7 @@ fun SeekBar(
 
     val labelStyle = MaterialTheme.typography.labelMedium
     Row(verticalAlignment = Alignment.CenterVertically, modifier = modifier) {
-        Text(formatTime(positionMs), color = Color.White, style = labelStyle)
+        Text(formatTime(positionMs), color = ContentColor, style = labelStyle)
         Box(
             contentAlignment = Alignment.CenterStart,
             modifier = Modifier
@@ -79,24 +79,24 @@ fun SeekBar(
                     .fillMaxWidth()
                     .height(TrackHeight)
                     .clip(CircleShape)
-                    .background(Color.White.copy(alpha = 0.3f)),
+                    .background(SeekTrackColor),
             )
             Box(
                 Modifier
                     .fillMaxWidth(fraction)
                     .height(TrackHeight)
                     .clip(CircleShape)
-                    .background(Color.White),
+                    .background(ContentColor),
             )
             if (enabled) {
                 Box(
                     Modifier
                         .offset { IntOffset((fraction * widthPx - thumbSizePx / 2).roundToInt(), 0) }
                         .size(ThumbSize)
-                        .background(Color.White, CircleShape),
+                        .background(ContentColor, CircleShape),
                 )
             }
         }
-        Text(formatTime(durationMs), color = Color.White, style = labelStyle)
+        Text(formatTime(durationMs), color = ContentColor, style = labelStyle)
     }
 }

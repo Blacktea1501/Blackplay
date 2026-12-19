@@ -49,7 +49,7 @@ All in [`view/components/`](../../app/src/main/java/dev/blacktea/videoplayer/vie
 | `SettingsSectionHeader`, `InfoRow`, `RadioRow`, `SwitchRow` | SettingsRows.kt | Rows of the settings page. |
 | `HoldSpeedLabel` | HoldSpeedLabel.kt | The temporary speed pill. |
 
-Theme: [`view/theme/`](../../app/src/main/java/dev/blacktea/videoplayer/view/theme/) has the Material theme and the overlay color (black at 55%).
+Theme: [`view/theme/`](../../app/src/main/java/dev/blacktea/videoplayer/view/theme/) has the Material theme and the app's colors. The app is always dark, so [Colors.kt](../../app/src/main/java/dev/blacktea/videoplayer/view/theme/Colors.kt) names each color by what it is for: `ContentColor` for text and icons, quieter steps such as `DetailColor` and `HintColor`, `HighlightColor` with `OnHighlightColor` for controls drawn light, backgrounds such as `ScreenColor` and `OverlayColor`, and a few more. Views use these names, never `Color.White` or a raw value, so a shade changes in one place.
 
 ## Text and languages
 

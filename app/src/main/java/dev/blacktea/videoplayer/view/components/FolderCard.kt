@@ -19,7 +19,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import dev.blacktea.videoplayer.view.theme.LibraryCardColor
+import dev.blacktea.videoplayer.view.theme.*
 
 /**
  * One folder in the library grid: the picture of one of its videos, drawn as a small stack so it reads
@@ -73,7 +73,7 @@ fun FolderCard(
                 Icon(
                     Icons.Filled.PlayArrow,
                     contentDescription = null,
-                    tint = Color.White.copy(alpha = 0.18f),
+                    tint = ThumbnailPlaceholderColor,
                     modifier = Modifier.align(Alignment.Center).size(40.dp),
                 )
             }
@@ -81,11 +81,11 @@ fun FolderCard(
                 Icon(
                     PinIcon,
                     contentDescription = stringResource(R.string.pinned),
-                    tint = Color.Black,
+                    tint = OnHighlightColor,
                     modifier = Modifier
                         .align(Alignment.TopEnd)
                         .padding(8.dp)
-                        .background(Color.White, CircleShape)
+                        .background(HighlightColor, CircleShape)
                         .padding(5.dp)
                         .size(16.dp),
                 )
@@ -94,7 +94,7 @@ fun FolderCard(
         Spacer(Modifier.height(8.dp))
         Text(
             text = name,
-            color = Color.White,
+            color = ContentColor,
             style = MaterialTheme.typography.bodyMedium,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
@@ -102,7 +102,7 @@ fun FolderCard(
         )
         Text(
             text = details,
-            color = Color.White.copy(alpha = 0.55f),
+            color = DetailColor,
             style = MaterialTheme.typography.labelSmall,
             maxLines = 1,
             modifier = Modifier.padding(start = 2.dp, end = 2.dp, top = 2.dp, bottom = 4.dp),
@@ -119,6 +119,6 @@ private fun ColumnScope.StackSheet(widthFraction: Float, alpha: Float) {
             .height(5.dp)
             .padding(bottom = 1.dp)
             .clip(RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp))
-            .background(Color.White.copy(alpha = alpha)),
+            .background(ContentColor.copy(alpha = alpha)),
     )
 }

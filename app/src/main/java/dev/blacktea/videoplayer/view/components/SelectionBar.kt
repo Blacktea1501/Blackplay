@@ -10,10 +10,10 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import dev.blacktea.videoplayer.R
+import dev.blacktea.videoplayer.view.theme.*
 
 /** The bar that replaces the search box while videos are being picked: how many, and what to do with them. */
 @Composable
@@ -33,24 +33,24 @@ fun SelectionBar(
     ) {
         IconButton(
             onClick = onClose,
-            colors = IconButtonDefaults.iconButtonColors(contentColor = Color.White),
+            colors = IconButtonDefaults.iconButtonColors(contentColor = ContentColor),
         ) { Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.cancel_selecting)) }
         Text(
             text = countText,
-            color = Color.White,
+            color = ContentColor,
             style = MaterialTheme.typography.titleMedium,
             maxLines = 1,
             modifier = Modifier.weight(1f).padding(start = 4.dp),
         )
-        TextButton(onClick = onSelectAll) { Text(stringResource(if (allSelected) R.string.select_none else R.string.select_all), color = Color.White) }
+        TextButton(onClick = onSelectAll) { Text(stringResource(if (allSelected) R.string.select_none else R.string.select_all), color = ContentColor) }
         // Icons, so five controls fit in a bar on a phone about 360 dp wide.
-        IconButton(onClick = onShare, colors = IconButtonDefaults.iconButtonColors(contentColor = Color.White)) {
+        IconButton(onClick = onShare, colors = IconButtonDefaults.iconButtonColors(contentColor = ContentColor)) {
             Icon(Icons.Filled.Share, contentDescription = stringResource(R.string.share))
         }
-        IconButton(onClick = onMove, colors = IconButtonDefaults.iconButtonColors(contentColor = Color.White)) {
+        IconButton(onClick = onMove, colors = IconButtonDefaults.iconButtonColors(contentColor = ContentColor)) {
             Icon(painterResource(R.drawable.ic_move), contentDescription = stringResource(R.string.move))
         }
-        IconButton(onClick = onDelete, colors = IconButtonDefaults.iconButtonColors(contentColor = Color(0xFFFF8A80))) {
+        IconButton(onClick = onDelete, colors = IconButtonDefaults.iconButtonColors(contentColor = DeleteColor)) {
             Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.delete))
         }
     }

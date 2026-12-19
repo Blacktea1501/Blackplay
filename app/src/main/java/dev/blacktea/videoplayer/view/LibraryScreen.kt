@@ -20,7 +20,6 @@ import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.*
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.layout.layout
@@ -34,7 +33,7 @@ import androidx.compose.ui.unit.dp
 import dev.blacktea.videoplayer.controller.*
 import dev.blacktea.videoplayer.util.*
 import dev.blacktea.videoplayer.view.components.*
-import dev.blacktea.videoplayer.view.theme.LibraryCardColor
+import dev.blacktea.videoplayer.view.theme.*
 
 /**
  * The video library: a searchable grid of the videos on the device.
@@ -62,7 +61,7 @@ fun LibraryScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(Color.Black)
+            .background(ScreenColor)
             .statusBarsPadding()
             .displayCutoutPadding()
             .imePadding(),
@@ -114,21 +113,21 @@ fun LibraryScreen(
                     ) {
                         Button(
                             onClick = onAllowAccess,
-                            colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color.Black),
+                            colors = ButtonDefaults.buttonColors(containerColor = HighlightColor, contentColor = OnHighlightColor),
                         ) { Text(stringResource(R.string.allow_access)) }
-                        TextButton(onClick = onOpenAppSettings) { Text(stringResource(R.string.open_app_settings), color = Color.White) }
-                        TextButton(onClick = onBrowseFiles) { Text(stringResource(R.string.browse_files_instead), color = Color.White) }
+                        TextButton(onClick = onOpenAppSettings) { Text(stringResource(R.string.open_app_settings), color = ContentColor) }
+                        TextButton(onClick = onBrowseFiles) { Text(stringResource(R.string.browse_files_instead), color = ContentColor) }
                     }
                 }
                 !controller.loaded -> HeaderAndMessage(header) {
-                    CircularProgressIndicator(color = Color.White)
+                    CircularProgressIndicator(color = ContentColor)
                 }
                 controller.allVideos.isEmpty() -> HeaderAndMessage(header) {
                     LibraryMessage(
                         title = stringResource(R.string.no_videos_title),
                         text = stringResource(R.string.no_videos_text),
                     ) {
-                        TextButton(onClick = onBrowseFiles) { Text(stringResource(R.string.browse_files), color = Color.White) }
+                        TextButton(onClick = onBrowseFiles) { Text(stringResource(R.string.browse_files), color = ContentColor) }
                     }
                 }
                 !controller.hasResults -> HeaderAndMessage(header) {
@@ -224,7 +223,7 @@ private fun SearchBar(controller: LibraryController, onBack: (() -> Unit)?) {
             AnimatedVisibility(visible = compact) {
                 IconButton(
                     onClick = onBack,
-                    colors = IconButtonDefaults.iconButtonColors(contentColor = Color.White),
+                    colors = IconButtonDefaults.iconButtonColors(contentColor = ContentColor),
                 ) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back)) }
             }
         }
@@ -238,7 +237,7 @@ private fun SearchBar(controller: LibraryController, onBack: (() -> Unit)?) {
             SortMenu(controller) {
                 IconButton(
                     onClick = controller::onSortButtonClicked,
-                    colors = IconButtonDefaults.iconButtonColors(contentColor = Color.White),
+                    colors = IconButtonDefaults.iconButtonColors(contentColor = ContentColor),
                 ) { Icon(Icons.AutoMirrored.Filled.List, contentDescription = stringResource(R.string.sort_order, currentSortLabel(controller))) }
             }
         }
@@ -277,11 +276,11 @@ private fun FolderTitle(name: String, onBack: () -> Unit) {
     ) {
         IconButton(
             onClick = onBack,
-            colors = IconButtonDefaults.iconButtonColors(contentColor = Color.White),
+            colors = IconButtonDefaults.iconButtonColors(contentColor = ContentColor),
         ) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back_to_folders)) }
         Text(
             text = name,
-            color = Color.White,
+            color = ContentColor,
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold,
             maxLines = 1,
@@ -300,17 +299,17 @@ private fun LibraryTitle(onClose: (() -> Unit)?, onBrowseFiles: () -> Unit) {
         if (onClose != null) {
             IconButton(
                 onClick = onClose,
-                colors = IconButtonDefaults.iconButtonColors(contentColor = Color.White),
+                colors = IconButtonDefaults.iconButtonColors(contentColor = ContentColor),
             ) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back_to_video)) }
         }
         Text(
             text = stringResource(R.string.library),
-            color = Color.White,
+            color = ContentColor,
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.weight(1f).padding(start = if (onClose == null) 0.dp else 4.dp),
         )
-        TextButton(onClick = onBrowseFiles) { Text(stringResource(R.string.browse_files), color = Color.White.copy(alpha = 0.8f)) }
+        TextButton(onClick = onBrowseFiles) { Text(stringResource(R.string.browse_files), color = QuietActionColor) }
     }
 }
 
@@ -327,14 +326,14 @@ private fun CountRow(controller: LibraryController) {
                 controller.showingFolders -> folderCountText(controller.matchingFolders.size)
                 else -> videoCountText(controller.videos.size)
             },
-            color = Color.White.copy(alpha = 0.55f),
+            color = DetailColor,
             style = MaterialTheme.typography.labelLarge,
             modifier = Modifier.weight(1f),
         )
         SortMenu(controller) {
             TextButton(onClick = controller::onSortButtonClicked) {
-                Text(currentSortLabel(controller), color = Color.White)
-                Icon(Icons.Filled.ArrowDropDown, contentDescription = null, tint = Color.White)
+                Text(currentSortLabel(controller), color = ContentColor)
+                Icon(Icons.Filled.ArrowDropDown, contentDescription = null, tint = ContentColor)
             }
         }
     }

@@ -15,11 +15,10 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
-import dev.blacktea.videoplayer.view.theme.LibraryCardColor
+import dev.blacktea.videoplayer.view.theme.*
 
 /** A folder the videos can move to, as the dialog lists it. */
 data class FolderOption(val name: String, val details: String)
@@ -40,7 +39,7 @@ fun MoveFolderDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = LibraryCardColor,
-        title = { Text(stringResource(R.string.move_to), color = Color.White) },
+        title = { Text(stringResource(R.string.move_to), color = ContentColor) },
         text = {
             Column {
                 if (folders.isNotEmpty()) {
@@ -52,20 +51,20 @@ fun MoveFolderDialog(
                                     .clickable { onFolderChosen(index) }
                                     .padding(vertical = 10.dp, horizontal = 4.dp),
                             ) {
-                                Text(folder.name, color = Color.White, style = MaterialTheme.typography.bodyLarge, maxLines = 1)
-                                Text(folder.details, color = Color.White.copy(alpha = 0.55f), style = MaterialTheme.typography.labelSmall)
+                                Text(folder.name, color = ContentColor, style = MaterialTheme.typography.bodyLarge, maxLines = 1)
+                                Text(folder.details, color = DetailColor, style = MaterialTheme.typography.labelSmall)
                             }
                         }
                     }
                     Spacer(Modifier.height(12.dp))
                 }
-                Text(stringResource(R.string.new_folder), color = Color.White.copy(alpha = 0.7f), style = MaterialTheme.typography.labelLarge)
+                Text(stringResource(R.string.new_folder), color = SoftContentColor, style = MaterialTheme.typography.labelLarge)
                 Spacer(Modifier.height(6.dp))
                 BasicTextField(
                     state = nameState,
                     lineLimits = TextFieldLineLimits.SingleLine,
-                    textStyle = MaterialTheme.typography.bodyLarge.copy(color = Color.White),
-                    cursorBrush = SolidColor(Color.White),
+                    textStyle = MaterialTheme.typography.bodyLarge.copy(color = ContentColor),
+                    cursorBrush = SolidColor(ContentColor),
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                     onKeyboardAction = { if (canCreate) onCreate() },
                     decorator = { innerTextField ->
@@ -74,10 +73,10 @@ fun MoveFolderDialog(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(48.dp)
-                                .background(Color.Black.copy(alpha = 0.35f), CircleShape)
+                                .background(TextFieldColor, CircleShape)
                                 .padding(horizontal = 16.dp),
                         ) {
-                            if (nameState.text.isEmpty()) Text(stringResource(R.string.folder_name), color = Color.White.copy(alpha = 0.5f), maxLines = 1)
+                            if (nameState.text.isEmpty()) Text(stringResource(R.string.folder_name), color = HintColor, maxLines = 1)
                             innerTextField()
                         }
                     },
@@ -88,7 +87,7 @@ fun MoveFolderDialog(
             TextButton(onClick = onCreate, enabled = canCreate) { Text(stringResource(R.string.create_and_move)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel), color = Color.White) }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel), color = ContentColor) }
         },
     )
 }

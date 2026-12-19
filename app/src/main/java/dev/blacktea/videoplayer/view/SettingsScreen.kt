@@ -12,12 +12,12 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.*
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import dev.blacktea.videoplayer.controller.PlayerController
 import dev.blacktea.videoplayer.model.*
 import dev.blacktea.videoplayer.util.*
 import dev.blacktea.videoplayer.view.components.*
+import dev.blacktea.videoplayer.view.theme.*
 
 /** The settings page: a scrolling list of the [settings], then information about the open video from the [model]. */
 @Composable
@@ -27,7 +27,7 @@ fun SettingsScreen(model: PlayerModel, settings: PlayerSettings, controller: Pla
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(Color(0xFF121212))
+            .background(SettingsPageColor)
             .statusBarsPadding()
             .navigationBarsPadding()
             .displayCutoutPadding(),
@@ -35,11 +35,11 @@ fun SettingsScreen(model: PlayerModel, settings: PlayerSettings, controller: Pla
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(4.dp)) {
             IconButton(
                 onClick = controller::onSettingsClosed,
-                colors = IconButtonDefaults.iconButtonColors(contentColor = Color.White),
+                colors = IconButtonDefaults.iconButtonColors(contentColor = ContentColor),
             ) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
             }
-            Text(stringResource(R.string.settings), color = Color.White, style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(R.string.settings), color = ContentColor, style = MaterialTheme.typography.titleLarge)
         }
 
         val unknown = stringResource(R.string.info_unknown)

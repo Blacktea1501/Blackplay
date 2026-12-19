@@ -6,17 +6,16 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import dev.blacktea.videoplayer.util.formatSpeed
-import dev.blacktea.videoplayer.view.theme.OverlayColor
+import dev.blacktea.videoplayer.view.theme.*
 
 /** Small speed label, shown while the screen is held. */
 @Composable
 fun HoldSpeedLabel(speed: Float, modifier: Modifier = Modifier) {
     Text(
         text = "${formatSpeed(speed)} \u25B8\u25B8",
-        color = Color.White,
+        color = ContentColor,
         style = MaterialTheme.typography.titleSmall,
         modifier = modifier
             .background(OverlayColor, CircleShape)

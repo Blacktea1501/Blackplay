@@ -7,12 +7,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.*
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import dev.blacktea.videoplayer.view.theme.*
 
 @Composable
 fun SettingsSectionHeader(title: String, modifier: Modifier = Modifier) {
     Text(
         text = title,
-        color = Color.White.copy(alpha = 0.6f),
+        color = MutedContentColor,
         style = MaterialTheme.typography.titleSmall,
         modifier = modifier.padding(start = 16.dp, end = 16.dp, top = 24.dp, bottom = 8.dp),
     )
@@ -28,8 +29,8 @@ fun InfoRow(label: String, value: String, modifier: Modifier = Modifier) {
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 12.dp),
     ) {
-        Text(label, color = Color.White, style = MaterialTheme.typography.bodyLarge)
-        Text(value, color = Color.White.copy(alpha = 0.7f), style = MaterialTheme.typography.bodyLarge)
+        Text(label, color = ContentColor, style = MaterialTheme.typography.bodyLarge)
+        Text(value, color = SoftContentColor, style = MaterialTheme.typography.bodyLarge)
     }
 }
 
@@ -44,16 +45,16 @@ fun SwitchRow(label: String, checked: Boolean, onCheckedChange: (Boolean) -> Uni
             .clickable { onCheckedChange(!checked) }
             .padding(horizontal = 16.dp, vertical = 4.dp),
     ) {
-        Text(label, color = Color.White, style = MaterialTheme.typography.bodyLarge)
+        Text(label, color = ContentColor, style = MaterialTheme.typography.bodyLarge)
         Switch(
             checked = checked,
             onCheckedChange = onCheckedChange,
             colors = SwitchDefaults.colors(
-                checkedThumbColor = Color.Black,
-                checkedTrackColor = Color.White,
-                uncheckedThumbColor = Color.White.copy(alpha = 0.7f),
+                checkedThumbColor = OnHighlightColor,
+                checkedTrackColor = HighlightColor,
+                uncheckedThumbColor = SoftContentColor,
                 uncheckedTrackColor = Color.Transparent,
-                uncheckedBorderColor = Color.White.copy(alpha = 0.6f),
+                uncheckedBorderColor = MutedContentColor,
             ),
         )
     }
@@ -73,10 +74,10 @@ fun RadioRow(label: String, selected: Boolean, onClick: () -> Unit, modifier: Mo
             selected = selected,
             onClick = onClick,
             colors = RadioButtonDefaults.colors(
-                selectedColor = Color.White,
-                unselectedColor = Color.White.copy(alpha = 0.6f),
+                selectedColor = ContentColor,
+                unselectedColor = MutedContentColor,
             ),
         )
-        Text(label, color = Color.White, style = MaterialTheme.typography.bodyLarge)
+        Text(label, color = ContentColor, style = MaterialTheme.typography.bodyLarge)
     }
 }

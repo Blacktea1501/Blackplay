@@ -20,7 +20,7 @@ import androidx.compose.ui.graphics.*
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import dev.blacktea.videoplayer.view.theme.LibraryCardColor
+import dev.blacktea.videoplayer.view.theme.*
 
 /**
  * One video in the library grid: its picture with the length in a corner, then the title and details.
@@ -67,23 +67,23 @@ fun VideoCard(
                 Icon(
                     Icons.Filled.PlayArrow,
                     contentDescription = null,
-                    tint = Color.White.copy(alpha = 0.18f),
+                    tint = ThumbnailPlaceholderColor,
                     modifier = Modifier.align(Alignment.Center).size(40.dp),
                 )
             }
-            if (selected) Box(modifier = Modifier.fillMaxSize().background(Color.White.copy(alpha = 0.22f)))
+            if (selected) Box(modifier = Modifier.fillMaxSize().background(PickedCardVeilColor))
             if (selecting) SelectionMark(selected = selected, modifier = Modifier.align(Alignment.TopStart).padding(8.dp))
             if (!selecting) FavoriteHeart(favorite = favorite, onClick = onFavoriteClick, modifier = Modifier.align(Alignment.TopEnd))
             if (durationText.isNotEmpty()) {
                 Text(
                     text = durationText,
-                    color = Color.White,
+                    color = ContentColor,
                     style = MaterialTheme.typography.labelSmall,
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
                         .padding(8.dp)
                         .clip(RoundedCornerShape(6.dp))
-                        .background(Color.Black.copy(alpha = 0.72f))
+                        .background(DurationBadgeColor)
                         .padding(horizontal = 6.dp, vertical = 2.dp),
                 )
             }
@@ -91,7 +91,7 @@ fun VideoCard(
         Spacer(Modifier.height(8.dp))
         Text(
             text = title,
-            color = Color.White,
+            color = ContentColor,
             style = MaterialTheme.typography.bodyMedium,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
@@ -100,7 +100,7 @@ fun VideoCard(
         if (details.isNotEmpty()) {
             Text(
                 text = details,
-                color = Color.White.copy(alpha = 0.55f),
+                color = DetailColor,
                 style = MaterialTheme.typography.labelSmall,
                 maxLines = 1,
                 modifier = Modifier.padding(start = 2.dp, end = 2.dp, top = 2.dp, bottom = 4.dp),
@@ -122,12 +122,12 @@ private fun FavoriteHeart(favorite: Boolean, onClick: () -> Unit, modifier: Modi
     ) {
         Box(
             contentAlignment = Alignment.Center,
-            modifier = Modifier.size(28.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.45f)),
+            modifier = Modifier.size(28.dp).clip(CircleShape).background(ThumbnailButtonColor),
         ) {
             Icon(
                 if (favorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
                 contentDescription = stringResource(if (favorite) R.string.remove_from_favorites else R.string.add_to_favorites),
-                tint = if (favorite) Color(0xFFFF4D6D) else Color.White,
+                tint = if (favorite) FavoriteColor else ContentColor,
                 modifier = Modifier.size(16.dp),
             )
         }
@@ -142,9 +142,9 @@ private fun SelectionMark(selected: Boolean, modifier: Modifier = Modifier) {
         modifier = modifier
             .size(24.dp)
             .clip(CircleShape)
-            .background(if (selected) Color.White else Color.Black.copy(alpha = 0.45f))
-            .border(2.dp, Color.White, CircleShape),
+            .background(if (selected) HighlightColor else ThumbnailButtonColor)
+            .border(2.dp, ContentColor, CircleShape),
     ) {
-        if (selected) Icon(Icons.Filled.Check, contentDescription = stringResource(R.string.selected), tint = Color.Black, modifier = Modifier.size(16.dp))
+        if (selected) Icon(Icons.Filled.Check, contentDescription = stringResource(R.string.selected), tint = OnHighlightColor, modifier = Modifier.size(16.dp))
     }
 }

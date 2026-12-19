@@ -14,12 +14,11 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.*
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
-import dev.blacktea.videoplayer.view.theme.LibraryCardColor
+import dev.blacktea.videoplayer.view.theme.*
 
 /** The search box above the grid. The text lives in [state], which the controller owns; [hint] shows while it is empty. */
 @Composable
@@ -36,8 +35,8 @@ fun LibrarySearchField(
         state = state,
         onKeyboardAction = { focusManager.clearFocus() },
         lineLimits = TextFieldLineLimits.SingleLine,
-        textStyle = MaterialTheme.typography.bodyLarge.copy(color = Color.White),
-        cursorBrush = SolidColor(Color.White),
+        textStyle = MaterialTheme.typography.bodyLarge.copy(color = ContentColor),
+        cursorBrush = SolidColor(ContentColor),
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
         modifier = modifier.height(48.dp),
         decorator = { innerTextField ->
@@ -51,12 +50,12 @@ fun LibrarySearchField(
                 Icon(
                     Icons.Filled.Search,
                     contentDescription = null,
-                    tint = Color.White.copy(alpha = 0.7f),
+                    tint = SoftContentColor,
                     modifier = Modifier.size(22.dp),
                 )
                 Spacer(Modifier.width(12.dp))
                 Box(modifier = Modifier.weight(1f)) {
-                    if (empty) Text(hint, color = Color.White.copy(alpha = 0.5f), maxLines = 1)
+                    if (empty) Text(hint, color = HintColor, maxLines = 1)
                     innerTextField()
                 }
                 if (!empty) {
@@ -64,7 +63,7 @@ fun LibrarySearchField(
                         Icon(
                             Icons.Filled.Clear,
                             contentDescription = stringResource(R.string.clear_search),
-                            tint = Color.White.copy(alpha = 0.7f),
+                            tint = SoftContentColor,
                             modifier = Modifier.size(20.dp),
                         )
                     }
@@ -87,8 +86,8 @@ fun LibraryMessage(
         verticalArrangement = Arrangement.spacedBy(8.dp),
         modifier = modifier.padding(horizontal = 32.dp),
     ) {
-        Text(title, color = Color.White, style = MaterialTheme.typography.titleMedium)
-        Text(text, color = Color.White.copy(alpha = 0.6f), style = MaterialTheme.typography.bodyMedium)
+        Text(title, color = ContentColor, style = MaterialTheme.typography.titleMedium)
+        Text(text, color = MutedContentColor, style = MaterialTheme.typography.bodyMedium)
         Spacer(Modifier.height(8.dp))
         actions()
     }
