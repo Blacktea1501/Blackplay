@@ -66,7 +66,7 @@ class NavigationTest {
         controller.onLibraryClicked()
         controller.onLibraryClosed()
         assertFalse(model.isPlaying)
-        assertEquals(0, model.playPauseToggles)
+        assertEquals(0, model.plays)
     }
 
     @Test
@@ -76,7 +76,8 @@ class NavigationTest {
         model.isPlaying = true
         assertTrue(controller.libraryVisible)
         controller.onLibraryClicked()
-        assertEquals(0, model.playPauseToggles)
+        controller.onLibraryClosed()
+        assertEquals(0, model.plays)
     }
 
     @Test
@@ -149,6 +150,6 @@ class NavigationTest {
         val controller = newController()
         controller.onBackPressed()
         controller.onLibraryClosed()
-        assertEquals(0, model.playPauseToggles)
+        assertEquals(0, model.plays)
     }
 }

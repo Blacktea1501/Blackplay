@@ -186,7 +186,7 @@ class PlayerController(
         if (!model.hasVideo) return
         interacted()
         // Pausing also keeps the floating window from opening when the share sheet takes over the screen.
-        if (model.isPlaying) model.togglePlayPause()
+        model.pause()
         shareRequested = true
     }
 
@@ -199,14 +199,14 @@ class PlayerController(
     fun onLibraryClicked() {
         interacted()
         wasPlayingBeforeLibrary = model.hasVideo && model.isPlaying
-        if (wasPlayingBeforeLibrary) model.togglePlayPause()
+        model.pause()
         libraryRequested = true
     }
 
     /** Back from the library, or the same video chosen again: the library closes and the old video carries on if it was playing. */
     fun onLibraryClosed() {
         libraryRequested = false
-        if (wasPlayingBeforeLibrary && model.hasVideo && !model.isPlaying) model.togglePlayPause()
+        if (wasPlayingBeforeLibrary && model.hasVideo) model.play()
         wasPlayingBeforeLibrary = false
     }
 
@@ -328,7 +328,7 @@ class PlayerController(
     fun onPictureInPictureDismissed() {
         pictureInPictureActive = false
         controlsVisible = true
-        if (model.isPlaying) model.togglePlayPause()
+        model.pause()
     }
 
     /**

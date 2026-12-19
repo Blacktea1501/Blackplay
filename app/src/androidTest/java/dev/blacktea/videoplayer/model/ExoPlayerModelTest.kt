@@ -59,6 +59,29 @@ class ExoPlayerModelTest {
     }
 
     @Test
+    fun aVideoCountsAsPlayingWhileItBuffers() {
+        var playingAtOnce = false
+        onMain {
+            model.open(clip)
+            playingAtOnce = model.isPlaying
+        }
+        assertTrue("playing before the first frame", playingAtOnce)
+    }
+
+    @Test
+    fun pausingRightAfterOpeningKeepsTheVideoPaused() {
+        onMain {
+            model.open(clip)
+            model.pause()
+        }
+        waitUntil("the duration is known") { model.refreshProgress(); model.durationMs > 0 }
+        Thread.sleep(500)
+        assertFalse(model.isPlaying)
+        onMain { model.refreshProgress() }
+        assertTrue("stayed at the start, was ${model.positionMs}", model.positionMs < 100)
+    }
+
+    @Test
     fun knowsTheDurationAndTheShapeOfThePicture() {
         // The player only reports a picture size once it has a surface to draw on, as the app's video view gives it.
         onMain {

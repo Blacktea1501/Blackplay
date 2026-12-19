@@ -107,7 +107,7 @@ internal class Scrubber(
         model.changeScrubbingMode(false)
         model.seekTo((scrubFraction * model.durationMs).toLong())
         scrubbing = false
-        if (wasPlayingBeforeScrub && !model.isPlaying && !model.hasEnded) model.togglePlayPause()
+        if (wasPlayingBeforeScrub && !model.hasEnded) model.play()
         wasPlayingBeforeScrub = false
     }
 
@@ -123,7 +123,7 @@ internal class Scrubber(
         interacted()
         scrubbing = true
         wasPlayingBeforeScrub = model.isPlaying
-        if (wasPlayingBeforeScrub) model.togglePlayPause()
+        model.pause()
         // Scrubbing mode makes seeks quick enough to keep up with a drag.
         model.changeScrubbingMode(true, exact)
     }

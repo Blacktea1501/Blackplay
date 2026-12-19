@@ -17,6 +17,11 @@ interface PlayerModel {
 
     /** The library id of the open video, or null when none is open or it is not from the library. */
     val videoId: Long? get() = videoUri?.let(::mediaStoreIdOf)
+
+    /**
+     * True while the video plays, or is about to as soon as it has buffered. False when it is paused or finished.
+     * A buffering video counts as playing, so pausing it keeps it from starting once the data is there.
+     */
     val isPlaying: Boolean
     val positionMs: Long
     val durationMs: Long
@@ -57,8 +62,14 @@ interface PlayerModel {
     /** Stops playback and closes the video, leaving no video open. */
     fun close()
 
-    /** Pauses or plays. Pressing play on a finished video starts it again from the beginning. */
-    fun togglePlayPause()
+    /** Plays the video. A finished video starts again from the beginning. */
+    fun play()
+
+    /** Pauses the video. Nothing happens when it is paused already. */
+    fun pause()
+
+    /** Pauses a playing video, and plays a paused or finished one. */
+    fun togglePlayPause() = if (isPlaying) pause() else play()
     fun seekTo(positionMs: Long)
 
     /** Jumps [deltaMs] from the current position, staying inside the video. */

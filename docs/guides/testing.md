@@ -33,7 +33,7 @@ Put pure logic in unit tests. Put anything that needs a `Context` (such as saved
 
 The controller works against the `PlayerModel` interface. Tests give it `FakePlayerModel`, a model with plain fields and a log of calls, so no ExoPlayer or Android runtime is needed. See [Model](../architecture/model.md) and [Design decisions](../architecture/decisions.md).
 
-`FakePlayerModel` lives in `app/src/test/.../controller/FakePlayerModel.kt`. Set its fields (`isPlaying`, `skipSeconds`, `videoAspectRatio`, ...) to arrange a test, and read its logs (`skips`, `seeks`, `steps`, `playPauseToggles`) to check what the controller asked for.
+`FakePlayerModel` lives in `app/src/test/.../controller/FakePlayerModel.kt`. Set its fields (`isPlaying`, `skipSeconds`, `videoAspectRatio`, ...) to arrange a test, and read its logs (`skips`, `seeks`, `steps`, `plays`, `pauses`) to check what the controller asked for.
 
 ## Virtual time
 

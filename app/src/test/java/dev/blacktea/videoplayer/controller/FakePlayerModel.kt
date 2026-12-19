@@ -24,7 +24,8 @@ class FakePlayerModel : PlayerModel {
     override var audioTracks: List<TrackOption> = emptyList()
     override var subtitleTracks: List<TrackOption> = emptyList()
 
-    var playPauseToggles = 0
+    var plays = 0
+    var pauses = 0
     var loopToggles = 0
     val seeks = mutableListOf<Long>()
     val skips = mutableListOf<Long>()
@@ -61,9 +62,14 @@ class FakePlayerModel : PlayerModel {
         storagePermissionAsked = true
     }
 
-    override fun togglePlayPause() {
-        playPauseToggles++
-        isPlaying = !isPlaying
+    override fun play() {
+        plays++
+        isPlaying = true
+    }
+
+    override fun pause() {
+        pauses++
+        isPlaying = false
     }
 
     override fun seekTo(positionMs: Long) {

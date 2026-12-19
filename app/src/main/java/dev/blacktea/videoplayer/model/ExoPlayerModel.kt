@@ -85,12 +85,13 @@ class ExoPlayerModel(context: Context) : PlayerModel {
             showAddedSubtitle(tracks)
         }
 
-        override fun onIsPlayingChanged(isPlaying: Boolean) {
-            this@ExoPlayerModel.isPlaying = isPlaying
+        override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+            updateIsPlaying()
         }
 
         override fun onPlaybackStateChanged(playbackState: Int) {
             hasEnded = playbackState == Player.STATE_ENDED
+            updateIsPlaying()
         }
 
         override fun onRepeatModeChanged(repeatMode: Int) {
@@ -140,16 +141,22 @@ class ExoPlayerModel(context: Context) : PlayerModel {
         hasEnded = false
     }
 
-    override fun togglePlayPause() {
-        when {
-            isPlaying -> videoPlayer.pause()
-            // Pressing play on a finished video starts it again from the beginning.
-            videoPlayer.playbackState == Player.STATE_ENDED -> {
-                seekTo(0L)
-                videoPlayer.play()
-            }
-            else -> videoPlayer.play()
-        }
+    override fun play() {
+        if (videoPlayer.playbackState == Player.STATE_ENDED) seekTo(0L)
+        videoPlayer.play()
+    }
+
+    override fun pause() {
+        videoPlayer.pause()
+    }
+
+    /**
+     * Playing, as the controls mean it: the player wants to play and has a video it can play. ExoPlayer's own
+     * isPlaying is false while it buffers, which would let a pause during buffering go unnoticed.
+     */
+    private fun updateIsPlaying() {
+        val state = videoPlayer.playbackState
+        isPlaying = videoPlayer.playWhenReady && (state == Player.STATE_BUFFERING || state == Player.STATE_READY)
     }
 
     override fun seekTo(positionMs: Long) {

@@ -31,8 +31,10 @@ class PlaybackControlsTest {
         val controller = newController()
         controller.onPlayPauseClicked()
         controller.onLoopClicked()
-        assertEquals(1, model.playPauseToggles)
+        assertFalse(model.isPlaying)
         assertEquals(1, model.loopToggles)
+        controller.onPlayPauseClicked()
+        assertTrue(model.isPlaying)
     }
 
     @Test
@@ -92,7 +94,7 @@ class PlaybackControlsTest {
         controller.onScrubStarted()
         controller.onScrubFinished()
         assertFalse(model.isPlaying)
-        assertEquals(0, model.playPauseToggles)
+        assertEquals(0, model.plays)
     }
 
     @Test

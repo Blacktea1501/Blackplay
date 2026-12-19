@@ -18,7 +18,7 @@ Play and pause, replay, loop, next and previous video, skip and the speed menu. 
 
 | Action | Controller | Model |
 |---|---|---|
-| Play/pause | `onPlayPauseClicked` | `togglePlayPause()`: pauses if playing; if the video ended, seeks to 0 and plays; otherwise plays. |
+| Play/pause | `onPlayPauseClicked` | `togglePlayPause()`: pauses if playing (or buffering to play); otherwise plays, and a finished video starts again from 0. |
 | Loop | `onLoopClicked` | `toggleLoop()`: switches the player's repeat mode between one and off. `isLooping` follows the player's listener. |
 | Previous video | `onPreviousClicked` | One press: `seekTo(0)`. A second press within 0.4 seconds: `open(video)` for the video before it in the library list (or `seekTo(0)` again when there is none). |
 | Next video | `onNextClicked` | `open(video)` for the video after it in the library list. Nothing at the end of the list. |

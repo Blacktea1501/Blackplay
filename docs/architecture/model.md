@@ -23,7 +23,7 @@ All state is Compose state, so views redraw when it changes. The setters are pri
 |---|---|
 | `videoUri`, `hasVideo` | The open video, or none. |
 | `videoId` | The library id of the open video, or null when it is not from the library. Used to find its neighbours for next and previous. |
-| `isPlaying`, `hasEnded` | Playback status. |
+| `isPlaying`, `hasEnded` | Playback status. `isPlaying` is also true while the video buffers to play, unlike ExoPlayer's own `isPlaying`, so a pause during buffering is not lost. |
 | `positionMs`, `durationMs` | Position and length. Copied from the player by `refreshProgress()`. |
 | `playbackSpeed`, `isLooping` | Set through the player's listener, so they always match the engine. |
 | `videoAspectRatio` | Width over height of the shown picture, or null until known. Used by [zoom](../features/zoom.md). |
@@ -36,7 +36,8 @@ All state is Compose state, so views redraw when it changes. The setters are pri
 |---|---|
 | `open(video)` | Opens a library video. Same as `open(uri)` with the video's link. |
 | `open(uri)` | Opens a video. Ignored when it is already open. Cancels pending frame steps, prepares the player and starts playing. |
-| `togglePlayPause()` | Pauses or plays. Pressing play on a finished video restarts it from 0. |
+| `play()`, `pause()` | Play or pause. Playing a finished video restarts it from 0. Both are safe to call in any state, so callers do not check `isPlaying` first. |
+| `togglePlayPause()` | Pauses a playing video, plays a paused or finished one. A default in the interface, built on `play()` and `pause()`. |
 | `seekTo(ms)` | Jumps to a position. Cancels pending frame steps. |
 | `skipBy(deltaMs)` | Jumps relative to the current position, clamped to the video. |
 | `changePlaybackSpeed(speed)` | Sets the speed. Named `change...` because a Kotlin property setter would clash with the JVM name. |

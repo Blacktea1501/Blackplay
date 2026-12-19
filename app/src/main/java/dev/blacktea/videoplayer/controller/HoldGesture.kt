@@ -36,7 +36,7 @@ internal class HoldGesture(
         interacted()
         speedBeforeHold = model.playbackSpeed
         wasPausedBeforeHold = !model.isPlaying
-        if (wasPausedBeforeHold) model.togglePlayPause()
+        if (wasPausedBeforeHold) model.play()
         apply(HOLD_BASE_SPEED)
     }
 
@@ -55,7 +55,7 @@ internal class HoldGesture(
         interacted()
         speed = null
         model.changePlaybackSpeed(speedBeforeHold)
-        if (wasPausedBeforeHold && model.isPlaying) model.togglePlayPause()
+        if (wasPausedBeforeHold) model.pause()
     }
 
     /** Gives the speed back without any other effect, for when the video closes in the middle of a hold. */

@@ -91,7 +91,7 @@ class TrackChoicesTest {
         controller.tracks.onLoadFileClicked()
         controller.tracks.onFilePicked(null)
         assertFalse(model.isPlaying)
-        assertEquals(0, model.playPauseToggles)
+        assertEquals(0, model.plays)
     }
 
     @Test

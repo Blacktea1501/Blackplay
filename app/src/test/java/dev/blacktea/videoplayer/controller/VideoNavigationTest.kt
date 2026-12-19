@@ -172,7 +172,8 @@ class ShareVideoTest {
         model.isPlaying = false
         controller.onShareClicked()
         assertTrue(controller.shareRequested)
-        assertEquals(0, model.playPauseToggles)
+        assertFalse(model.isPlaying)
+        assertEquals(0, model.plays)
     }
 
     @Test

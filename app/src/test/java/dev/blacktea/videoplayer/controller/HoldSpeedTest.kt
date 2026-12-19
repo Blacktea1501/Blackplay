@@ -65,7 +65,7 @@ class HoldSpeedTest {
         controller.onHoldStarted()
         controller.onHoldEnded()
         assertEquals(true, model.isPlaying)
-        assertEquals(0, model.playPauseToggles)
+        assertEquals(0, model.pauses)
     }
 
     @Test

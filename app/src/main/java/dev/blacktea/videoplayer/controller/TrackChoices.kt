@@ -65,7 +65,7 @@ class TrackChoices(
         interacted()
         menuVisible = false
         pausedForPicker = model.isPlaying
-        if (pausedForPicker) model.togglePlayPause()
+        model.pause()
         pickerRequested = true
     }
 
@@ -77,7 +77,7 @@ class TrackChoices(
     fun onFilePicked(uri: Uri?) {
         interacted()
         if (uri != null && !model.addSubtitleFile(uri)) fileRejected = true
-        if (pausedForPicker && !model.isPlaying) model.togglePlayPause()
+        if (pausedForPicker) model.play()
         pausedForPicker = false
     }
 

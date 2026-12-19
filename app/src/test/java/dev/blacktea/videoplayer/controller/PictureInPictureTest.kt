@@ -110,9 +110,10 @@ class PictureInPictureTest {
     }
 
     @Test
-    fun `closing the window leaves an already paused video alone`() = runTest {
+    fun `closing the window keeps an already paused video paused`() = runTest {
         model.isPlaying = false
         newController().onPictureInPictureDismissed()
-        assertEquals(0, model.playPauseToggles)
+        assertFalse(model.isPlaying)
+        assertEquals(0, model.plays)
     }
 }
