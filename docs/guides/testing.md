@@ -86,18 +86,18 @@ The player only reports a picture size once it has a surface, so a test that nee
 ## Coverage
 
 <!-- coverage:start -->
-Line coverage of the unit tests, measured with JaCoCo. These numbers are from 2026-12-19, at version 0.4.0.
+Line coverage of the unit tests, measured with JaCoCo. These numbers are from 2026-12-19, at version 0.4.1.
 
 | Package | Lines covered | Coverage |
 |---|---|---|
-| `controller` | 528 / 553 | 95% |
-| `util` | 55 / 65 | 85% |
-| `model` | 29 / 341 | 9% |
-| `view` (all) | 0 / 1429 | 0% |
-| `(root)` (`MainActivity`) | 0 / 50 | 0% |
-| **All** | **612 / 2438** | **25%** |
+| `controller` | 693 / 725 | 96% |
+| `util` | 66 / 76 | 87% |
+| `model` | 36 / 420 | 9% |
+| `view` (all) | 0 / 1511 | 0% |
+| `(root)` (`MainActivity`) | 0 / 67 | 0% |
+| **All** | **795 / 2799** | **28%** |
 
-The business logic in `controller` and `util` is covered 94% together.
+The business logic in `controller` and `util` is covered 95% together.
 <!-- coverage:end -->
 
 `model` is mostly code that talks to ExoPlayer, and `view` is drawing code, so neither is unit tested on purpose. The saved settings in `model` are covered by instrumented tests, which this report does not include.
