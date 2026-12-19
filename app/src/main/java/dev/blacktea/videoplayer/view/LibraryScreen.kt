@@ -118,9 +118,9 @@ fun LibraryScreen(
                         text = "Nothing fits this search. Try another word or folder.",
                     )
                 }
-                // A new grid for each level, so every folder opens at its top.
+                // A new grid for each level. It opens where the controller remembers it was left.
                 else -> key(controller.folder, controller.showingFolders) {
-                    LibraryGrid(controller = controller, header = header, dragSelectVideos = !controller.showingFolders && controller.canSelect) {
+                    LibraryGrid(controller = controller, scrollKey = controller.scrollKey, header = header, dragSelectVideos = !controller.showingFolders && controller.canSelect) {
                         if (controller.showingFolders) {
                             items(controller.folderItems, key = { "folder:${it.name}" }) { folder ->
                                 FolderCard(
@@ -327,15 +327,22 @@ private fun SortMenu(controller: LibraryController, button: @Composable () -> Un
 @Composable
 private fun LibraryGrid(
     controller: LibraryController,
+    scrollKey: String?,
     header: @Composable () -> Unit,
     dragSelectVideos: Boolean,
     content: LazyGridScope.() -> Unit,
 ) {
     val navigationBarHeight = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    val gridState = rememberLazyGridState()
+    // The controller remembers where this list was left, so it opens there again after a video or a folder.
+    val start = remember(scrollKey) { controller.scrollPositionOf(scrollKey) }
+    val gridState = rememberLazyGridState(start.firstVisibleItem, start.offset)
     // The grid only reports where it is; the controller decides when the header counts as scrolled away.
     LaunchedEffect(gridState) {
         snapshotFlow { gridState.firstVisibleItemIndex }.collect(controller::onListScrolled)
+    }
+    LaunchedEffect(gridState, scrollKey) {
+        snapshotFlow { gridState.firstVisibleItemIndex to gridState.firstVisibleItemScrollOffset }
+            .collect { (index, offset) -> controller.onScrollPositionChanged(scrollKey, index, offset) }
     }
     // Without a list there is nothing to scroll, so the header must not stay compact.
     DisposableEffect(controller) { onDispose { controller.onListScrolled(0) } }

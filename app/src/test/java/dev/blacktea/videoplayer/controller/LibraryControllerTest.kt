@@ -172,6 +172,36 @@ class LibraryControllerTest {
     }
 
     @Test
+    fun `the folder list keeps its scroll position while a folder is open`() = runTest {
+        val [controller, _] = newController()
+        val folders = controller.scrollKey
+        controller.onScrollPositionChanged(folders, 3, 40)
+        controller.onFolderOpened("Camera")
+        controller.onFolderClosed()
+        assertEquals(ScrollPosition(3, 40), controller.scrollPositionOf(controller.scrollKey))
+    }
+
+    @Test
+    fun `a video list keeps its scroll position until its folder is opened again`() = runTest {
+        val [controller, _] = newController()
+        controller.onFolderOpened("Camera")
+        controller.onScrollPositionChanged(controller.scrollKey, 5, 12)
+        assertEquals(ScrollPosition(5, 12), controller.scrollPositionOf(controller.scrollKey))
+        controller.onFolderClosed()
+        controller.onFolderOpened("Camera")
+        assertEquals(ScrollPosition(), controller.scrollPositionOf(controller.scrollKey))
+    }
+
+    @Test
+    fun `search results do not keep a scroll position`() = runTest {
+        val [controller, _] = newController()
+        controller.onQueryChanged("alpha")
+        assertNull(controller.scrollKey)
+        controller.onScrollPositionChanged(controller.scrollKey, 4, 0)
+        assertEquals(ScrollPosition(), controller.scrollPositionOf(controller.scrollKey))
+    }
+
+    @Test
     fun `a search at the top level lists videos from every folder`() = runTest {
         val [controller, _] = newController()
         controller.onQueryChanged("y")

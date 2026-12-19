@@ -11,6 +11,9 @@ import kotlinx.coroutines.*
 /** How the library lists its videos. */
 enum class LibrarySort { NEWEST, OLDEST, NAME, LONGEST, LARGEST }
 
+/** How far a list is scrolled: the first item in view, and how far into it the list is. */
+data class ScrollPosition(val firstVisibleItem: Int = 0, val offset: Int = 0)
+
 /**
  * The controller of the video library: loads the list, and decides which videos are shown for
  * the current search, folder and sort order. The view calls the `on...` functions and only reads the state.
@@ -161,15 +164,17 @@ class LibraryController(
         queryState.setTextAndPlaceCursorAtEnd(text)
     }
 
-    /** A folder card was tapped: its videos show. */
+    /** A folder card was tapped: its videos show, from the top. */
     fun onFolderOpened(name: String) {
         selectedIds = emptySet()
+        scrollPositions.remove(folderScrollKey(name))
         folder = name
     }
 
     /** Back from a folder to the list of folders. The search is cleared too, so the folders show. */
     fun onFolderClosed() {
         selectedIds = emptySet()
+        folder?.let { scrollPositions.remove(folderScrollKey(it)) }
         folder = null
         onQueryChanged("")
     }
@@ -350,6 +355,30 @@ class LibraryController(
         compactHeader = firstVisibleItem > 0
     }
 
+    /**
+     * Where each list was scrolled to, so it comes back there after a video was played or a folder
+     * was left. Not kept for search results, which change with every word.
+     */
+    private val scrollPositions = HashMap<String, ScrollPosition>()
+
+    /** The key of the list on screen for [onScrollPositionChanged] and [scrollPositionOf], or null for search results. */
+    val scrollKey: String?
+        get() = when {
+            folder != null -> folderScrollKey(folder!!)
+            query.isBlank() -> FOLDERS_SCROLL_KEY
+            else -> null
+        }
+
+    /** Where the list under [key] was left, or the top if it was never scrolled. */
+    fun scrollPositionOf(key: String?): ScrollPosition = key?.let(scrollPositions::get) ?: ScrollPosition()
+
+    /** The view reports where the list under [key] is scrolled to. */
+    fun onScrollPositionChanged(key: String?, firstVisibleItem: Int, offset: Int) {
+        if (key != null) scrollPositions[key] = ScrollPosition(firstVisibleItem, offset)
+    }
+
+    private fun folderScrollKey(name: String) = "folder:$name"
+
     fun onSortButtonClicked() {
         sortMenuVisible = !sortMenuVisible
     }
@@ -382,6 +411,7 @@ class LibraryController(
 
     private companion object {
         const val OTHER_FOLDER_LABEL = "Other"
+        const val FOLDERS_SCROLL_KEY = "folders"
 
         /** Android only lets videos live under these top folders. */
         val VIDEO_ROOTS = setOf("DCIM", "Movies", "Pictures")
