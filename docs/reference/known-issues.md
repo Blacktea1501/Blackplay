@@ -30,6 +30,7 @@ Quirks of the emulator, the tools and the app, with what to do about each. Add a
 | The picture stayed zoomed after resetting | A Compose `graphicsLayer` transform did not update the `SurfaceView` | Apply the transform to the video surface view. See [Zoom](../features/zoom.md). |
 | A queued frame step paused a newly opened video | Pending steps were not cleared when the position jumped | `cancelPendingSteps()` in `open()` and `seekTo()`. See [Frame stepping](../features/frame-stepping.md). |
 | After a permission dialog the old video reopened | The restored video won over the requested one | Apply the external video last. See [Open with and permissions](../features/open-with-and-permissions.md). |
+| After the process was killed in the background, the video from "Open with" replaced the one that was open | Android recreates the activity with the intent that first started it; clearing `intent` only lasted while the process lived | Save in the instance state that the external video was handled. Reproduce with `adb shell appops set dev.blacktea.videoplayer PICTURE_IN_PICTURE ignore`, leaving the app, then `adb shell am kill dev.blacktea.videoplayer`. |
 | Frame stepping did nothing | Exact seeks on software AV1 never finish | Step forward by playing one frame. See [Design decisions](../architecture/decisions.md). |
 
 ## Tools
