@@ -1,6 +1,5 @@
 package dev.blacktea.videoplayer
 
-import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.net.Uri
@@ -8,13 +7,10 @@ import android.os.Bundle
 import androidx.activity.*
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.*
-import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.IntentCompat
-import dev.blacktea.videoplayer.controller.*
-import dev.blacktea.videoplayer.model.*
+import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.blacktea.videoplayer.view.PlayerScreen
 import dev.blacktea.videoplayer.view.theme.VideoplayerTheme
-import kotlinx.coroutines.*
 
 class MainActivity : ComponentActivity() {
     /** A video another app asked us to open ("Open with" or "Share"). Null when we were started normally. */
@@ -66,37 +62,17 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-/** Wires the model, controller and view together and ties their lifetime to the composition. */
+/** Draws the player screen for the model and controllers of the [PlayerViewModel], which outlive the activity. */
 @Composable
 private fun PlayerApp(externalVideoUri: Uri?, resumeCount: Int, onExternalVideoOpened: () -> Unit) {
-    val context = LocalContext.current
-    val model = remember { ExoPlayerModel(context) }
-    val scope = remember { CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate) }
-    val library = remember { LibraryController(MediaStoreVideoLibrary(context), scope, PreferencesPinnedFolderStore(context), PreferencesFavoriteStore(context), PreferencesSortStore(context)) { name -> folderLabel(context, name) } }
-    val controller = remember {
-        PlayerController(model, scope, playlist = { library.playlistAround(model.videoId) })
-            .also { library.onVideosTrashed = it::onVideosRemoved }
-    }
-    DisposableEffect(Unit) {
-        onDispose {
-            scope.cancel()
-            model.release()
-        }
-    }
+    val viewModel: PlayerViewModel = viewModel()
     PlayerScreen(
-        model = model,
-        player = model.videoPlayer,
-        controller = controller,
-        library = library,
+        model = viewModel.model,
+        player = viewModel.model.videoPlayer,
+        controller = viewModel.controller,
+        library = viewModel.library,
         accessCheckCount = resumeCount,
         externalVideoUri = externalVideoUri,
         onExternalVideoOpened = onExternalVideoOpened,
     )
-}
-
-/** The name of a folder to show people: the two names that are no real folders are translated, other folders show as they are called. */
-private fun folderLabel(context: Context, name: String): String = when (name) {
-    FAVORITES_FOLDER -> context.getString(R.string.folder_favorites)
-    "" -> context.getString(R.string.folder_other)
-    else -> name
 }

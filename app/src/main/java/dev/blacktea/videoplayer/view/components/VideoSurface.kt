@@ -54,6 +54,8 @@ fun VideoSurface(
                     (videoSurfaceView?.parent as? ViewGroup)?.clipChildren = false
                 }
             },
+            // The player outlives the activity, so a view that is gone must not stay attached to it.
+            onRelease = { playerView -> playerView.player = null },
             update = { playerView ->
                 // Moves the video surface itself: a transform on the Compose layer would leave it behind.
                 playerView.videoSurfaceView?.apply {

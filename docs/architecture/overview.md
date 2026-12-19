@@ -50,13 +50,14 @@ Nothing is pushed to the view. The view reads, and Compose does the rest.
 
 ## Wiring
 
-`MainActivity` creates everything and ties its lifetime to the composition:
+`PlayerViewModel` creates everything and keeps it alive while Android recreates the activity (a dark mode, language or font size change), so a playing video carries on:
 
-1. `ExoPlayerModel(context)` is created and remembered.
-2. A `CoroutineScope` (main dispatcher, `SupervisorJob`) is created for the controller.
-3. `PlayerController(model, scope)` is created.
-4. `PlayerScreen(model, player, controller, ...)` is drawn.
-5. When the composition ends, the scope is cancelled and `model.release()` frees the player.
+1. `ExoPlayerModel(app)` is created.
+2. `LibraryController` and `PlayerController` are created with the ViewModel's `viewModelScope`.
+3. `MainActivity` draws `PlayerScreen(model, player, controller, ...)` from them.
+4. When the ViewModel is cleared (the activity is finished for good), the scope is cancelled and `model.release()` frees the player.
+
+Because the player outlives the activity, `VideoSurface` detaches its `PlayerView` from the player when the view is released.
 
 The activity also reads "Open with" intents. See [Open with and permissions](../features/open-with-and-permissions.md).
 

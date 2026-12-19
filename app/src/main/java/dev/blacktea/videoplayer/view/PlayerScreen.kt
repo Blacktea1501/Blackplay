@@ -13,12 +13,10 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.*
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.*
 import androidx.compose.ui.unit.dp
-import androidx.core.net.toUri
 import androidx.core.view.*
 import androidx.media3.common.Player
 import dev.blacktea.videoplayer.R
@@ -44,10 +42,8 @@ fun PlayerScreen(
     externalVideoUri: Uri? = null,
     onExternalVideoOpened: () -> Unit = {},
 ) {
-    // Saved across activity recreation, so the same video is reopened afterwards.
-    var pickedUri by rememberSaveable { mutableStateOf<String?>(null) }
     // Choosing the video that is already open only closes the library, so it carries on where it was.
-    val openVideo = { uri: Uri -> if (uri.toString() == pickedUri) controller.onLibraryClosed() else pickedUri = uri.toString() }
+    val openVideo = { uri: Uri -> if (uri == model.videoUri) controller.onLibraryClosed() else controller.onVideoPicked(uri) }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) openVideo(uri)
     }
@@ -102,22 +98,7 @@ fun PlayerScreen(
             onExternalVideoOpened()
         }
     }
-    // Also keep videos opened some other way (e.g. from another app), so they survive recreation too.
-    var hadVideo by remember { mutableStateOf(false) }
-    LaunchedEffect(model.videoUri) {
-        val uri = model.videoUri
-        if (uri != null) {
-            pickedUri = uri.toString()
-            hadVideo = true
-        } else if (hadVideo) {
-            // The video was closed: forget it, so picking the same file again opens it again.
-            pickedUri = null
-            hadVideo = false
-        }
-    }
-    LaunchedEffect(pickedUri) { pickedUri?.let { controller.onVideoPicked(it.toUri()) } }
     LaunchedEffect(Unit) { controller.onAppStarted(context.hasVideoReadPermission()) }
-    // Applied after the restored video, so a video requested by another app wins.
     LaunchedEffect(externalVideoUri) {
         externalVideoUri?.let { controller.onExternalVideoReceived(it, context.hasVideoReadPermission()) }
     }
