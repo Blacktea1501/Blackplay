@@ -79,7 +79,7 @@ ffmpeg -f lavfi -i testsrc2=size=192x108:rate=25:duration=3 -f lavfi -i sine=fre
   -metadata:s:s:0 language=eng -metadata:s:s:0 title="Embedded subtitle" clip.mkv
 ```
 
-`MediaStoreVideoLibraryTest` uses the same clip. It inserts the clip into the device's MediaStore (in `Movies/BlackplayTest/`) and removes it after each test, so it leaves no video behind. The app owns the file it inserts, so the test needs no storage permission.
+`MediaStoreVideoLibraryTest` uses the same clip. It inserts the clip into the device's MediaStore (in `Movies/BlackplayTest/`) and removes it after each test, so it leaves no video or folder behind. The app owns the file it inserts, so the test needs no storage permission.
 
 The player only reports a picture size once it has a surface, so a test that needs `videoAspectRatio` gives the player one with `setVideoSurface`.
 

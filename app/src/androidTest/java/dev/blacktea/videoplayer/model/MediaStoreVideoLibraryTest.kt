@@ -3,6 +3,7 @@ package dev.blacktea.videoplayer.model
 import android.content.ContentValues
 import android.content.Context
 import android.net.Uri
+import android.os.Environment
 import android.provider.MediaStore
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -123,6 +124,9 @@ class MediaStoreVideoLibraryTest {
             "${MediaStore.MediaColumns.RELATIVE_PATH} LIKE ?",
             arrayOf("Movies/$TEST_FOLDER%"),
         )
+        // MediaStore deletes the files but leaves their empty folders behind.
+        val movies = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MOVIES)
+        movies.listFiles { file -> file.isDirectory && file.name.startsWith(TEST_FOLDER) }?.forEach { it.delete() }
     }
 
     private companion object {
