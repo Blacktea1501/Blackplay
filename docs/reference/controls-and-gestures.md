@@ -14,7 +14,8 @@ Tap the video to hide or show the controls. They also hide on their own after 5 
 
 | Control | What it does | How it works |
 |---|---|---|
-| `Loop` (top bar) | Repeat the video. Filled white when on. | [Playback controls](../features/playback-controls.md) |
+| Share icon (top bar) | Pause the video and open Android's share sheet for it. | [Playback controls](../features/playback-controls.md) |
+| Loop icon (top bar) | Repeat the video. Filled white when on. | [Playback controls](../features/playback-controls.md) |
 | Speed (top bar) | Pick 0.25x to 2x from a menu. | [Playback controls](../features/playback-controls.md) |
 | Library icon, four squares (top bar) | Pause the video and open the video gallery. Back returns to the video. | [Library](../features/library.md) |
 | `⋮` (top bar) | Opens the settings page, a scrolling list. Turns the controls' fade animation and auto-hide on or off, sets the auto-hide delay (3 to 30 seconds), sets the skip interval (5, 10, 15, 30 or 60 seconds, saved) and shows video information: resolution, file and playing frame rate, dropped frames, codecs, decoder, bitrate, dynamic range, duration and audio details. Back returns to the player. | [Settings and video info](../features/settings-and-video-info.md) |

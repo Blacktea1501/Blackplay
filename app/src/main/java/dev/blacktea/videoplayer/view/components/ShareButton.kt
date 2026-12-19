@@ -1,0 +1,20 @@
+package dev.blacktea.videoplayer.view.components
+
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material3.*
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+
+/** Icon button shown over the video, to share the open video with another app. Holds no state. */
+@Composable
+fun ShareButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    IconButton(
+        onClick = onClick,
+        colors = IconButtonDefaults.iconButtonColors(contentColor = Color.White),
+        modifier = modifier,
+    ) {
+        Icon(Icons.Filled.Share, contentDescription = "Share")
+    }
+}

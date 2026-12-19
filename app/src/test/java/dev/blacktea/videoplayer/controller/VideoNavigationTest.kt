@@ -150,3 +150,45 @@ class VideosRemovedTest {
         assertTrue(model.hasVideo)
     }
 }
+
+/** The player's Share button. The link itself needs Android, so only the rules around it are tested. */
+class ShareVideoTest {
+    private val model = FakePlayerModel()
+
+    private fun TestScope.newController() = PlayerController(model, backgroundScope, clock = { 0L }, playlist = { emptyList() })
+
+    @Test
+    fun `sharing pauses a playing video and asks for the share sheet`() = runTest {
+        val controller = newController()
+        model.isPlaying = true
+        controller.onShareClicked()
+        assertTrue(controller.shareRequested)
+        assertFalse(model.isPlaying)
+    }
+
+    @Test
+    fun `sharing a paused video leaves it paused`() = runTest {
+        val controller = newController()
+        model.isPlaying = false
+        controller.onShareClicked()
+        assertTrue(controller.shareRequested)
+        assertEquals(0, model.playPauseToggles)
+    }
+
+    @Test
+    fun `sharing does nothing without an open video`() = runTest {
+        val controller = newController()
+        model.hasVideo = false
+        controller.onShareClicked()
+        assertFalse(controller.shareRequested)
+    }
+
+    @Test
+    fun `no link is offered once the share sheet is open`() = runTest {
+        val controller = newController()
+        controller.onShareClicked()
+        controller.onShareLaunched()
+        assertFalse(controller.shareRequested)
+        assertNull(controller.shareUri)
+    }
+}

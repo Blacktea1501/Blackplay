@@ -5,7 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.*
 import androidx.compose.ui.unit.dp
 
-/** The top bar: loop, speed, open another file, and the settings button. Holds no state. */
+/** The top bar: loop, speed, share, open another file, and the settings button. Holds no state. */
 @Composable
 fun PlayerTopBar(
     looping: Boolean,
@@ -16,6 +16,7 @@ fun PlayerTopBar(
     onSpeedButtonClick: () -> Unit,
     onSpeedSelected: (Float) -> Unit,
     onSpeedMenuDismiss: () -> Unit,
+    onShareClick: () -> Unit,
     onOpenClick: () -> Unit,
     onSettingsClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -34,6 +35,7 @@ fun PlayerTopBar(
             onSpeedSelected = onSpeedSelected,
             onMenuDismiss = onSpeedMenuDismiss,
         )
+        ShareButton(onClick = onShareClick)
         OpenButton(onClick = onOpenClick)
         SettingsButton(onClick = onSettingsClick)
     }

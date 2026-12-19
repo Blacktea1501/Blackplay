@@ -29,10 +29,11 @@ All in [`view/components/`](../../app/src/main/java/dev/blacktea/videoplayer/vie
 | Component | File | Draws |
 |---|---|---|
 | `VideoSurface` | VideoSurface.kt | The `PlayerView` (controller turned off) and the invisible gesture layer. |
-| `PlayerTopBar` | PlayerTopBar.kt | Loop, speed, library and settings buttons. |
+| `PlayerTopBar` | PlayerTopBar.kt | Loop, speed, share, library and settings buttons. |
 | `PlayerControls` | PlayerControls.kt | The bottom block: seek bar and the seven buttons. |
 | `SeekBar` | SeekBar.kt | The thin hand-drawn seek bar. |
 | `StepButton`, `PlayPauseButton`, `SkipButton`, `NeighbourVideoButton` | ControlButtons.kt | The round buttons. |
+| `ShareButton` | ShareButton.kt | The share icon in the top bar. |
 | `LoopButton` | LoopButton.kt | The Loop button: a repeat icon, filled white when on. |
 | `SpeedControl` | SpeedControl.kt | The speed pill and its dropdown. |
 | `StyledMenu`, `StyledMenuItem` | StyledMenu.kt | The look shared by the speed and sort menus: a rounded dark panel, the selected option highlighted and ticked. |

@@ -64,7 +64,7 @@ The hold and the drag are one gesture, `Modifier.dragSelect` on the grid ([DragS
 
 `LibraryController.selectedIds` holds the picked videos; `selecting` is true while it is not empty. `onVideoHeld(videoId)` picks a video and so starts picking (only when `VideoLibrary.canManage`, which is Android 11 and up; the view reads that as `canSelect`), `onVideoClicked(video)` returns false while picking (the view must not play) and true otherwise, and `onSelectAllClicked`, `onSelectionCleared` do what they say. A refresh drops picked videos that no longer exist.
 
-Sharing is simple: `onShareClicked()` sets `shareRequest` to the picked videos; `ChangeRequestEffects` builds the intent (`ACTION_SEND` for one video, `ACTION_SEND_MULTIPLE` for several, with the links in `EXTRA_STREAM` and the clip data, and `FLAG_GRANT_READ_URI_PERMISSION` so the chosen app may read them), opens the chooser, and calls `onShareLaunched()`, which ends picking. It needs no permission dialog of its own.
+Sharing is simple: `onShareClicked()` sets `shareRequest` to the picked videos; `ChangeRequestEffects` hands the links to `Context.shareVideos` ([ShareVideos.kt](../../app/src/main/java/dev/blacktea/videoplayer/view/ShareVideos.kt)), which builds the intent (`ACTION_SEND` for one video, `ACTION_SEND_MULTIPLE` for several, with the links in `EXTRA_STREAM` and the clip data, and `FLAG_GRANT_READ_URI_PERMISSION` so the chosen app may read them) and opens the chooser, and then calls `onShareLaunched()`, which ends picking. It needs no permission dialog of its own.
 
 Android does not let an app change videos it did not create without asking, so move and delete go through a system dialog:
 

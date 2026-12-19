@@ -62,6 +62,12 @@ fun PlayerScreen(
     BackHandler(enabled = model.hasVideo && controller.libraryRequested, onBack = controller::onLibraryClosed)
     // Platform glue only: the controller decides when the permission is needed and what follows.
     val context = LocalContext.current
+    // Platform glue only: the controller decides when the video is shared and which one.
+    LaunchedEffect(controller.shareRequested) {
+        val uri = controller.shareUri
+        if (uri != null) context.shareVideos(listOf(uri))
+        if (controller.shareRequested) controller.onShareLaunched()
+    }
     // Platform glue only: the controller decides what the permission means for the library.
     LaunchedEffect(accessCheckCount) { library.onAccessChecked(context.hasVideoReadPermission()) }
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -158,6 +164,7 @@ fun PlayerScreen(
                         onSpeedButtonClick = controller::onSpeedButtonClicked,
                         onSpeedSelected = controller::onSpeedSelected,
                         onSpeedMenuDismiss = controller::onSpeedMenuDismissed,
+                        onShareClick = controller::onShareClicked,
                         onOpenClick = controller::onLibraryClicked,
                         onSettingsClick = controller::onSettingsButtonClicked,
                         modifier = Modifier

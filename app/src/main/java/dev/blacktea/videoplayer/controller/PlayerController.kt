@@ -74,6 +74,14 @@ class PlayerController(
     var libraryRequested by mutableStateOf(false)
         private set
 
+    /** True after the Share button, until the view has opened the share sheet and called [onShareLaunched]. */
+    var shareRequested by mutableStateOf(false)
+        private set
+
+    /** The link of the open video to hand to the share sheet while a share is requested, otherwise null. */
+    val shareUri: Uri?
+        get() = if (shareRequested && model.hasVideo) model.videoUri else null
+
     /** How far the video is zoomed in. 1 is the normal, whole picture. */
     var zoom by mutableFloatStateOf(MIN_ZOOM)
         private set
@@ -168,6 +176,20 @@ class PlayerController(
         if (hasStoragePermission || model.storagePermissionAsked) return
         model.markStoragePermissionAsked()
         permissionRequested = true
+    }
+
+    /** The share button: the video pauses, and the open video is offered to other apps. */
+    fun onShareClicked() {
+        if (!model.hasVideo) return
+        interacted()
+        // Pausing also keeps the floating window from opening when the share sheet takes over the screen.
+        if (model.isPlaying) model.togglePlayPause()
+        shareRequested = true
+    }
+
+    /** The view has opened the share sheet. */
+    fun onShareLaunched() {
+        shareRequested = false
     }
 
     /** The library button: the video pauses while the user looks for another one. */

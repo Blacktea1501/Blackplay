@@ -10,6 +10,7 @@ Play and pause, replay, loop, next and previous video, skip and the speed menu. 
 - **Previous** and **next video** buttons at the two ends of the bottom row. Next is dimmed on the last video.
 - **Skip** buttons (`-10` and `+10` by default) between them and the step buttons.
 - **Step** buttons (`‹` and `›`) between skip and play. See [Frame stepping](frame-stepping.md).
+- A **Share** icon in the top bar: pauses the video and opens Android's share sheet for it, so another app can receive the file.
 - A **Loop** button in the top bar, a repeat icon only. It is filled white when on.
 - A **speed** pill in the top bar (shows `1x`) that opens a menu from 0.25x to 2x. The menu is a rounded, slightly see-through dark panel with a thin border; the current speed is bold, tinted and ticked.
 
@@ -24,6 +25,7 @@ Play and pause, replay, loop, next and previous video, skip and the speed menu. 
 | Skip | `onSkipClicked(forward)` | `skipBy(±skipSeconds * 1000)`, clamped to the video. The skip interval is a [setting](settings-and-video-info.md). |
 | Speed button | `onSpeedButtonClicked` | none; opens the menu (`speedMenuVisible`). |
 | Pick a speed | `onSpeedSelected(speed)` | `changePlaybackSpeed(speed)`; closes the menu. |
+| Share | `onShareClicked`, `onShareLaunched` | Pauses a playing video and sets `shareRequested`; `shareUri` is then the open video's link. The view (`PlayerScreen`) opens the share sheet with `Context.shareVideos` (the helper the [library](library.md) uses too) and calls `onShareLaunched()`. The video stays paused, which also keeps the floating window from opening. |
 
 The speeds in the menu come from `PlayerModel.AVAILABLE_SPEEDS`.
 
@@ -35,6 +37,7 @@ The speeds in the menu come from `PlayerModel.AVAILABLE_SPEEDS`.
 
 - The replay icon appears when `model.hasEnded` is true. The icon is `Icons.Filled.Refresh`.
 - There is no pause or repeat icon in the core icon set, so the pause icon is drawn with two bars and the repeat icon is a vector drawable (`ic_loop.xml`). See [Design decisions](../architecture/decisions.md).
+- Share works for any open video, also one opened from another app, as far as that app lets this one read it. Sharing a video of this app's library or a file from the picker passes read permission on to the chosen app.
 - The speed menu keeps the controls open while it is showing. See [Auto-hide controls](auto-hide-controls.md).
 - Speed can also change temporarily by holding the screen. See [Speed and the hold gesture](speed-and-hold-gesture.md).
 

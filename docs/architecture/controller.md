@@ -50,7 +50,7 @@ The view calls these. Each starts with `on` and is named after the user's action
 | Opening | `onVideoPicked`, `onExternalVideoReceived`, `onPermissionResult`, `onPermissionMessageShown`, `onAppStarted` |
 | Library | `onLibraryClicked`, `onLibraryClosed`, `onBrowseFilesClicked`, `onPickerLaunched`, `onAllowAccessClicked`, `onBackPressed`, `onVideosRemoved` (closes the open video when the library trashed it) |
 | Surface | `onSurfaceTapped`, `onZoomGesture`, `onZoomDoubleTapped`, `onHoldStarted`, `onHoldDragged`, `onHoldEnded` |
-| Buttons | `onPlayPauseClicked`, `onLoopClicked`, `onStepClicked`, `onSkipClicked`, `onPreviousClicked`, `onNextClicked`, `onSettingsButtonClicked`, `onSettingsClosed` |
+| Buttons | `onPlayPauseClicked`, `onLoopClicked`, `onStepClicked`, `onSkipClicked`, `onPreviousClicked`, `onNextClicked`, `onSettingsButtonClicked`, `onSettingsClosed`, `onShareClicked`, `onShareLaunched` |
 | Speed menu | `onSpeedButtonClicked`, `onSpeedMenuDismissed`, `onSpeedSelected` |
 | Seek bar | `onScrubStarted`, `onScrubChanged`, `onScrubFinished` |
 | Settings | `onSkipSecondsSelected`, `onAutoHideToggled`, `onAutoHideSecondsSelected`, `onFadeToggled` |
