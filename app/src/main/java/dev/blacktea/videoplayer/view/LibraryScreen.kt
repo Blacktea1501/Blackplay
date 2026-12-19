@@ -334,16 +334,9 @@ private fun CountRow(controller: LibraryController) {
 private fun SortMenu(controller: LibraryController, button: @Composable () -> Unit) {
     Box {
         button()
-        DropdownMenu(
-            expanded = controller.sortMenuVisible,
-            onDismissRequest = controller::onSortMenuDismissed,
-            containerColor = LibraryCardColor,
-        ) {
+        StyledMenu(expanded = controller.sortMenuVisible, onDismiss = controller::onSortMenuDismissed) {
             LibrarySort.entries.forEach { option ->
-                DropdownMenuItem(
-                    text = { Text(sortLabel(option), color = Color.White) },
-                    onClick = { controller.onSortSelected(option) },
-                )
+                StyledMenuItem(text = sortLabel(option), selected = option == controller.sort, onClick = { controller.onSortSelected(option) })
             }
         }
     }
