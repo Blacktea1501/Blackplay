@@ -25,7 +25,7 @@ Put pure logic in unit tests. Put anything that needs a `Context` (such as saved
 | Formatting helpers | Unit | `app/src/test/.../util/` |
 | Saved settings | Instrumented | `app/src/androidTest/.../model/PlayerSettingsTest.kt` |
 | `ExoPlayerModel` and `FrameStepper`: opening, play and pause, seeking, skipping, ending and replay, loop, speed, frame stepping, audio and subtitle tracks, loaded subtitle files, video details, closing, settings | Instrumented | `app/src/androidTest/.../model/ExoPlayerModelTest.kt` |
-| `MediaStoreVideoLibrary` | Not tested | Needs Android storage. |
+| `MediaStoreVideoLibrary`: listing a video with its details, thumbnails and their cache, moving to another folder, trash and write dialogs | Instrumented | `app/src/androidTest/.../model/MediaStoreVideoLibraryTest.kt` |
 | Compose screens and components | Not tested | Drawing code, checked by looking at it. |
 | `Uri`-based opening and permission flow | Not tested | Plain unit tests cannot create a `Uri`. |
 
@@ -78,6 +78,8 @@ ffmpeg -f lavfi -i testsrc2=size=192x108:rate=25:duration=3 -f lavfi -i sine=fre
   -metadata:s:a:0 language=eng -metadata:s:a:0 title="First audio" -metadata:s:a:1 language=deu -metadata:s:a:1 title="Second audio" \
   -metadata:s:s:0 language=eng -metadata:s:s:0 title="Embedded subtitle" clip.mkv
 ```
+
+`MediaStoreVideoLibraryTest` uses the same clip. It inserts the clip into the device's MediaStore (in `Movies/BlackplayTest/`) and removes it after each test, so it leaves no video behind. The app owns the file it inserts, so the test needs no storage permission.
 
 The player only reports a picture size once it has a surface, so a test that needs `videoAspectRatio` gives the player one with `setVideoSurface`.
 
