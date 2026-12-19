@@ -200,14 +200,12 @@ private fun SearchBar(controller: LibraryController, onBack: (() -> Unit)?) {
             onClear = { controller.onQueryChanged("") },
             modifier = Modifier.weight(1f),
         )
-        if (!controller.showingFolders) {
-            AnimatedVisibility(visible = compact) {
-                SortMenu(controller) {
-                    IconButton(
-                        onClick = controller::onSortButtonClicked,
-                        colors = IconButtonDefaults.iconButtonColors(contentColor = Color.White),
-                    ) { Icon(Icons.AutoMirrored.Filled.List, contentDescription = "Sort order: ${sortLabel(controller.sort)}") }
-                }
+        AnimatedVisibility(visible = compact) {
+            SortMenu(controller) {
+                IconButton(
+                    onClick = controller::onSortButtonClicked,
+                    colors = IconButtonDefaults.iconButtonColors(contentColor = Color.White),
+                ) { Icon(Icons.AutoMirrored.Filled.List, contentDescription = "Sort order: ${currentSortLabel(controller)}") }
             }
         }
     }
@@ -300,12 +298,10 @@ private fun CountRow(controller: LibraryController) {
             style = MaterialTheme.typography.labelLarge,
             modifier = Modifier.weight(1f),
         )
-        if (!controller.showingFolders) {
-            SortMenu(controller) {
-                TextButton(onClick = controller::onSortButtonClicked) {
-                    Text(sortLabel(controller.sort), color = Color.White)
-                    Icon(Icons.Filled.ArrowDropDown, contentDescription = null, tint = Color.White)
-                }
+        SortMenu(controller) {
+            TextButton(onClick = controller::onSortButtonClicked) {
+                Text(currentSortLabel(controller), color = Color.White)
+                Icon(Icons.Filled.ArrowDropDown, contentDescription = null, tint = Color.White)
             }
         }
     }
@@ -317,8 +313,14 @@ private fun SortMenu(controller: LibraryController, button: @Composable () -> Un
     Box {
         button()
         StyledMenu(expanded = controller.sortMenuVisible, onDismiss = controller::onSortMenuDismissed) {
-            LibrarySort.entries.forEach { option ->
-                StyledMenuItem(text = sortLabel(option), selected = option == controller.sort, onClick = { controller.onSortSelected(option) })
+            if (controller.showingFolders) {
+                FolderSort.entries.forEach { option ->
+                    StyledMenuItem(text = folderSortLabel(option), selected = option == controller.folderSort, onClick = { controller.onFolderSortSelected(option) })
+                }
+            } else {
+                LibrarySort.entries.forEach { option ->
+                    StyledMenuItem(text = sortLabel(option), selected = option == controller.sort, onClick = { controller.onSortSelected(option) })
+                }
             }
         }
     }
@@ -388,6 +390,15 @@ private fun Modifier.ignoreSidePadding(padding: Dp): Modifier = layout { measura
     val width = constraints.maxWidth + extra
     val placeable = measurable.measure(constraints.copy(minWidth = width, maxWidth = width))
     layout(constraints.maxWidth, placeable.height) { placeable.place(-padding.roundToPx(), 0) }
+}
+
+private fun currentSortLabel(controller: LibraryController): String =
+    if (controller.showingFolders) folderSortLabel(controller.folderSort) else sortLabel(controller.sort)
+
+private fun folderSortLabel(sort: FolderSort): String = when (sort) {
+    FolderSort.NEWEST -> "Newest"
+    FolderSort.NAME -> "Name"
+    FolderSort.MOST_VIDEOS -> "Most videos"
 }
 
 private fun sortLabel(sort: LibrarySort): String = when (sort) {

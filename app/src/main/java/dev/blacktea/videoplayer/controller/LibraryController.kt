@@ -11,6 +11,9 @@ import kotlinx.coroutines.*
 /** How the library lists its videos. */
 enum class LibrarySort { NEWEST, OLDEST, NAME, LONGEST, LARGEST }
 
+/** How the library lists its folders. */
+enum class FolderSort { NEWEST, NAME, MOST_VIDEOS }
+
 /** How far a list is scrolled: the first item in view, and how far into it the list is. */
 data class ScrollPosition(val firstVisibleItem: Int = 0, val offset: Int = 0)
 
@@ -46,6 +49,10 @@ class LibraryController(
     var sort by mutableStateOf(LibrarySort.NEWEST)
         private set
 
+    /** The order of the folder list. */
+    var folderSort by mutableStateOf(FolderSort.NEWEST)
+        private set
+
     /** The folder that is open, or null at the top level, where the folders are listed. */
     var folder by mutableStateOf<String?>(null)
         private set
@@ -79,13 +86,13 @@ class LibraryController(
             .map { (name, videos) ->
                 FolderItem(name = name, label = labelOf(name), videoCount = videos.size, cover = videos.minWith(newestFirst))
             }
-            .sortedWith(Comparator<FolderItem> { a, b -> newestFirst.compare(a.cover, b.cover) }.thenBy { it.label.lowercase() })
+            .sortedWith(folderComparatorFor(FolderSort.NEWEST))
     }
 
-    /** The [folderItems] whose name fits the search, or all of them without a search. */
+    /** The [folderItems] whose name fits the search, or all of them without a search, in the chosen [folderSort] order. */
     val matchingFolders: List<FolderItem> by derivedStateOf {
         val words = searchWords()
-        folderItems.filter { item -> words.all { item.label.lowercase().contains(it) } }
+        folderItems.filter { item -> words.all { item.label.lowercase().contains(it) } }.sortedWith(folderComparatorFor(folderSort))
     }
 
     /** True when the list on screen, folders or videos, has something to show. */
@@ -413,6 +420,11 @@ class LibraryController(
         sortMenuVisible = false
     }
 
+    fun onFolderSortSelected(selected: FolderSort) {
+        folderSort = selected
+        sortMenuVisible = false
+    }
+
     /** A small picture of [video] for its card. */
     suspend fun thumbnailFor(video: VideoItem): Bitmap? = library.thumbnailFor(video)
 
@@ -421,6 +433,16 @@ class LibraryController(
         raw.replace(ILLEGAL_NAME_CHARACTERS, "").replace(Regex("\\s+"), " ").trim().take(MAX_FOLDER_NAME_LENGTH).trim().trim('.')
 
     private fun labelOf(folderName: String): String = folderName.ifEmpty { OTHER_FOLDER_LABEL }
+
+    private fun folderComparatorFor(order: FolderSort): Comparator<FolderItem> {
+        val newestFirst = comparatorFor(LibrarySort.NEWEST)
+        val byName = compareBy<FolderItem, String>(String.CASE_INSENSITIVE_ORDER) { it.label }
+        return when (order) {
+            FolderSort.NEWEST -> Comparator<FolderItem> { a, b -> newestFirst.compare(a.cover, b.cover) }.then(byName)
+            FolderSort.NAME -> byName
+            FolderSort.MOST_VIDEOS -> compareByDescending<FolderItem> { it.videoCount }.then(byName)
+        }
+    }
 
     private fun comparatorFor(order: LibrarySort): Comparator<VideoItem> = when (order) {
         LibrarySort.NEWEST -> compareByDescending<VideoItem> { it.addedSeconds }.thenBy { it.id }

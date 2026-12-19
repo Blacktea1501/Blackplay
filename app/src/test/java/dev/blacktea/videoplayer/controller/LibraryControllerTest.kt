@@ -214,6 +214,27 @@ class LibraryControllerTest {
     }
 
     @Test
+    fun `folder sort orders`() = runTest {
+        val [controller, _] = newController(sample + video(5, "Extra", folder = "Camera", addedSeconds = 10) + video(6, "Solo", folder = "Aaa", addedSeconds = 400))
+        // Newest video: Aaa 400, Movies 300, Camera 100.
+        assertEquals(listOf("Aaa", "Movies", "Camera"), controller.matchingFolders.map { it.name })
+        controller.onFolderSortSelected(FolderSort.NAME)
+        assertEquals(listOf("Aaa", "Camera", "Movies"), controller.matchingFolders.map { it.name })
+        controller.onFolderSortSelected(FolderSort.MOST_VIDEOS)
+        // Camera holds 3 videos, Movies 2, Aaa 1.
+        assertEquals(listOf("Camera", "Movies", "Aaa"), controller.matchingFolders.map { it.name })
+    }
+
+    @Test
+    fun `choosing a folder sort order closes the menu and leaves the video sort alone`() = runTest {
+        val [controller, _] = newController()
+        controller.onSortButtonClicked()
+        controller.onFolderSortSelected(FolderSort.NAME)
+        assertFalse(controller.sortMenuVisible)
+        assertEquals(LibrarySort.NEWEST, controller.sort)
+    }
+
+    @Test
     fun `a blank search at the top level lists every folder`() = runTest {
         val [controller, _] = newController()
         controller.onQueryChanged("  ")
