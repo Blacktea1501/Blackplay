@@ -152,7 +152,7 @@ class VideoNavigationTest {
     fun `a new video starts with the zoom reset and the library closed`() = runTest {
         val controller = newController()
         model.videoId = 1
-        controller.onDoubleTapped(500f, 1000f, 2000f)
+        controller.doubleTap(500f, 1000f, 2000f)
         controller.onLibraryClicked()
         controller.onNextClicked()
         assertEquals(1f, controller.zoom)

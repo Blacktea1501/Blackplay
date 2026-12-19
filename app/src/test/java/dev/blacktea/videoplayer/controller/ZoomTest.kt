@@ -86,7 +86,7 @@ class ZoomTest {
         model.skipSeconds = 15
         model.videoAspectRatio = 16f / 9f
         val controller = newController()
-        controller.onDoubleTapped(width * 0.9f, width, height)
+        controller.doubleTap(width * 0.9f, width, height)
         assertEquals(listOf(15_000L), model.skips)
         assertEquals(1f, controller.zoom, 0.001f)
     }
@@ -95,7 +95,7 @@ class ZoomTest {
     fun `double tap on the left skips back by the skip time`() = runTest {
         model.skipSeconds = 5
         val controller = newController()
-        controller.onDoubleTapped(width * 0.1f, width, height)
+        controller.doubleTap(width * 0.1f, width, height)
         assertEquals(listOf(-5_000L), model.skips)
     }
 
@@ -103,22 +103,23 @@ class ZoomTest {
     fun `double tap in the middle still zooms and does not skip`() = runTest {
         model.videoAspectRatio = 16f / 9f
         val controller = newController()
-        controller.onDoubleTapped(width / 2, width, height)
+        controller.doubleTap(width / 2, width, height)
         assertTrue(model.skips.isEmpty())
         assertTrue(controller.zoom > 1f)
-        controller.onDoubleTapped(width / 2, width, height)
+        controller.doubleTap(width / 2, width, height)
         assertEquals(1f, controller.zoom, 0.001f)
     }
 
     @Test
     fun `hidden controls never show when a double tap skips`() = runTest {
         val controller = newController()
-        controller.onSurfaceTapped() // a tap in the middle hides them at once
+        controller.tap(width / 2, width, height) // a tap in the middle hides them at once
         assertFalse(controller.controlsVisible)
         // A double tap on the right: the first tap waits, so the controls do not flash up.
-        controller.onSurfaceTapped(width * 0.9f, width)
+        val x = width * 0.9f
+        controller.onPictureTapped(x, height / 2, x, 1_000L, width, height)
         assertFalse(controller.controlsVisible)
-        controller.onDoubleTapped(width * 0.9f, width, height)
+        assertTrue(controller.onPictureTapped(x, height / 2, x, 1_100L, width, height))
         advanceTimeBy(1_000)
         assertFalse(controller.controlsVisible)
         assertEquals(1, model.skips.size)
@@ -127,9 +128,10 @@ class ZoomTest {
     @Test
     fun `shown controls never hide when a double tap skips`() = runTest {
         val controller = newController()
-        controller.onSurfaceTapped(width * 0.1f, width)
+        val x = width * 0.1f
+        controller.onPictureTapped(x, height / 2, x, 1_000L, width, height)
         assertTrue(controller.controlsVisible)
-        controller.onDoubleTapped(width * 0.1f, width, height)
+        assertTrue(controller.onPictureTapped(x, height / 2, x, 1_100L, width, height))
         advanceTimeBy(1_000)
         assertTrue(controller.controlsVisible)
     }
@@ -137,7 +139,7 @@ class ZoomTest {
     @Test
     fun `a single tap in a skip zone toggles the controls after a short wait`() = runTest {
         val controller = newController()
-        controller.onSurfaceTapped(width * 0.9f, width)
+        controller.tap(width * 0.9f, width, height)
         assertTrue(controller.controlsVisible)
         advanceTimeBy(1_000)
         assertFalse(controller.controlsVisible)
@@ -146,15 +148,23 @@ class ZoomTest {
     @Test
     fun `a single tap in the middle toggles the controls at once`() = runTest {
         val controller = newController()
-        controller.onSurfaceTapped(width / 2, width)
+        controller.tap(width / 2, width, height)
         assertFalse(controller.controlsVisible)
+    }
+
+    @Test
+    fun `a double tap in the middle leaves the controls as they were`() = runTest {
+        val controller = newController()
+        controller.doubleTap(width / 2, width, height)
+        assertTrue(controller.controlsVisible)
+        assertTrue(controller.zoom > 1f)
     }
 
     @Test
     fun `a skip by double tap shows its label for a moment`() = runTest {
         model.skipSeconds = 10
         val controller = newController()
-        controller.onDoubleTapped(width * 0.9f, width, height)
+        controller.doubleTap(width * 0.9f, width, height)
         assertTrue(controller.skipFlash!!.forward)
         assertEquals(10, controller.skipFlash!!.seconds)
         advanceTimeBy(1_000)
@@ -165,7 +175,7 @@ class ZoomTest {
     fun `double tap fills a portrait screen with a wide video`() = runTest {
         model.videoAspectRatio = 16f / 9f
         val controller = newController()
-        controller.onDoubleTapped(width / 2, width, height)
+        controller.doubleTap(width / 2, width, height)
         // The video is as wide as the screen but only 608 pixels tall; it must grow to 2400.
         assertEquals(height / (width / (16f / 9f)), controller.zoom, 0.01f)
         assertEquals(0f, controller.panX, 0.001f)
@@ -176,7 +186,7 @@ class ZoomTest {
     fun `double tap fills a wide screen with a wide video`() = runTest {
         model.videoAspectRatio = 16f / 9f
         val controller = newController()
-        controller.onDoubleTapped(1200f, 2400f, 1080f)
+        controller.doubleTap(1200f, 2400f, 1080f)
         // The screen is wider (2.22) than the video (1.78), so the video grows until its width fits.
         assertEquals((2400f / 1080f) / (16f / 9f), controller.zoom, 0.01f)
     }
@@ -184,8 +194,8 @@ class ZoomTest {
     @Test
     fun `double tap again goes back to the normal view`() = runTest {
         val controller = newController()
-        controller.onDoubleTapped(width / 2, width, height)
-        controller.onDoubleTapped(width / 2, width, height)
+        controller.doubleTap(width / 2, width, height)
+        controller.doubleTap(width / 2, width, height)
         assertEquals(1f, controller.zoom)
         assertEquals(0f, controller.panX)
     }
@@ -194,7 +204,7 @@ class ZoomTest {
     fun `double tap does nothing before the video size is known`() = runTest {
         model.videoAspectRatio = null
         val controller = newController()
-        controller.onDoubleTapped(width / 2, width, height)
+        controller.doubleTap(width / 2, width, height)
         assertEquals(1f, controller.zoom)
     }
 }

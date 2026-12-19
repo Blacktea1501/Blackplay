@@ -136,7 +136,7 @@ class NavigationTest {
     @Test
     fun `back resets zoom, scrubbing and the speed menu`() = runTest {
         val controller = newController()
-        controller.onDoubleTapped(500f, 1000f, 2000f)
+        controller.doubleTap(500f, 1000f, 2000f)
         controller.onScrubStarted()
         controller.onSpeedButtonClicked()
         controller.onBackPressed()

@@ -60,7 +60,7 @@ The view calls these. Each starts with `on` and is named after the user's action
 | Opening | `onVideoPicked`, `onLibraryVideoChosen`, `onExternalVideoReceived`, `onPermissionResult`, `onPermissionMessageShown`, `onExternalRequestDropped`, `onAppStarted` |
 | App visibility | `onAppVisible`, `onAppHidden` (start and stop the background loop) |
 | Library | `onLibraryClicked`, `onLibraryClosed`, `onBrowseFilesClicked`, `onPickerLaunched`, `onAllowAccessClicked`, `onBackPressed`, `onVideosRemoved` (closes the open video when the library trashed it) |
-| Surface | `onSurfaceTapped`, `onPictureTapped`, `onDoubleTapped`, `canStartHold`, `canStartSwipeSeek`, `swipeVerdict`, `onSwipeSeekStarted`, `onSwipeSeekDragged`, `onSwipeSeekEnded`, `onZoomGesture`, `onHoldStarted`, `onHoldDragged`, `onHoldEnded` |
+| Surface | `onPictureTapped` (tells a tap from a double tap), `canStartHold`, `canStartSwipeSeek`, `swipeVerdict`, `onSwipeSeekStarted`, `onSwipeSeekDragged`, `onSwipeSeekEnded`, `onZoomGesture`, `onHoldStarted`, `onHoldDragged`, `onHoldEnded` |
 | Buttons | `onPlayPauseClicked`, `onLoopClicked`, `onStepClicked`, `onSkipClicked`, `onPreviousClicked`, `onNextClicked`, `onSettingsButtonClicked`, `onSettingsClosed`, `onShareClicked`, `onShareLaunched` |
 | Speed menu | `onSpeedButtonClicked`, `onSpeedMenuDismissed`, `onSpeedSelected` |
 | Seek bar | `onScrubStarted`, `onScrubChanged`, `onScrubFinished` |

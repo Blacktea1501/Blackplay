@@ -373,17 +373,11 @@ class PlayerController(
     }
 
     /**
-     * A tap at [x] on the picture, which is [width] pixels wide. It shows or hides the controls. In the skip zones the
-     * tap waits a moment first, because it may be the start of a double tap.
+     * A tap that came up at [upX]: the controller tells a tap from a double tap. A tap shows or hides the controls;
+     * a double tap skips in the outer thirds and zooms in the middle. Returns true for a double tap. See [PictureTaps.onPictureTapped].
      */
-    fun onSurfaceTapped(x: Float = 0.5f, width: Float = 1f) = taps.onSurfaceTapped(x, width)
-
-    /** A tap that came up at [upX]: the controller tells a tap from a double tap. Returns true for a double tap. See [PictureTaps.onPictureTapped]. */
     fun onPictureTapped(downX: Float, downY: Float, upX: Float, upTimeMs: Long, width: Float, height: Float): Boolean =
         taps.onPictureTapped(downX, downY, upX, upTimeMs, width, height)
-
-    /** A double tap at [x]: it skips in the outer thirds and zooms in the middle. See [PictureTaps.onDoubleTapped]. */
-    fun onDoubleTapped(x: Float, width: Float, height: Float) = taps.onDoubleTapped(x, width, height)
 
     fun onPlayPauseClicked() {
         interacted()

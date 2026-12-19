@@ -65,7 +65,7 @@ internal class PictureTaps(
      * A tap at [x] on the picture, which is [width] pixels wide. It shows or hides the controls. In the skip zones the
      * tap waits a moment first, because it may be the start of a double tap, which skips and must not touch the controls.
      */
-    fun onSurfaceTapped(x: Float, width: Float) {
+    private fun onSurfaceTapped(x: Float, width: Float) {
         interacted()
         if (!inSkipZone(x, width)) {
             controlsBeforeTap = controlsVisible()
@@ -110,7 +110,7 @@ internal class PictureTaps(
      * A double tap is no wish to show or hide the controls. A first tap in a skip zone waits and is dropped here,
      * a first tap in the middle already acted, so the controls go back as they were. The view does not count the second tap as a tap.
      */
-    fun onDoubleTapped(x: Float, width: Float, height: Float) {
+    private fun onDoubleTapped(x: Float, width: Float, height: Float) {
         pendingTap?.cancel()
         pendingTap = null
         when {

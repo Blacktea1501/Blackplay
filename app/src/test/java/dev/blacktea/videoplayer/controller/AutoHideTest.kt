@@ -102,9 +102,9 @@ class AutoHideTest {
     @Test
     fun `tapping the picture toggles the controls`() = runTest {
         val controller = newController()
-        controller.onSurfaceTapped()
+        controller.tap(500f, 1000f, 500f)
         assertFalse(controller.controlsVisible)
-        controller.onSurfaceTapped()
+        controller.tap(500f, 1000f, 500f)
         assertTrue(controller.controlsVisible)
     }
 
@@ -138,7 +138,7 @@ class AutoHideTest {
         val controller = newController()
         waitMs(1_000)
         assertTrue(model.progressRefreshes > 0)
-        controller.onSurfaceTapped() // hidden
+        controller.tap(500f, 1000f, 500f) // hidden
         val before = model.progressRefreshes
         waitMs(1_000)
         assertTrue(model.progressRefreshes == before)
