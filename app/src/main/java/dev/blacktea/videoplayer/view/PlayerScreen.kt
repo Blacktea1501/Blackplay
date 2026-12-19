@@ -22,6 +22,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.view.*
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.media3.common.Player
 import dev.blacktea.videoplayer.R
 import dev.blacktea.videoplayer.controller.*
@@ -42,7 +44,6 @@ fun PlayerScreen(
     player: Player,
     controller: PlayerController,
     library: LibraryController,
-    accessCheckCount: Int,
     modifier: Modifier = Modifier,
     externalVideoUri: Uri? = null,
     onExternalVideoHandled: () -> Unit = {},
@@ -79,8 +80,9 @@ fun PlayerScreen(
         if (uri != null) context.shareVideos(listOf(uri))
         if (controller.shareRequested) controller.onShareLaunched()
     }
-    // Platform glue only: the controller decides what the permission means for the library.
-    LaunchedEffect(accessCheckCount) { library.onAccessChecked(context.hasVideoReadPermission()) }
+    // Platform glue only: the controller decides what the permission means for the library. Checked each time the app
+    // comes to the front, because the user may have changed the permission in the system settings meanwhile.
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { library.onAccessChecked(context.hasVideoReadPermission()) }
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         controller.onPermissionResult(granted)
     }

@@ -23,9 +23,6 @@ class MainActivity : ComponentActivity() {
      */
     private var externalVideoHandled = false
 
-    /** Counts how often the app came to the front, so the library can check the permission again. */
-    private var resumeCount by mutableIntStateOf(0)
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // Read it on every start until it is handled, not only on fresh ones: Android can restart the app
@@ -38,14 +35,9 @@ class MainActivity : ComponentActivity() {
         )
         setContent {
             VideoplayerTheme {
-                PlayerApp(externalVideoUri, resumeCount, onExternalVideoHandled = ::forgetExternalVideo)
+                PlayerApp(externalVideoUri, onExternalVideoHandled = ::forgetExternalVideo)
             }
         }
-    }
-
-    override fun onResume() {
-        super.onResume()
-        resumeCount++
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -80,14 +72,13 @@ private const val KEY_EXTERNAL_VIDEO_HANDLED = "external_video_handled"
 
 /** Draws the player screen for the model and controllers of the [PlayerViewModel], which outlive the activity. */
 @Composable
-private fun PlayerApp(externalVideoUri: Uri?, resumeCount: Int, onExternalVideoHandled: () -> Unit) {
+private fun PlayerApp(externalVideoUri: Uri?, onExternalVideoHandled: () -> Unit) {
     val viewModel: PlayerViewModel = viewModel()
     PlayerScreen(
         model = viewModel.model,
         player = viewModel.model.videoPlayer,
         controller = viewModel.controller,
         library = viewModel.library,
-        accessCheckCount = resumeCount,
         externalVideoUri = externalVideoUri,
         onExternalVideoHandled = onExternalVideoHandled,
     )
