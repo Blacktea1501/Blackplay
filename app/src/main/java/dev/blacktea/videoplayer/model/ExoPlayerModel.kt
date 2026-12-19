@@ -16,7 +16,7 @@ import dev.blacktea.videoplayer.util.subtitleMimeType
  * The real [PlayerModel], playing videos with ExoPlayer.
  *
  * It holds the observable playback state and owns the [ExoPlayer], the frame stepper and the
- * It knows nothing about screens or user gestures. Call from the main thread.
+ * saved settings. It knows nothing about screens or user gestures. Call from the main thread.
  */
 @OptIn(UnstableApi::class)
 class ExoPlayerModel(context: Context) : PlayerModel {
