@@ -18,10 +18,11 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import dev.blacktea.videoplayer.view.theme.LibraryCardColor
 
-/** The search box above the grid. The text lives in [state], which the controller owns. */
+/** The search box above the grid. The text lives in [state], which the controller owns; [hint] shows while it is empty. */
 @Composable
 fun LibrarySearchField(
     state: TextFieldState,
+    hint: String,
     onClear: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -49,7 +50,7 @@ fun LibrarySearchField(
                 )
                 Spacer(Modifier.width(12.dp))
                 Box(modifier = Modifier.weight(1f)) {
-                    if (empty) Text("Search videos", color = Color.White.copy(alpha = 0.5f), maxLines = 1)
+                    if (empty) Text(hint, color = Color.White.copy(alpha = 0.5f), maxLines = 1)
                     innerTextField()
                 }
                 if (!empty) {

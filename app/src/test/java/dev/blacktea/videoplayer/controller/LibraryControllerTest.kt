@@ -202,12 +202,58 @@ class LibraryControllerTest {
     }
 
     @Test
-    fun `a search at the top level lists videos from every folder`() = runTest {
+    fun `a search at the top level looks for folders, not videos`() = runTest {
         val [controller, _] = newController()
-        controller.onQueryChanged("y")
-        assertFalse(controller.showingFolders)
-        // "Holiday" is in Camera, "bunny" in Movies.
-        assertEquals(setOf(1L, 2L), controller.videos.map { it.id }.toSet())
+        controller.onQueryChanged("CAM")
+        assertTrue(controller.showingFolders)
+        assertEquals(listOf("Camera"), controller.matchingFolders.map { it.name })
+        // No folder is called after a video title.
+        controller.onQueryChanged("alpha")
+        assertTrue(controller.matchingFolders.isEmpty())
+        assertFalse(controller.hasResults)
+    }
+
+    @Test
+    fun `a blank search at the top level lists every folder`() = runTest {
+        val [controller, _] = newController()
+        controller.onQueryChanged("  ")
+        assertFalse(controller.searching)
+        assertEquals(listOf("Movies", "Camera"), controller.matchingFolders.map { it.name })
+    }
+
+    @Test
+    fun `searching folders does not change the folders that videos can be moved to`() = runTest {
+        val [controller, _] = newController()
+        controller.onQueryChanged("cam")
+        assertEquals(2, controller.folderItems.size)
+    }
+
+    @Test
+    fun `opening a found folder clears the search and lists all its videos`() = runTest {
+        val [controller, _] = newController()
+        controller.onQueryChanged("cam")
+        controller.onFolderOpened("Camera")
+        assertEquals("", controller.query)
+        assertEquals(setOf(1L, 4L), controller.videos.map { it.id }.toSet())
+    }
+
+    @Test
+    fun `inside a folder the search looks at video titles only`() = runTest {
+        val [controller, _] = newController()
+        controller.onFolderOpened("Camera")
+        controller.onQueryChanged("camera")
+        assertTrue(controller.videos.isEmpty())
+        assertFalse(controller.hasResults)
+        controller.onQueryChanged("zoo")
+        assertEquals(listOf(4L), controller.videos.map { it.id })
+    }
+
+    @Test
+    fun `the search box hint says what is searched`() = runTest {
+        val [controller, _] = newController()
+        assertEquals("Search folders", controller.searchHint)
+        controller.onFolderOpened("Camera")
+        assertEquals("Search videos", controller.searchHint)
     }
 
     @Test

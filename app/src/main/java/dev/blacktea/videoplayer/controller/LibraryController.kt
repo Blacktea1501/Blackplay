@@ -56,9 +56,17 @@ class LibraryController(
     var compactHeader by mutableStateOf(false)
         private set
 
-    /** True while the library lists folders: none is open and nothing is searched for. */
+    /** True while the library lists folders: none is open. The search then looks for folders, not videos. */
     val showingFolders: Boolean
-        get() = folder == null && query.isBlank()
+        get() = folder == null
+
+    /** True while something is searched for. */
+    val searching: Boolean
+        get() = query.isNotBlank()
+
+    /** What the search box says while it is empty. */
+    val searchHint: String
+        get() = if (showingFolders) "Search folders" else "Search videos"
 
     /** The name of the open folder to show people, or null at the top level. */
     val folderLabel: String?
@@ -74,15 +82,25 @@ class LibraryController(
             .sortedWith(Comparator<FolderItem> { a, b -> newestFirst.compare(a.cover, b.cover) }.thenBy { it.label.lowercase() })
     }
 
+    /** The [folderItems] whose name fits the search, or all of them without a search. */
+    val matchingFolders: List<FolderItem> by derivedStateOf {
+        val words = searchWords()
+        folderItems.filter { item -> words.all { item.label.lowercase().contains(it) } }
+    }
+
+    /** True when the list on screen, folders or videos, has something to show. */
+    val hasResults: Boolean
+        get() = if (showingFolders) matchingFolders.isNotEmpty() else videos.isNotEmpty()
+
     /**
      * The videos to show: the open folder, or all folders when none is open, with the search applied,
      * in the chosen order. At the top level without a search the view lists [folderItems] instead.
      */
     val videos: List<VideoItem> by derivedStateOf {
-        val words = query.trim().lowercase().split(Regex("\\s+")).filter { it.isNotEmpty() }
+        val words = searchWords()
         val matching = allVideos.filter { video ->
             (folder == null || video.folder == folder) &&
-                words.all { video.title.lowercase().contains(it) || video.folder.lowercase().contains(it) }
+                words.all { video.title.lowercase().contains(it) || (folder == null && video.folder.lowercase().contains(it)) }
         }
         matching.sortedWith(comparatorFor(sort))
     }
@@ -164,9 +182,10 @@ class LibraryController(
         queryState.setTextAndPlaceCursorAtEnd(text)
     }
 
-    /** A folder card was tapped: its videos show, from the top. */
+    /** A folder card was tapped: its videos show, from the top. The search was for folders, so it is cleared. */
     fun onFolderOpened(name: String) {
         selectedIds = emptySet()
+        onQueryChanged("")
         scrollPositions.remove(folderScrollKey(name))
         folder = name
     }
@@ -376,6 +395,8 @@ class LibraryController(
     fun onScrollPositionChanged(key: String?, firstVisibleItem: Int, offset: Int) {
         if (key != null) scrollPositions[key] = ScrollPosition(firstVisibleItem, offset)
     }
+
+    private fun searchWords(): List<String> = query.trim().lowercase().split(Regex("\\s+")).filter { it.isNotEmpty() }
 
     private fun folderScrollKey(name: String) = "folder:$name"
 

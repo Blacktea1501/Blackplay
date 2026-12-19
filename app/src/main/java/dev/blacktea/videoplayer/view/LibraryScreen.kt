@@ -112,17 +112,17 @@ fun LibraryScreen(
                         TextButton(onClick = onBrowseFiles) { Text("Browse files", color = Color.White) }
                     }
                 }
-                controller.videos.isEmpty() -> HeaderAndMessage(header) {
+                !controller.hasResults -> HeaderAndMessage(header) {
                     LibraryMessage(
                         title = "No matches",
                         text = "Nothing fits this search. Try another word or folder.",
                     )
                 }
                 // A new grid for each level. It opens where the controller remembers it was left.
-                else -> key(controller.folder, controller.showingFolders) {
+                else -> key(controller.folder, controller.searching) {
                     LibraryGrid(controller = controller, scrollKey = controller.scrollKey, header = header, dragSelectVideos = !controller.showingFolders && controller.canSelect) {
                         if (controller.showingFolders) {
-                            items(controller.folderItems, key = { "folder:${it.name}" }) { folder ->
+                            items(controller.matchingFolders, key = { "folder:${it.name}" }) { folder ->
                                 FolderCard(
                                     name = folder.label,
                                     details = formatVideoCount(folder.videoCount),
@@ -196,6 +196,7 @@ private fun SearchBar(controller: LibraryController, onBack: (() -> Unit)?) {
         }
         LibrarySearchField(
             state = controller.queryState,
+            hint = controller.searchHint,
             onClear = { controller.onQueryChanged("") },
             modifier = Modifier.weight(1f),
         )
@@ -292,7 +293,7 @@ private fun CountRow(controller: LibraryController) {
         Text(
             text = when {
                 !ready -> ""
-                controller.showingFolders -> formatFolderCount(controller.folderItems.size)
+                controller.showingFolders -> formatFolderCount(controller.matchingFolders.size)
                 else -> formatVideoCount(controller.videos.size)
             },
             color = Color.White.copy(alpha = 0.55f),
