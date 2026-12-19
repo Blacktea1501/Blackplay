@@ -165,7 +165,7 @@ class ZoomTest {
     fun `double tap fills a portrait screen with a wide video`() = runTest {
         model.videoAspectRatio = 16f / 9f
         val controller = newController()
-        controller.onZoomDoubleTapped(width, height)
+        controller.onDoubleTapped(width / 2, width, height)
         // The video is as wide as the screen but only 608 pixels tall; it must grow to 2400.
         assertEquals(height / (width / (16f / 9f)), controller.zoom, 0.01f)
         assertEquals(0f, controller.panX, 0.001f)
@@ -176,7 +176,7 @@ class ZoomTest {
     fun `double tap fills a wide screen with a wide video`() = runTest {
         model.videoAspectRatio = 16f / 9f
         val controller = newController()
-        controller.onZoomDoubleTapped(2400f, 1080f)
+        controller.onDoubleTapped(1200f, 2400f, 1080f)
         // The screen is wider (2.22) than the video (1.78), so the video grows until its width fits.
         assertEquals((2400f / 1080f) / (16f / 9f), controller.zoom, 0.01f)
     }
@@ -184,8 +184,8 @@ class ZoomTest {
     @Test
     fun `double tap again goes back to the normal view`() = runTest {
         val controller = newController()
-        controller.onZoomDoubleTapped(width, height)
-        controller.onZoomDoubleTapped(width, height)
+        controller.onDoubleTapped(width / 2, width, height)
+        controller.onDoubleTapped(width / 2, width, height)
         assertEquals(1f, controller.zoom)
         assertEquals(0f, controller.panX)
     }
@@ -194,7 +194,7 @@ class ZoomTest {
     fun `double tap does nothing before the video size is known`() = runTest {
         model.videoAspectRatio = null
         val controller = newController()
-        controller.onZoomDoubleTapped(width, height)
+        controller.onDoubleTapped(width / 2, width, height)
         assertEquals(1f, controller.zoom)
     }
 }

@@ -449,8 +449,6 @@ class PlayerController(
         height: Float,
     ) = zoomState.onGesture(centroidX, centroidY, panChangeX, panChangeY, zoomChange, width, height)
 
-    fun onZoomDoubleTapped(width: Float, height: Float) = zoomState.onDoubleTapped(width, height)
-
     // Swiping across the picture and dragging the seek bar.
     fun canStartSwipeSeek(downX: Float, width: Float, leftGestureInset: Float, rightGestureInset: Float): Boolean =
         scrubber.canStartSwipeSeek(downX, width, leftGestureInset, rightGestureInset)
