@@ -64,27 +64,30 @@ Use one when the code needs an Android `Context` or a real device feature, like 
 
 ## Coverage
 
-Line coverage of the unit tests, measured with JaCoCo. These numbers are from 2026-12-19, at version 0.3.0.
+<!-- coverage:start -->
+Line coverage of the unit tests, measured with JaCoCo. These numbers are from 2026-12-19, at version 0.4.0.
 
 | Package | Lines covered | Coverage |
 |---|---|---|
-| `controller` | 401 / 424 | 95% |
+| `controller` | 528 / 553 | 95% |
 | `util` | 55 / 65 | 85% |
-| `model` | 19 / 315 | 6% |
-| `view` (all) | 0 / 1285 | 0% |
+| `model` | 29 / 341 | 9% |
+| `view` (all) | 0 / 1429 | 0% |
 | `(root)` (`MainActivity`) | 0 / 50 | 0% |
-| **All** | **475 / 2139** | **22%** |
+| **All** | **612 / 2438** | **25%** |
 
-The business logic in `controller` and `util` is well covered (93% together). `model` is mostly code that talks to ExoPlayer, and `view` is drawing code, so neither is unit tested on purpose. The saved settings in `model` are covered by instrumented tests, which this report does not include.
+The business logic in `controller` and `util` is covered 94% together.
+<!-- coverage:end -->
 
-To measure the current state:
+`model` is mostly code that talks to ExoPlayer, and `view` is drawing code, so neither is unit tested on purpose. The saved settings in `model` are covered by instrumented tests, which this report does not include.
+
+To run the tests and refresh the table above, run this. It stops on a failing test and leaves the table alone:
 
 ```powershell
-.\gradlew.bat createDebugUnitTestCoverageReport
 python scripts/coverage_summary.py
 ```
 
-The script prints a table by package from the JaCoCo XML report at `app/build/reports/coverage/test/debug/report.xml`. The HTML report next to it shows every line. Coverage is only a guide: the model and view are left out on purpose, so the overall number is low and the `controller` and `util` numbers are the ones to watch.
+Use `--no-run` to reuse the last report, or `--print` to only print the table. The script reads the JaCoCo XML report at `app/build/reports/coverage/test/debug/report.xml`. The HTML report next to it shows every line. Coverage is only a guide: the model and view are left out on purpose, so the overall number is low and the `controller` and `util` numbers are the ones to watch.
 
 ## Related
 
