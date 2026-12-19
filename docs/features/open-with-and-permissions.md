@@ -24,7 +24,7 @@ The app appears in Android's "Open with" list for videos and in the Share sheet,
 | Another app (Open with) | `ACTION_VIEW` intent -> `MainActivity` -> `externalVideoUri` -> `PlayerScreen` -> `controller.onExternalVideoReceived(uri, hasPermission)` |
 | Another app (Share) | `ACTION_SEND` intent, video in `EXTRA_STREAM` -> `MainActivity` -> the same path as Open with |
 
-The manifest has an intent filter for `SEND` with MIME type `video/*`, for the Share sheet. It handles one video; sharing several at once is not offered. It also has an intent filter for `VIEW` with schemes `content`, `file`, `http` and `https` and MIME type `video/*`. The activity is `singleTask`, so opening another video while the app runs delivers the intent to the running instance (`onNewIntent`).
+The manifest has an intent filter for `SEND` with MIME type `video/*`, for the Share sheet. It handles one video; sharing several at once is not offered. It also has an intent filter for `VIEW` with schemes `content` and `file` and MIME type `video/*`. The activity is `singleTask`, so opening another video while the app runs delivers the intent to the running instance (`onNewIntent`).
 
 ## Controller flow for the library, the picker and back
 
