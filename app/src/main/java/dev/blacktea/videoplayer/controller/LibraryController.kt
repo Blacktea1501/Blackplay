@@ -32,6 +32,7 @@ class LibraryController(
     private val scope: CoroutineScope,
     private val pinnedStore: PinnedFolderStore = MemoryPinnedFolderStore(),
     private val favoriteStore: FavoriteStore = MemoryFavoriteStore(),
+    private val sortStore: SortStore = MemorySortStore(),
 ) {
     /** Every video found, in no particular order. */
     var allVideos by mutableStateOf<List<VideoItem>>(emptyList())
@@ -54,7 +55,7 @@ class LibraryController(
 
     /** The search text. */
     val query: String get() = queryState.text.toString()
-    var sort by mutableStateOf(LibrarySort.NEWEST)
+    var sort by mutableStateOf(sortStore.sort)
         private set
 
     /** The names of the folders pinned to the top of the folder list. */
@@ -66,7 +67,7 @@ class LibraryController(
         private set
 
     /** The order of the folder list. */
-    var folderSort by mutableStateOf(FolderSort.NEWEST)
+    var folderSort by mutableStateOf(sortStore.folderSort)
         private set
 
     /** The ids of the videos marked as favorite. */
@@ -456,6 +457,7 @@ class LibraryController(
 
     fun onSortSelected(selected: LibrarySort) {
         sort = selected
+        sortStore.sort = selected
         sortMenuVisible = false
     }
 
@@ -490,6 +492,7 @@ class LibraryController(
 
     fun onFolderSortSelected(selected: FolderSort) {
         folderSort = selected
+        sortStore.folderSort = selected
         sortMenuVisible = false
     }
 

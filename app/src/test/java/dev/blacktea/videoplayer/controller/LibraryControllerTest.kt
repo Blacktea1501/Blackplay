@@ -2,6 +2,7 @@ package dev.blacktea.videoplayer.controller
 
 import dev.blacktea.videoplayer.model.MemoryFavoriteStore
 import dev.blacktea.videoplayer.model.MemoryPinnedFolderStore
+import dev.blacktea.videoplayer.model.MemorySortStore
 import dev.blacktea.videoplayer.model.VideoItem
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.*
@@ -85,6 +86,17 @@ class LibraryControllerTest {
         assertEquals(listOf(2L, 3L, 1L, 4L), controller.videos.map { it.id })
         controller.onSortSelected(LibrarySort.LARGEST)
         assertEquals(listOf(2L, 1L, 4L, 3L), controller.videos.map { it.id })
+    }
+
+    @Test
+    fun `the chosen sort orders are kept and found again`() = runTest {
+        val store = MemorySortStore()
+        val first = LibraryController(FakeVideoLibrary(sample), backgroundScope, sortStore = store)
+        first.onSortSelected(LibrarySort.LARGEST)
+        first.onFolderSortSelected(FolderSort.MOST_VIDEOS)
+        val second = LibraryController(FakeVideoLibrary(sample), backgroundScope, sortStore = store)
+        assertEquals(LibrarySort.LARGEST, second.sort)
+        assertEquals(FolderSort.MOST_VIDEOS, second.folderSort)
     }
 
     @Test
