@@ -251,7 +251,10 @@ class ExoPlayerModel(context: Context) : PlayerModel {
     /** Once the player lists a subtitle file that was just added, shows it. */
     private fun showAddedSubtitle(tracks: Tracks) {
         val wanted = subtitleToShow ?: return
-        val groupIndex = tracks.groups.indexOfFirst { it.type == C.TRACK_TYPE_TEXT && it.length > 0 && it.getTrackFormat(0).id == wanted }
+        // Merging the file with the video puts the source's position in front of the id, as in "1:added-subtitle-0".
+        val groupIndex = tracks.groups.indexOfFirst {
+            it.type == C.TRACK_TYPE_TEXT && it.length > 0 && it.getTrackFormat(0).id.let { id -> id == wanted || id?.endsWith(":$wanted") == true }
+        }
         if (groupIndex < 0) return
         subtitleToShow = null
         selectTrack(C.TRACK_TYPE_TEXT, "$groupIndex:0")
