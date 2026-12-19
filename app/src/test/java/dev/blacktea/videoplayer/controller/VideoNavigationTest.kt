@@ -117,6 +117,28 @@ class VideoNavigationTest {
     }
 
     @Test
+    fun `a video tapped in the library opens it`() = runTest {
+        val controller = newController()
+        model.videoId = 1
+        controller.onLibraryClicked()
+        controller.onLibraryVideoChosen(videos[2])
+        assertEquals(listOf(3L), model.openedVideoIds)
+        assertFalse(controller.libraryVisible)
+    }
+
+    @Test
+    fun `tapping the open video in the library only closes it, and the video carries on`() = runTest {
+        val controller = newController()
+        model.videoId = 2
+        model.isPlaying = true
+        controller.onLibraryClicked()
+        controller.onLibraryVideoChosen(videos[1])
+        assertTrue(model.openedVideoIds.isEmpty())
+        assertFalse(controller.libraryVisible)
+        assertTrue(model.isPlaying)
+    }
+
+    @Test
     fun `a new video starts with the zoom reset and the library closed`() = runTest {
         val controller = newController()
         model.videoId = 1

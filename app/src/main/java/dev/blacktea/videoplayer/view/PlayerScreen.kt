@@ -42,10 +42,8 @@ fun PlayerScreen(
     externalVideoUri: Uri? = null,
     onExternalVideoOpened: () -> Unit = {},
 ) {
-    // Choosing the video that is already open only closes the library, so it carries on where it was.
-    val openVideo = { uri: Uri -> if (uri == model.videoUri) controller.onLibraryClosed() else controller.onVideoPicked(uri) }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) openVideo(uri)
+        if (uri != null) controller.onVideoPicked(uri)
     }
     // Platform glue only: the controller decides when the picker opens.
     LaunchedEffect(controller.pickerRequested) {
@@ -227,7 +225,6 @@ fun PlayerScreen(
             LibraryScreen(
                 controller = library,
                 onClose = if (model.hasVideo) controller::onLibraryClosed else null,
-                onOpenVideo = { openVideo(it.uri) },
                 onBrowseFiles = controller::onBrowseFilesClicked,
                 onAllowAccess = controller::onAllowAccessClicked,
                 onOpenAppSettings = {

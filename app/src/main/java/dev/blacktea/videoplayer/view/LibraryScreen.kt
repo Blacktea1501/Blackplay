@@ -32,7 +32,6 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.blacktea.videoplayer.controller.*
-import dev.blacktea.videoplayer.model.VideoItem
 import dev.blacktea.videoplayer.util.*
 import dev.blacktea.videoplayer.view.components.*
 import dev.blacktea.videoplayer.view.theme.LibraryCardColor
@@ -49,7 +48,6 @@ import dev.blacktea.videoplayer.view.theme.LibraryCardColor
 fun LibraryScreen(
     controller: LibraryController,
     onClose: (() -> Unit)?,
-    onOpenVideo: (VideoItem) -> Unit,
     onBrowseFiles: () -> Unit,
     onAllowAccess: () -> Unit,
     onOpenAppSettings: () -> Unit,
@@ -170,7 +168,7 @@ fun LibraryScreen(
                                     durationText = formatTime(video.durationMs),
                                     details = formatVideoDetails(video.width, video.height, video.sizeBytes),
                                     loadThumbnail = { controller.thumbnailFor(video) },
-                                    onClick = { if (controller.onVideoClicked(video)) onOpenVideo(video) },
+                                    onClick = { controller.onVideoClicked(video) },
                                     selecting = controller.selecting,
                                     selected = video.id in controller.selectedIds,
                                     favorite = controller.isFavorite(video.id),

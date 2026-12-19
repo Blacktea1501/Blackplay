@@ -30,7 +30,10 @@ class PlayerViewModel(app: Application, saved: SavedStateHandle) : AndroidViewMo
         PreferencesSortStore(app),
     ) { name -> folderLabel(app, name) }
     val controller = PlayerController(model, viewModelScope, playlist = { library.playlistAround(model.videoId) })
-        .also { library.onVideosTrashed = it::onVideosRemoved }
+        .also {
+            library.onVideosTrashed = it::onVideosRemoved
+            library.onVideoChosen = it::onLibraryVideoChosen
+        }
 
     init {
         saved.get<Bundle>(SAVED_PLAYER)?.let { state ->

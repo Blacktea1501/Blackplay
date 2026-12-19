@@ -81,17 +81,23 @@ class LibrarySelectionTest {
     @Test
     fun `a tap while picking adds and removes videos instead of playing`() = runTest {
         val [controller, _] = newController()
+        val played = mutableListOf<VideoItem>()
+        controller.onVideoChosen = { played += it }
         controller.onVideoHeld(sample[1].id)
-        assertFalse(controller.onVideoClicked(sample[2]))
+        controller.onVideoClicked(sample[2])
         assertEquals(setOf(2L, 3L), controller.selectedIds)
-        assertFalse(controller.onVideoClicked(sample[2]))
+        controller.onVideoClicked(sample[2])
         assertEquals(setOf(2L), controller.selectedIds)
+        assertTrue(played.isEmpty())
     }
 
     @Test
     fun `a tap while not picking plays the video`() = runTest {
         val [controller, _] = newController()
-        assertTrue(controller.onVideoClicked(sample[0]))
+        val played = mutableListOf<VideoItem>()
+        controller.onVideoChosen = { played += it }
+        controller.onVideoClicked(sample[0])
+        assertEquals(listOf(sample[0]), played)
         assertFalse(controller.selecting)
     }
 

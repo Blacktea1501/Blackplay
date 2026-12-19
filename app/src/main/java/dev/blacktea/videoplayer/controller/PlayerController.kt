@@ -270,9 +270,16 @@ class PlayerController(
         return videos.getOrNull(index + offset)
     }
 
+    /** A video chosen in the system file picker. The video that is open already only closes the library, so it carries on where it was. */
     fun onVideoPicked(uri: Uri) {
         interacted()
-        startVideo(uri)
+        if (uri == model.videoUri) onLibraryClosed() else startVideo(uri)
+    }
+
+    /** A video tapped in the library. The video that is open already only closes the library, so it carries on where it was. */
+    fun onLibraryVideoChosen(video: VideoItem) {
+        interacted()
+        if (video.id == model.videoId) onLibraryClosed() else startVideo(video)
     }
 
     /**

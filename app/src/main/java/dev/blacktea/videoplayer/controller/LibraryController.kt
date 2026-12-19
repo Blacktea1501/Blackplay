@@ -157,6 +157,9 @@ class LibraryController(
     /** Told which videos went to the trash, so the player can close one that was open. */
     var onVideosTrashed: (Set<Long>) -> Unit = {}
 
+    /** Told which video was tapped to play it, so the player can open it. */
+    var onVideoChosen: (VideoItem) -> Unit = {}
+
     private var loadJob: Job? = null
 
     /**
@@ -216,7 +219,10 @@ class LibraryController(
         onQueryChanged("")
     }
 
-    fun onVideoClicked(video: VideoItem): Boolean = selection.onVideoClicked(video)
+    /** A video card was tapped: while videos are picked it is picked or unpicked, otherwise it plays. */
+    fun onVideoClicked(video: VideoItem) {
+        if (selection.onVideoClicked(video)) onVideoChosen(video)
+    }
     fun onVideoHeld(videoId: Long) = selection.onVideoHeld(videoId)
     fun onSelectAllClicked() = selection.onSelectAllClicked()
     fun onSelectionCleared() = selection.clear()
