@@ -99,10 +99,13 @@ internal class LibrarySelection(
         selectedIds = selectedIds + videoId
     }
 
+    /** True when every listed video is picked, so the select-all button offers to pick none. */
+    val allSelected: Boolean
+        get() = listedVideos().all { it.id in selectedIds }
+
     /** Picks every listed video, or none when all of them are picked already. */
     fun onSelectAllClicked() {
-        val ids = listedVideos().mapTo(HashSet()) { it.id }
-        selectedIds = if (selectedIds.containsAll(ids)) emptySet() else ids
+        selectedIds = if (allSelected) emptySet() else listedVideos().mapTo(HashSet()) { it.id }
     }
 
     private fun toggleSelected(id: Long) {

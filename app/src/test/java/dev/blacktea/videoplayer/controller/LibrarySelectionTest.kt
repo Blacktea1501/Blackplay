@@ -121,8 +121,10 @@ class LibrarySelectionTest {
         val [controller, _] = newController()
         controller.onFolderOpened("Movies")
         controller.onVideoHeld(sample[1].id)
+        assertFalse(controller.allSelected)
         controller.onSelectAllClicked()
         assertEquals(setOf(2L, 3L), controller.selectedIds)
+        assertTrue(controller.allSelected)
         controller.onSelectAllClicked()
         assertFalse(controller.selecting)
     }

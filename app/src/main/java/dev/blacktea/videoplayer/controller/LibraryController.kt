@@ -143,6 +143,7 @@ class LibraryController(
     // Picking videos, and moving, sharing and deleting the picked ones: see LibrarySelection.
     val selectedIds: Set<Long> get() = selection.selectedIds
     val selecting: Boolean get() = selection.selecting
+    val allSelected: Boolean get() = selection.allSelected
     val canSelect: Boolean get() = selection.canSelect
     val selectedVideos: List<VideoItem> get() = selection.selectedVideos
     val moveDialogVisible: Boolean get() = selection.moveDialogVisible

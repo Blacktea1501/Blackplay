@@ -69,7 +69,7 @@ fun LibraryScreen(
         if (controller.selecting) {
             SelectionBar(
                 countText = stringResource(R.string.selected_count, controller.selectedIds.size),
-                allSelected = controller.videos.all { it.id in controller.selectedIds },
+                allSelected = controller.allSelected,
                 onClose = controller::onSelectionCleared,
                 onSelectAll = controller::onSelectAllClicked,
                 onShare = controller::onShareClicked,
