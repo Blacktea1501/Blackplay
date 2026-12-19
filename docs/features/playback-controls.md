@@ -11,7 +11,7 @@ Play and pause, replay, loop, next and previous video, skip and the speed menu. 
 - **Skip** buttons (`-10` and `+10` by default) between them and the step buttons.
 - **Step** buttons (`‹` and `›`) between skip and play. See [Frame stepping](frame-stepping.md).
 - A **Loop** button in the top bar, a repeat icon only. It is filled white when on.
-- A **speed** pill in the top bar (shows `1x`) that opens a menu from 0.25x to 2x.
+- A **speed** pill in the top bar (shows `1x`) that opens a menu from 0.25x to 2x. The menu is a rounded, slightly see-through dark panel with a thin border; the current speed is bold, tinted and ticked.
 
 ## How it works
 

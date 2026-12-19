@@ -34,7 +34,7 @@ All in [`view/components/`](../../app/src/main/java/dev/blacktea/videoplayer/vie
 | `SeekBar` | SeekBar.kt | The thin hand-drawn seek bar. |
 | `StepButton`, `PlayPauseButton`, `SkipButton`, `NeighbourVideoButton` | ControlButtons.kt | The round buttons. |
 | `LoopButton` | LoopButton.kt | The Loop button: a repeat icon, filled white when on. |
-| `SpeedControl` | SpeedControl.kt | The speed pill and its dropdown. |
+| `SpeedControl` | SpeedControl.kt | The speed pill and its rounded dropdown, with the current speed highlighted. |
 | `OpenButton` | OpenButtons.kt | The Library button in the top bar: a four-squares icon. |
 | `VideoCard` | VideoCard.kt | One video in the library grid: thumbnail, length, title, details. |
 | `LibrarySearchField`, `LibraryMessage` | LibraryControls.kt | The search box and the empty-state message. |
