@@ -52,9 +52,9 @@ Nothing is pushed to the view. The view reads, and Compose does the rest.
 
 `PlayerViewModel` creates everything and keeps it alive while Android recreates the activity (a dark mode, language or font size change), so a playing video carries on:
 
-1. `ExoPlayerModel(app)` is created.
-2. `LibraryController` and `PlayerController` are created with the ViewModel's `viewModelScope`.
-3. `MainActivity` draws `PlayerScreen(model, player, controller, ...)` from them.
+1. `ExoPlayerModel(app)` and `PreferencesPlayerSettings(app)` are created.
+2. `LibraryController` and `PlayerController` are created with the ViewModel's `viewModelScope`; `PlayerController` gets the settings.
+3. `MainActivity` draws `PlayerScreen(model, settings, player, controller, ...)` from them.
 4. When the ViewModel is cleared (the activity is finished for good), the scope is cancelled and `model.release()` frees the player.
 
 If Android ends the whole process while the app is in the background, `PlayerViewModel` saves the open video's link and position with a `SavedStateHandle` and reopens the video at that position on the next start.
@@ -66,7 +66,7 @@ The activity also reads "Open with" intents. See [Open with and permissions](../
 ## The rules
 
 - The view only reads state and calls controller functions.
-- Components in `view/components/` are stateless: they take values and callbacks, and do not import the model or controller. Only `PlayerScreen` and `SettingsScreen` take the model and controller.
+- Components in `view/components/` are stateless: they take values and callbacks, and do not import the model or controller. Only the screens (`PlayerScreen`, `LibraryScreen`, `SettingsScreen`) take the model, the settings or a controller.
 - The model knows nothing about screens or gestures.
 - The controller works against the `PlayerModel` interface, never the ExoPlayer. That is what lets tests replace the player with a fake. See [Testing](../guides/testing.md).
 - Platform glue (permission dialogs, window flags, the file picker) sits in the view, but the controller decides when it is needed. Example: `controller.systemBarsHidden` says whether to hide the bars, and `PlayerScreen` applies it to the window.

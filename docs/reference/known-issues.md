@@ -41,7 +41,7 @@ Quirks of the emulator, the tools and the app, with what to do about each. Add a
 | Instrumented tests remove the app from the device | Android Gradle plugin cleans up after the run | Run `installDebug` again. See [Testing](../guides/testing.md). |
 | Kotlin language server logs `Invalid PSI Element: KtPackage` | A bug in the JetBrains Kotlin LSP when the cursor rests on a package or import name. Tracked as [LSP-2614](https://youtrack.jetbrains.com/issue/LSP-2614) | Harmless log noise. Move the cursor off package and import lines. |
 | Git warns about LF and CRLF | Windows line-ending conversion | Ignore. |
-| Pushing a GitHub Actions workflow is rejected | The git credentials lack the `workflow` scope | Not needed while there is no CI. See [Design decisions](../architecture/decisions.md). |
+| Pushing a change to [ci.yml](../../.github/workflows/ci.yml) is rejected | The git credentials lack the `workflow` scope | Add the scope and push again, for example with `gh auth refresh -s workflow` when git signs in through `gh`. See [Design decisions](../architecture/decisions.md) for what CI runs. |
 
 ## Related
 
