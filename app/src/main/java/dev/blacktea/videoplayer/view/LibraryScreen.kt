@@ -1,6 +1,9 @@
 package dev.blacktea.videoplayer.view
 
 import android.app.Activity
+import android.content.ClipData
+import android.content.ComponentName
+import android.content.Intent
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -24,6 +27,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import dev.blacktea.videoplayer.MainActivity
 import dev.blacktea.videoplayer.controller.*
 import dev.blacktea.videoplayer.model.VideoItem
 import dev.blacktea.videoplayer.util.*
@@ -67,6 +71,7 @@ fun LibraryScreen(
                 allSelected = controller.videos.all { it.id in controller.selectedIds },
                 onClose = controller::onSelectionCleared,
                 onSelectAll = controller::onSelectAllClicked,
+                onShare = controller::onShareClicked,
                 onMove = controller::onMoveClicked,
                 onDelete = controller::onDeleteClicked,
             )
@@ -164,11 +169,31 @@ private fun ChangeRequestEffects(controller: LibraryController) {
         val sender = controller.requestSender()
         if (sender != null) launcher.launch(IntentSenderRequest.Builder(sender).build()) else controller.onRequestResult(false)
     }
+    LaunchedEffect(controller.shareRequest) {
+        val videos = controller.shareRequest ?: return@LaunchedEffect
+        val chooser = Intent.createChooser(shareIntent(videos), null)
+        // Not offered back to this app, which would only play the videos again.
+        chooser.putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, arrayOf(ComponentName(context, MainActivity::class.java)))
+        context.startActivity(chooser)
+        controller.onShareLaunched()
+    }
     LaunchedEffect(controller.message) {
         controller.message?.let {
             Toast.makeText(context, it, Toast.LENGTH_LONG).show()
             controller.onMessageShown()
         }
+    }
+}
+
+/** The intent for sharing [videos]: one video as a plain send, several as a multiple send. The receiving app may read them. */
+private fun shareIntent(videos: List<VideoItem>): Intent {
+    val uris = ArrayList(videos.map { it.uri })
+    return Intent(if (uris.size == 1) Intent.ACTION_SEND else Intent.ACTION_SEND_MULTIPLE).apply {
+        type = "video/*"
+        if (uris.size == 1) putExtra(Intent.EXTRA_STREAM, uris[0]) else putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
+        // The chooser needs the links in its clip data to pass the read permission on to the app that is chosen.
+        clipData = ClipData.newRawUri(null, uris[0]).also { clip -> uris.drop(1).forEach { clip.addItem(ClipData.Item(it)) } }
+        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }
 }
 

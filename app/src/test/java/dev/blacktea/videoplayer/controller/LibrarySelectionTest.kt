@@ -322,6 +322,32 @@ class LibrarySelectionTest {
     }
 
     @Test
+    fun `the share button offers the picked videos to other apps`() = runTest {
+        val [controller, _] = newController()
+        controller.onVideoHeld(2)
+        controller.onVideoHeld(3)
+        controller.onShareClicked()
+        assertEquals(listOf(sample[1], sample[2]), controller.shareRequest)
+    }
+
+    @Test
+    fun `once the share sheet is open picking ends`() = runTest {
+        val [controller, _] = newController()
+        controller.onVideoHeld(2)
+        controller.onShareClicked()
+        controller.onShareLaunched()
+        assertNull(controller.shareRequest)
+        assertFalse(controller.selecting)
+    }
+
+    @Test
+    fun `the share button does nothing when nothing is picked`() = runTest {
+        val [controller, _] = newController()
+        controller.onShareClicked()
+        assertNull(controller.shareRequest)
+    }
+
+    @Test
     fun `the delete button asks Android to trash the picked videos`() = runTest {
         val [controller, fake] = newController()
         controller.onVideoHeld(sample[1].id)

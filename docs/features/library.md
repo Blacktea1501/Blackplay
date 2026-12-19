@@ -2,7 +2,7 @@
 
 [Docs home](../README.md) › Features › Library
 
-A gallery of the videos on the device, grouped by folder, with thumbnails, search and sorting. Videos can be picked to move them to another folder or delete them. It is the home screen of the app.
+A gallery of the videos on the device, grouped by folder, with thumbnails, search and sorting. Videos can be picked to share them, move them to another folder or delete them. It is the home screen of the app.
 
 ## What the user sees
 
@@ -18,7 +18,8 @@ A gallery of the videos on the device, grouped by folder, with thumbnails, searc
 - **Back gesture from a video:** closes the video and shows the library.
 - **Without permission:** the library explains that it needs access and offers `Allow access`, `Open app settings` and `Browse files instead`. When the permission is granted (in the dialog or in the system settings) the list loads by itself.
 - **Pinned search, scrolling header:** the search box stays at the top. The title and the count row scroll away with the cards. Once they are gone, the search row also shows a back arrow (up to the folders inside a folder, back to the video at the top level when one is open) and, when videos are listed, a sort button.
-- **Select mode:** hold a video card to start picking videos. The search row is replaced by a bar with a close button, `N selected`, `All` (or `None` when everything listed is picked), `Move` and `Delete`. A tap on a card then ticks or unticks it instead of playing it. Holding a card and dragging across others picks every card the finger passes over; near the top or bottom edge the list scrolls on its own. Dragging only adds, a tap removes. Back or the close button leaves select mode. Opening or closing a folder also clears the picks. Select mode needs Android 11 or newer; on older versions a hold does nothing.
+- **Select mode:** hold a video card to start picking videos. The search row is replaced by a bar with a close button, `N selected`, `All` (or `None` when everything listed is picked), `Share`, `Move` and `Delete` (the last three are icons). A tap on a card then ticks or unticks it instead of playing it. Holding a card and dragging across others picks every card the finger passes over; near the top or bottom edge the list scrolls on its own. Dragging only adds, a tap removes. Back or the close button leaves select mode. Opening or closing a folder also clears the picks. Select mode needs Android 11 or newer; on older versions a hold does nothing.
+- **Share:** opens Android's share sheet with the picked videos (one video, or several at once), so another app such as a messenger or Photos can receive them. The files are not changed. Picking ends once the sheet is open.
 - **Move:** opens a `Move to` dialog listing the folders the picked videos can go to, and a `New folder` field with `Create and move`. A new folder is made under `Movies`; typing the name of an existing folder uses that folder. Android then asks `Allow Blackplay to modify N videos?`, and a note such as `Moved 2 videos to Movies` follows.
 - **Delete:** Android asks `Allow Blackplay to move N videos to trash?`. The videos go to the system trash, where Android keeps them for about 30 days (the Photos or Files app can restore them). If one of them was open in the player, the player closes it.
 - **Empty states:** "No videos found" when the device has none, "No matches" when the search or folder hides everything.
@@ -63,7 +64,9 @@ The hold and the drag are one gesture, `Modifier.dragSelect` on the grid ([DragS
 
 `LibraryController.selectedIds` holds the picked videos; `selecting` is true while it is not empty. `onVideoHeld(videoId)` picks a video and so starts picking (only when `VideoLibrary.canManage`, which is Android 11 and up; the view reads that as `canSelect`), `onVideoClicked(video)` returns false while picking (the view must not play) and true otherwise, and `onSelectAllClicked`, `onSelectionCleared` do what they say. A refresh drops picked videos that no longer exist.
 
-Android does not let an app change videos it did not create without asking, so both actions go through a system dialog:
+Sharing is simple: `onShareClicked()` sets `shareRequest` to the picked videos; `ChangeRequestEffects` builds the intent (`ACTION_SEND` for one video, `ACTION_SEND_MULTIPLE` for several, with the links in `EXTRA_STREAM` and the clip data, and `FLAG_GRANT_READ_URI_PERMISSION` so the chosen app may read them), opens the chooser, and calls `onShareLaunched()`, which ends picking. It needs no permission dialog of its own.
+
+Android does not let an app change videos it did not create without asking, so move and delete go through a system dialog:
 
 1. `onDeleteClicked()` or a chosen destination sets `request` to a `LibraryRequest` (`Trash` or `Move`).
 2. `ChangeRequestEffects` in `LibraryScreen` asks `requestSender()` for the dialog (`MediaStore.createTrashRequest` or `createWriteRequest`) and launches it.

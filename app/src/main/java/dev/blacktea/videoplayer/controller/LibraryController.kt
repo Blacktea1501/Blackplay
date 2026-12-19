@@ -111,6 +111,10 @@ class LibraryController(
     var request by mutableStateOf<LibraryRequest?>(null)
         private set
 
+    /** Videos waiting to be handed to Android's share sheet, or null. The view shows the sheet, then calls [onShareLaunched]. */
+    var shareRequest by mutableStateOf<List<VideoItem>?>(null)
+        private set
+
     /** A short note for the user about what just happened. The view shows it, then calls [onMessageShown]. */
     var message by mutableStateOf<String?>(null)
         private set
@@ -265,6 +269,18 @@ class LibraryController(
     private fun startMove(relativePath: String, label: String) {
         moveDialogVisible = false
         request = LibraryRequest.Move(selectedVideos, relativePath, label)
+    }
+
+    /** The Share button: the picked videos are offered to other apps. */
+    fun onShareClicked() {
+        if (!selecting || request != null) return
+        shareRequest = selectedVideos
+    }
+
+    /** The view has opened the share sheet. Picking ends, so the videos are not left marked behind it. */
+    fun onShareLaunched() {
+        shareRequest = null
+        selectedIds = emptySet()
     }
 
     /** The Delete button: asks Android to move the picked videos to the trash. */

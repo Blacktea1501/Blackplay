@@ -4,7 +4,7 @@ A native Android video player for people who want precise control over playback.
 
 ## What it does
 
-- Shows a searchable gallery of the videos on the device, with thumbnails, folders and sorting. Hold a video to pick several, then move them to another folder or delete them (Android 11 and up).
+- Shows a searchable gallery of the videos on the device, with thumbnails, folders and sorting. Hold a video to pick several, then share them, move them to another folder or delete them (Android 11 and up).
 - Plays local video files and offers itself in Android's "Open with" list.
 - Steps through a video frame by frame, forward and backward.
 - Moves the picture live while you drag the seek bar.
