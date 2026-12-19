@@ -45,7 +45,7 @@ apksigner verify --print-certs app/build/outputs/apk/release/app-release.apk
 ## Publish
 
 1. Commit the version bump and tag it: `git tag -a v0.1.0 -m "v0.1.0"`.
-2. Push: `git push origin main --tags`.
+2. Push: `git push origin main --tags`. The tag starts a CI run that also builds the release variant, to catch shrinking problems.
 3. On GitHub, open Releases, create a release from the tag, and attach `app-release.apk`.
 
 See also [Setup](setup.md) and [Testing](testing.md).

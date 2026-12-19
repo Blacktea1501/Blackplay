@@ -52,9 +52,9 @@ Each entry says what was chosen, why, and what it costs. Add an entry when you m
 
 **Chosen:** unit tests for the controller and helpers, an instrumented test for saved settings, nothing for Compose screens. **Why:** the value is in the rules; drawing code changes often and is checked by looking at it. See [Testing](../guides/testing.md).
 
-## No CI for now
+## CI runs on GitHub, kept short
 
-A GitHub Actions job for the unit tests was written and dropped, because the git credentials in use could not push workflow files. Tests run locally.
+[ci.yml](../../.github/workflows/ci.yml) runs the unit tests and the debug build on every push to `main` and every pull request, except pushes that only change `docs/` or Markdown files. The slower release build, which catches R8 breakage, runs only for `v*` tags. A Raspberry Pi as a self-hosted runner was considered and dropped: there is no Linux ARM64 `aapt2` from Google, and the build needs several GB of memory.
 
 ## Related
 
