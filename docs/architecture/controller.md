@@ -4,6 +4,15 @@
 
 There are two controllers. `LibraryController` ([LibraryController.kt](../../app/src/main/java/dev/blacktea/videoplayer/controller/LibraryController.kt)) runs the [library](../features/library.md): it loads the list, works out which videos to show for the search, folder and sort order, and runs select mode with move and delete. The rest of this page is about `PlayerController` in [PlayerController.kt](../../app/src/main/java/dev/blacktea/videoplayer/controller/PlayerController.kt). It turns user actions into changes on the [model](model.md) and holds the state of the interaction, which belongs to neither the video nor the drawing code.
 
+`PlayerController` is the one class the views and tests talk to. The parts of the interaction with their own rules sit in small classes next to it, which it creates and passes calls on to:
+
+| Class | File | Owns |
+|---|---|---|
+| `ZoomState` | [ZoomState.kt](../../app/src/main/java/dev/blacktea/videoplayer/controller/ZoomState.kt) | Zoom and pan, pinch, drag and double tap zoom. |
+| `HoldGesture` | [HoldGesture.kt](../../app/src/main/java/dev/blacktea/videoplayer/controller/HoldGesture.kt) | The temporary speed while the screen is held, and where a hold may start. |
+| `Scrubber` | [Scrubber.kt](../../app/src/main/java/dev/blacktea/videoplayer/controller/Scrubber.kt) | Dragging the seek bar and swiping across the picture, and where a swipe may start. |
+| `PictureTaps` | [PictureTaps.kt](../../app/src/main/java/dev/blacktea/videoplayer/controller/PictureTaps.kt) | Telling a tap from a double tap, showing or hiding the controls, and skipping. |
+
 ```kotlin
 PlayerController(
     model: PlayerModel,        // the interface, never the ExoPlayer
@@ -49,7 +58,7 @@ The view calls these. Each starts with `on` and is named after the user's action
 |---|---|
 | Opening | `onVideoPicked`, `onExternalVideoReceived`, `onPermissionResult`, `onPermissionMessageShown`, `onAppStarted` |
 | Library | `onLibraryClicked`, `onLibraryClosed`, `onBrowseFilesClicked`, `onPickerLaunched`, `onAllowAccessClicked`, `onBackPressed`, `onVideosRemoved` (closes the open video when the library trashed it) |
-| Surface | `onSurfaceTapped`, `onZoomGesture`, `onZoomDoubleTapped`, `onHoldStarted`, `onHoldDragged`, `onHoldEnded` |
+| Surface | `onSurfaceTapped`, `onPictureTapped`, `onDoubleTapped`, `canStartHold`, `canStartSwipeSeek`, `swipeVerdict`, `onSwipeSeekStarted`, `onSwipeSeekDragged`, `onSwipeSeekEnded`, `onZoomGesture`, `onZoomDoubleTapped`, `onHoldStarted`, `onHoldDragged`, `onHoldEnded` |
 | Buttons | `onPlayPauseClicked`, `onLoopClicked`, `onStepClicked`, `onSkipClicked`, `onPreviousClicked`, `onNextClicked`, `onSettingsButtonClicked`, `onSettingsClosed`, `onShareClicked`, `onShareLaunched` |
 | Speed menu | `onSpeedButtonClicked`, `onSpeedMenuDismissed`, `onSpeedSelected` |
 | Seek bar | `onScrubStarted`, `onScrubChanged`, `onScrubFinished` |

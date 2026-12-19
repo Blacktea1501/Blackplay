@@ -26,7 +26,8 @@ Use this page to find the file for a thing. For how the pieces fit together, rea
 | `model/FrameStepper.kt` | Model | [Frame stepping](../features/frame-stepping.md). |
 | `model/VideoInfo.kt` | Model | Data for the [settings page](../features/settings-and-video-info.md). |
 | `model/VideoItem.kt`, `model/VideoLibrary.kt`, `model/MediaStoreVideoLibrary.kt` | Model | The [library](../features/library.md): one video, the interface, and the MediaStore implementation with thumbnails. |
-| `controller/PlayerController.kt` | Controller | All user actions and interaction state. See [Controller](controller.md). |
+| `controller/PlayerController.kt` | Controller | What the views call, and the state the parts share. See [Controller](controller.md). |
+| `controller/ZoomState.kt`, `controller/HoldGesture.kt`, `controller/Scrubber.kt`, `controller/PictureTaps.kt` | Controller | Zoom, the hold gesture, seek bar and swipe seeking, and taps. Used by `PlayerController`. |
 | `controller/LibraryController.kt`, `controller/LibraryRequest.kt` | Controller | Library list, search, folder and sort; select mode, move and delete. |
 | `view/PlayerScreen.kt` | View | The main screen. See [View](view.md). |
 | `view/LibraryScreen.kt` | View | The video gallery. |

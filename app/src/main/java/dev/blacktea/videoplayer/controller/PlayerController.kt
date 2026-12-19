@@ -6,9 +6,6 @@ import androidx.compose.runtime.*
 import dev.blacktea.videoplayer.model.PlayerModel
 import dev.blacktea.videoplayer.model.VideoItem
 import kotlinx.coroutines.*
-import kotlin.math.abs
-import kotlin.math.hypot
-import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.milliseconds
 
 private val PROGRESS_POLL = 100.milliseconds
@@ -16,63 +13,10 @@ private val PROGRESS_POLL = 100.milliseconds
 /** A second press of Previous within this time goes to the video before, instead of restarting again. */
 private val PREVIOUS_DOUBLE_PRESS = 400.milliseconds
 
-// Zoom: 1 is the whole video in view. Double-tapping zooms until the picture fills the view.
-private const val MIN_ZOOM = 1f
-private const val MAX_ZOOM = 8f
-
-// Hold-to-fast-forward: starts at the base speed; dragging right raises it, in 0.1 steps, to the max.
-private const val HOLD_BASE_SPEED = 2f
-private const val HOLD_MAX_SPEED = 4f
-private const val HOLD_STEPS_PER_UNIT = 10f // steps of 0.1
-
-/**
- * Double tap zones, as a share of the screen width: a double tap in the left part skips back, one in the
- * right part skips forward, and one in between zooms. The right part is also where a hold starts, but a hold
- * needs a long press, so the two never meet.
- */
-private const val SKIP_ZONE = 1f / 3f
-
-/** A tap in a skip zone waits this long for a second tap before it shows or hides the controls. A little longer than the view's double tap window. */
-private val DOUBLE_TAP_WAIT = 350.milliseconds
-
-/** Holding starts only in the right part of the screen, from this share of the width on. */
-private const val HOLD_ZONE_START = 0.5f
-
-/** Two taps count as a double tap when they come this close together in time and place. */
-private const val DOUBLE_TAP_WINDOW_MS = 300L
-private const val DOUBLE_TAP_MAX_DISTANCE_PX = 100f
-
-/** How long the "skipped" label stays on screen. */
-private val SKIP_FLASH_TIME = 700.milliseconds
-
-/**
- * Swiping across the picture seeks by a fixed time per screen width, however long the video is.
- * That keeps it precise on long videos, where the seek bar jumps over many frames per pixel.
- */
-private const val SWIPE_SEEK_MS_PER_SCREEN = 60_000L
-
-/** Dragging right this share of the screen width goes from the base speed to the max speed. */
-private const val HOLD_DRAG_RANGE = 0.3f
-
 // Floating window: Android only accepts shapes between about 1:2.39 and 2.39:1.
 private const val DEFAULT_PIP_ASPECT = 16f / 9f
 private const val MIN_PIP_ASPECT = 1f / 2.39f
 private const val MAX_PIP_ASPECT = 2.39f
-
-/** A skip made by a double tap on the picture: its direction and length, for the label that shows it. */
-class SkipFlash(val forward: Boolean, val seconds: Int)
-
-/** What a finger that went down on the picture is doing, judged by how far it has moved: see [PlayerController.swipeVerdict]. */
-enum class SwipeVerdict {
-    /** It has not moved far enough to tell. */
-    Undecided,
-
-    /** It moves sideways: a seek. */
-    Seek,
-
-    /** It moves up or down: not a seek. */
-    Reject,
-}
 
 /**
  * The controller: turns user actions from the view into changes on the [PlayerModel].
@@ -90,10 +34,6 @@ class PlayerController(
     private val playlist: () -> List<VideoItem> = { emptyList() },
 ) {
     var controlsVisible by mutableStateOf(true)
-        private set
-    var scrubbing by mutableStateOf(false)
-        private set
-    var scrubFraction by mutableFloatStateOf(0f)
         private set
     var speedMenuVisible by mutableStateOf(false)
         private set
@@ -125,50 +65,45 @@ class PlayerController(
     val shareUri: Uri?
         get() = if (shareRequested && model.hasVideo) model.videoUri else null
 
+    // The parts of the interaction that have their own rules. This class holds what they share and passes the calls on.
+    private val zoomState = ZoomState(model)
+    private val hold = HoldGesture(model, ::interacted)
+    private val scrubber = Scrubber(model, isZoomedIn = { zoomState.isZoomedIn }, interacted = ::interacted)
+    private val taps = PictureTaps(
+        model = model,
+        scope = scope,
+        interacted = ::interacted,
+        controlsVisible = { controlsVisible },
+        setControlsVisible = { controlsVisible = it },
+        skip = ::onSkipClicked,
+        zoomToggle = zoomState::onDoubleTapped,
+    )
+
     /** How far the video is zoomed in. 1 is the normal, whole picture. */
-    var zoom by mutableFloatStateOf(MIN_ZOOM)
-        private set
+    val zoom: Float get() = zoomState.zoom
 
     /** How far the zoomed picture is moved from the center, in pixels. */
-    var panX by mutableFloatStateOf(0f)
-        private set
-    var panY by mutableFloatStateOf(0f)
-        private set
+    val panX: Float get() = zoomState.panX
+    val panY: Float get() = zoomState.panY
+
+    /** True while the seek bar or a swipe on the picture is being dragged. */
+    val scrubbing: Boolean get() = scrubber.scrubbing
+    val scrubFraction: Float get() = scrubber.scrubFraction
+
+    /** While a swipe on the picture seeks: how far it has moved the position, in milliseconds (negative is back). Otherwise null. */
+    val swipeSeekDeltaMs: Long? get() = scrubber.swipeSeekDeltaMs
 
     /** True while the app shows as a small floating window over other apps. The view hides all controls then. */
     var pictureInPictureActive by mutableStateOf(false)
         private set
 
     /** The temporary speed while the screen is held, or null when it is not. */
-    var holdSpeed by mutableStateOf<Float?>(null)
-        private set
+    val holdSpeed: Float? get() = hold.speed
 
     /** The skip a double tap just made, shown as a label for a moment, or null. */
-    var skipFlash by mutableStateOf<SkipFlash?>(null)
-        private set
+    val skipFlash: SkipFlash? get() = taps.skipFlash
 
-    /** While a swipe on the picture seeks: how far it has moved the position, in milliseconds (negative is back). Otherwise null. */
-    var swipeSeekDeltaMs by mutableStateOf<Long?>(null)
-        private set
-
-    private var swipeSeekStartMs = 0L
-
-    /** When and where the latest tap on the picture began, so the next one can be told as a double tap. Null when none counts. */
-    private var lastTapUpMs: Long? = null
-    private var lastTapDownX = 0f
-    private var lastTapDownY = 0f
-
-    private var skipFlashJob: Job? = null
-
-    /** A tap in a skip zone that waits to see whether a second tap follows. */
-    private var pendingTap: Job? = null
-
-    /** Whether the controls were shown before the latest tap on the picture, so a double tap can undo what its first tap did. */
-    private var controlsBeforeTap: Boolean? = null
-    private var wasPlayingBeforeScrub = false
     private var uriWaitingForPermission: Uri? = null
-    private var speedBeforeHold = 1f
-    private var wasPausedBeforeHold = false
     private var wasPlayingBeforeLibrary = false
     private var lastInteractionMs = clock()
     private var lastPreviousPressMs: Long? = null
@@ -206,7 +141,7 @@ class PlayerController(
 
     /** The position the seek bar should show: the drag position while dragging. */
     val displayedPositionMs: Long
-        get() = if (scrubbing) (scrubFraction * model.durationMs).toLong() else model.positionMs
+        get() = scrubber.displayedPositionMs
 
     /** Whether there is a video after the open one in the playlist. Previous always works: it can restart the video. */
     val hasNextVideo: Boolean
@@ -295,18 +230,13 @@ class PlayerController(
     /** Back while a video is on screen: the video closes and the library shows. */
     fun onBackPressed() {
         if (!model.hasVideo) return
-        // The speed outlives the video in the player, so a hold in progress must give it back.
-        if (holdSpeed != null) model.changePlaybackSpeed(speedBeforeHold)
-        holdSpeed = null
+        hold.cancel()
         speedMenuVisible = false
-        scrubbing = false
-        swipeSeekDeltaMs = null
-        wasPlayingBeforeScrub = false
-        model.changeScrubbingMode(false)
+        scrubber.cancel()
         wasPlayingBeforeLibrary = false
         libraryRequested = false
         controlsVisible = true
-        resetZoom()
+        zoomState.reset()
         model.close()
     }
 
@@ -324,7 +254,7 @@ class PlayerController(
     private fun prepareForNewVideo() {
         wasPlayingBeforeLibrary = false
         libraryRequested = false
-        resetZoom()
+        zoomState.reset()
     }
 
     /** The video [offset] places from the open one in the playlist, or null past its ends or when the open video is not in it. */
@@ -377,7 +307,7 @@ class PlayerController(
         if (active) {
             speedMenuVisible = false
             controlsVisible = false
-            resetZoom()
+            zoomState.reset()
         } else {
             controlsVisible = true
             interacted()
@@ -398,51 +328,16 @@ class PlayerController(
 
     /**
      * A tap at [x] on the picture, which is [width] pixels wide. It shows or hides the controls. In the skip zones the
-     * tap waits a moment first, because it may be the start of a double tap, which skips and must not touch the controls.
+     * tap waits a moment first, because it may be the start of a double tap.
      */
-    fun onSurfaceTapped(x: Float = 0.5f, width: Float = 1f) {
-        interacted()
-        if (!inSkipZone(x, width)) {
-            controlsBeforeTap = controlsVisible
-            controlsVisible = !controlsVisible
-            return
-        }
-        controlsBeforeTap = null
-        // An older tap that still waits is not part of this pair: it goes first.
-        pendingTap?.let { it.cancel(); controlsVisible = !controlsVisible }
-        pendingTap = scope.launch {
-            delay(DOUBLE_TAP_WAIT)
-            pendingTap = null
-            controlsVisible = !controlsVisible
-        }
-    }
+    fun onSurfaceTapped(x: Float = 0.5f, width: Float = 1f) = taps.onSurfaceTapped(x, width)
 
-    /**
-     * A finger went down at ([downX], [downY]) and came up at [upX] at [upTimeMs]; the picture is [width] by [height] pixels.
-     * A second tap close to the first in time and place is a double tap, otherwise it is a tap.
-     * Returns true for a double tap, which the view then does not pass on as a tap to anything else.
-     */
-    fun onPictureTapped(downX: Float, downY: Float, upX: Float, upTimeMs: Long, width: Float, height: Float): Boolean {
-        val lastUp = lastTapUpMs
-        val isSecondTap = lastUp != null &&
-            upTimeMs - lastUp <= DOUBLE_TAP_WINDOW_MS &&
-            hypot(downX - lastTapDownX, downY - lastTapDownY) <= DOUBLE_TAP_MAX_DISTANCE_PX
-        if (isSecondTap) {
-            lastTapUpMs = null
-            onDoubleTapped(upX, width, height)
-        } else {
-            lastTapUpMs = upTimeMs
-            lastTapDownX = downX
-            lastTapDownY = downY
-            onSurfaceTapped(upX, width)
-        }
-        return isSecondTap
-    }
+    /** A tap that came up at [upX]: the controller tells a tap from a double tap. Returns true for a double tap. See [PictureTaps.onPictureTapped]. */
+    fun onPictureTapped(downX: Float, downY: Float, upX: Float, upTimeMs: Long, width: Float, height: Float): Boolean =
+        taps.onPictureTapped(downX, downY, upX, upTimeMs, width, height)
 
-    /** Whether holding may start for a finger that went down at [downX] on a picture [width] pixels wide. */
-    fun canStartHold(downX: Float, width: Float): Boolean = downX >= width * HOLD_ZONE_START
-
-    private fun inSkipZone(x: Float, width: Float): Boolean = x < width * SKIP_ZONE || x > width * (1f - SKIP_ZONE)
+    /** A double tap at [x]: it skips in the outer thirds and zooms in the middle. See [PictureTaps.onDoubleTapped]. */
+    fun onDoubleTapped(x: Float, width: Float, height: Float) = taps.onDoubleTapped(x, width, height)
 
     fun onPlayPauseClicked() {
         interacted()
@@ -463,38 +358,6 @@ class PlayerController(
         interacted()
         val deltaMs = model.skipSeconds * 1000L
         model.skipBy(if (forward) deltaMs else -deltaMs)
-    }
-
-    /**
-     * A double tap at [x] on a view [width] by [height] pixels. The left third skips back and the right third
-     * skips forward, by the skip time of the settings. The middle zooms, as [onZoomDoubleTapped] says.
-     * A double tap is no wish to show or hide the controls. A first tap in a skip zone waits and is dropped here,
-     * a first tap in the middle already acted, so the controls go back as they were. The view does not count the second tap as a tap.
-     */
-    fun onDoubleTapped(x: Float, width: Float, height: Float) {
-        pendingTap?.cancel()
-        pendingTap = null
-        when {
-            x < width * SKIP_ZONE -> skipByDoubleTap(forward = false)
-            x > width * (1f - SKIP_ZONE) -> skipByDoubleTap(forward = true)
-            else -> {
-                // The first tap of this pair already showed or hid the controls at once: undo that.
-                controlsBeforeTap?.let { controlsVisible = it }
-                controlsBeforeTap = null
-                onZoomDoubleTapped(width, height)
-            }
-        }
-    }
-
-    private fun skipByDoubleTap(forward: Boolean) {
-        onSkipClicked(forward)
-        val flash = SkipFlash(forward, model.skipSeconds)
-        skipFlash = flash
-        skipFlashJob?.cancel()
-        skipFlashJob = scope.launch {
-            delay(SKIP_FLASH_TIME)
-            skipFlash = null
-        }
     }
 
     /** Plays the video after this one in the library list. At the end of the list nothing happens. */
@@ -564,42 +427,13 @@ class PlayerController(
         speedMenuVisible = false
     }
 
-    fun onHoldStarted() {
-        interacted()
-        speedBeforeHold = model.playbackSpeed
-        wasPausedBeforeHold = !model.isPlaying
-        if (wasPausedBeforeHold) model.togglePlayPause()
-        applyHoldSpeed(HOLD_BASE_SPEED)
-    }
+    // Holding the screen for a temporary speed.
+    fun canStartHold(downX: Float, width: Float): Boolean = hold.canStart(downX, width)
+    fun onHoldStarted() = hold.onStarted()
+    fun onHoldDragged(rightFraction: Float) = hold.onDragged(rightFraction)
+    fun onHoldEnded() = hold.onEnded()
 
-    /** [rightFraction] is how far the finger moved right from where it started, as a share of the screen width. */
-    fun onHoldDragged(rightFraction: Float) {
-        if (holdSpeed == null) return
-        val progress = (rightFraction / HOLD_DRAG_RANGE).coerceIn(0f, 1f)
-        val speed = HOLD_BASE_SPEED + progress * (HOLD_MAX_SPEED - HOLD_BASE_SPEED)
-        // Count whole steps and divide once, so the value is the float nearest to e.g. 2.3.
-        val tenths = (speed * HOLD_STEPS_PER_UNIT).roundToInt()
-        applyHoldSpeed(tenths / HOLD_STEPS_PER_UNIT)
-    }
-
-    fun onHoldEnded() {
-        if (holdSpeed == null) return
-        interacted()
-        holdSpeed = null
-        model.changePlaybackSpeed(speedBeforeHold)
-        if (wasPausedBeforeHold && model.isPlaying) model.togglePlayPause()
-    }
-
-    private fun applyHoldSpeed(speed: Float) {
-        if (speed == holdSpeed) return
-        holdSpeed = speed
-        model.changePlaybackSpeed(speed)
-    }
-
-    /**
-     * A pinch or drag on the picture. The point under the fingers stays under the fingers.
-     * Positions are in pixels, relative to the top left of the view, which is [width] by [height].
-     */
+    // Pinching, dragging and double tapping the picture.
     fun onZoomGesture(
         centroidX: Float,
         centroidY: Float,
@@ -608,119 +442,21 @@ class PlayerController(
         zoomChange: Float,
         width: Float,
         height: Float,
-    ) {
-        applyZoom(zoom * zoomChange, centroidX, centroidY, panChangeX, panChangeY, width, height)
-    }
+    ) = zoomState.onGesture(centroidX, centroidY, panChangeX, panChangeY, zoomChange, width, height)
 
-    /**
-     * Double tap: the picture grows, centered, until it fills the whole view (the parts that
-     * stick out are cut off). Another double tap returns to the normal, whole picture.
-     */
-    fun onZoomDoubleTapped(width: Float, height: Float) {
-        if (zoom > MIN_ZOOM) {
-            resetZoom()
-            return
-        }
-        val videoAspect = model.videoAspectRatio ?: return
-        val viewAspect = width / height
-        // Whichever way the picture is letterboxed, this scales its short side up to the view.
-        val fillZoom = maxOf(videoAspect / viewAspect, viewAspect / videoAspect)
-        applyZoom(fillZoom, width / 2, height / 2, 0f, 0f, width, height)
-    }
+    fun onZoomDoubleTapped(width: Float, height: Float) = zoomState.onDoubleTapped(width, height)
 
-    private fun resetZoom() {
-        zoom = MIN_ZOOM
-        panX = 0f
-        panY = 0f
-    }
-
-    private fun applyZoom(
-        requestedZoom: Float,
-        centroidX: Float,
-        centroidY: Float,
-        panChangeX: Float,
-        panChangeY: Float,
-        width: Float,
-        height: Float,
-    ) {
-        val newZoom = requestedZoom.coerceIn(MIN_ZOOM, MAX_ZOOM)
-        val ratio = newZoom / zoom
-        // Offsets are measured from the center of the view, and the zoom also scales around it.
-        val fromCenterX = centroidX - width / 2
-        val fromCenterY = centroidY - height / 2
-        // The picture may be moved only as far as its edges reach the edges of the view.
-        val limitX = (newZoom - 1f) * width / 2
-        val limitY = (newZoom - 1f) * height / 2
-        panX = (fromCenterX - ratio * (fromCenterX - panX) + panChangeX).coerceIn(-limitX, limitX)
-        panY = (fromCenterY - ratio * (fromCenterY - panY) + panChangeY).coerceIn(-limitY, limitY)
-        zoom = newZoom
-    }
-
-    /**
-     * Whether a finger that went down at [downX] on a picture [width] pixels wide may start a swipe seek. Not while zoomed
-     * in, where a drag moves the picture, and not in the strips at the left and right edge that the system keeps for its
-     * back gesture: [leftGestureInset] and [rightGestureInset] are their widths in pixels, 0 with button navigation.
-     */
+    // Swiping across the picture and dragging the seek bar.
     fun canStartSwipeSeek(downX: Float, width: Float, leftGestureInset: Float, rightGestureInset: Float): Boolean =
-        zoom <= MIN_ZOOM && downX >= leftGestureInset && downX <= width - rightGestureInset
+        scrubber.canStartSwipeSeek(downX, width, leftGestureInset, rightGestureInset)
 
-    /** Tells a seek swipe from other drags: [totalX] and [totalY] are how far the finger moved since it went down, and [touchSlop] is the distance below which it has not really moved. */
-    fun swipeVerdict(totalX: Float, totalY: Float, touchSlop: Float): SwipeVerdict = when {
-        hypot(totalX, totalY) < touchSlop -> SwipeVerdict.Undecided
-        abs(totalX) > abs(totalY) -> SwipeVerdict.Seek
-        else -> SwipeVerdict.Reject
-    }
+    fun swipeVerdict(totalX: Float, totalY: Float, touchSlop: Float): SwipeVerdict =
+        scrubber.swipeVerdict(totalX, totalY, touchSlop)
 
-    /** A horizontal swipe on the picture began. It works like dragging the seek bar: the video pauses and follows the finger. */
-    fun onSwipeSeekStarted() {
-        // The position is only kept current while the controls show.
-        model.refreshProgress()
-        swipeSeekStartMs = model.positionMs
-        swipeSeekDeltaMs = 0L
-        beginScrub(exact = true)
-    }
-
-    /** [rightFraction] is how far the finger moved right from where the swipe began, as a share of the screen width. */
-    fun onSwipeSeekDragged(rightFraction: Float) {
-        if (swipeSeekDeltaMs == null) return
-        val duration = model.durationMs
-        if (duration <= 0L) return
-        val target = (swipeSeekStartMs + (rightFraction * SWIPE_SEEK_MS_PER_SCREEN).toLong()).coerceIn(0L, duration)
-        swipeSeekDeltaMs = target - swipeSeekStartMs
-        onScrubChanged(target.toFloat() / duration)
-    }
-
-    fun onSwipeSeekEnded() {
-        if (swipeSeekDeltaMs == null) return
-        swipeSeekDeltaMs = null
-        onScrubFinished()
-    }
-
-    /** The video pauses while the bar is dragged, and the picture follows the finger. */
-    fun onScrubStarted() = beginScrub(exact = false)
-
-    private fun beginScrub(exact: Boolean) {
-        interacted()
-        scrubbing = true
-        wasPlayingBeforeScrub = model.isPlaying
-        if (wasPlayingBeforeScrub) model.togglePlayPause()
-        // Scrubbing mode makes seeks quick enough to keep up with a drag.
-        model.changeScrubbingMode(true, exact)
-    }
-
-    fun onScrubChanged(fraction: Float) {
-        interacted()
-        scrubFraction = fraction
-        model.seekTo((fraction * model.durationMs).toLong())
-    }
-
-    /** Scrubbing mode off, one last frame-exact seek to where the finger let go, then the video carries on if it was playing. */
-    fun onScrubFinished() {
-        interacted()
-        model.changeScrubbingMode(false)
-        model.seekTo((scrubFraction * model.durationMs).toLong())
-        scrubbing = false
-        if (wasPlayingBeforeScrub && !model.isPlaying && !model.hasEnded) model.togglePlayPause()
-        wasPlayingBeforeScrub = false
-    }
+    fun onSwipeSeekStarted() = scrubber.onSwipeSeekStarted()
+    fun onSwipeSeekDragged(rightFraction: Float) = scrubber.onSwipeSeekDragged(rightFraction)
+    fun onSwipeSeekEnded() = scrubber.onSwipeSeekEnded()
+    fun onScrubStarted() = scrubber.onScrubStarted()
+    fun onScrubChanged(fraction: Float) = scrubber.onScrubChanged(fraction)
+    fun onScrubFinished() = scrubber.onScrubFinished()
 }
