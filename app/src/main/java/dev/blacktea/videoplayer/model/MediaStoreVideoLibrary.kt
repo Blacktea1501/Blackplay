@@ -93,6 +93,8 @@ class MediaStoreVideoLibrary(context: Context) : VideoLibrary {
         videos.count { video ->
             try {
                 resolver.update(video.uri, values, null, null) > 0
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 // Android refuses folders that videos may not live in, and files it may not change.
                 false
@@ -106,6 +108,8 @@ class MediaStoreVideoLibrary(context: Context) : VideoLibrary {
             workers.withPermit {
                 val bitmap = try {
                     makeThumbnail(video)
+                } catch (e: CancellationException) {
+                    throw e
                 } catch (e: Exception) {
                     null
                 }
