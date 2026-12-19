@@ -139,6 +139,16 @@ class VideoNavigationTest {
     }
 
     @Test
+    fun `tapping the open video in the library tries it again when it failed to play`() = runTest {
+        val controller = newController()
+        model.videoId = 2
+        model.playbackError = PlaybackError.UNREADABLE
+        controller.onLibraryClicked()
+        controller.onLibraryVideoChosen(videos[1])
+        assertEquals(listOf(2L), model.openedVideoIds)
+    }
+
+    @Test
     fun `a new video starts with the zoom reset and the library closed`() = runTest {
         val controller = newController()
         model.videoId = 1

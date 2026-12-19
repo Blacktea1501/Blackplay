@@ -12,15 +12,20 @@ import androidx.compose.animation.*
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.*
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.*
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.view.*
 import androidx.media3.common.Player
 import dev.blacktea.videoplayer.R
 import dev.blacktea.videoplayer.controller.*
+import dev.blacktea.videoplayer.model.PlaybackError
 import dev.blacktea.videoplayer.model.PlayerModel
 import dev.blacktea.videoplayer.model.TrackOption
 import dev.blacktea.videoplayer.util.trackTitle
@@ -142,6 +147,15 @@ fun PlayerScreen(
                 panY = controller.panY,
                 onZoomGesture = controller::onZoomGesture,
             )
+            model.playbackError?.let { error ->
+                Text(
+                    text = stringResource(error.messageRes()),
+                    color = Color.White,
+                    style = MaterialTheme.typography.titleMedium,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.align(Alignment.Center).padding(horizontal = 32.dp).widthIn(max = 560.dp),
+                )
+            }
             controller.skipFlash?.let { flash ->
                 SkipFlashLabel(
                     forward = flash.forward,
@@ -240,3 +254,9 @@ fun PlayerScreen(
 }
 
 private fun TrackOption.toItem() = TrackItem(id = id, title = trackTitle(this), selected = selected)
+
+private fun PlaybackError.messageRes(): Int = when (this) {
+    PlaybackError.UNREADABLE -> R.string.playback_error_unreadable
+    PlaybackError.UNSUPPORTED -> R.string.playback_error_unsupported
+    PlaybackError.OTHER -> R.string.playback_error_other
+}

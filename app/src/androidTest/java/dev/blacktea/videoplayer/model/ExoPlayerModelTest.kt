@@ -82,6 +82,39 @@ class ExoPlayerModelTest {
     }
 
     @Test
+    fun aFileThatIsNotAVideoReportsThatItCannotPlay() {
+        onMain { model.open(subtitleFile) }
+        waitUntil("the error is known") { model.playbackError != null }
+        assertEquals(PlaybackError.UNSUPPORTED, model.playbackError)
+        assertFalse(model.isPlaying)
+    }
+
+    @Test
+    fun aMissingFileReportsThatItCannotBeRead() {
+        onMain { model.open(Uri.fromFile(File(context.cacheDir, "missing.mp4"))) }
+        waitUntil("the error is known") { model.playbackError != null }
+        assertEquals(PlaybackError.UNREADABLE, model.playbackError)
+    }
+
+    @Test
+    fun aVideoThatFailedOpensAgainAndTheNextVideoClearsTheError() {
+        val missing = File(context.cacheDir, "late.mkv").also { it.delete() }
+        val late = Uri.fromFile(missing)
+        onMain { model.open(late) }
+        waitUntil("the error is known") { model.playbackError != null }
+        // The file appears, and opening the same video again tries again instead of keeping the failure.
+        clip.path?.let { File(it).copyTo(missing, overwrite = true) }
+        onMain { model.open(late) }
+        assertNull(model.playbackError)
+        waitUntil("the video plays") { model.refreshProgress(); model.durationMs > 0 && model.isPlaying }
+        onMain { model.open(subtitleFile) }
+        waitUntil("the next error is known") { model.playbackError != null }
+        onMain { model.open(clip) }
+        assertNull(model.playbackError)
+        missing.delete()
+    }
+
+    @Test
     fun knowsTheDurationAndTheShapeOfThePicture() {
         // The player only reports a picture size once it has a surface to draw on, as the app's video view gives it.
         onMain {

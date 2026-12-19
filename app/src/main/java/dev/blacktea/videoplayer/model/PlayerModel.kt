@@ -29,6 +29,9 @@ interface PlayerModel {
     val isLooping: Boolean
     val hasEnded: Boolean
 
+    /** Why the open video cannot play, or null while nothing went wrong. Cleared when a video opens. */
+    val playbackError: PlaybackError?
+
     /** Details of the open video, or null when none is open. Refreshed by [refreshVideoInfo]. */
     val videoInfo: VideoInfo?
 
@@ -54,6 +57,7 @@ interface PlayerModel {
     /** True once the app has asked for the video permission, so it does not ask again on every start. */
     val storagePermissionAsked: Boolean
 
+    /** Opens a video and plays it. The video that is open already carries on, unless it failed to play: then it is tried again. */
     fun open(uri: Uri)
 
     /** Opens a video from the library. */

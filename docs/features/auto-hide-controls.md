@@ -18,7 +18,8 @@ The countdown does not run while any of these is true:
 - the seek bar is being dragged,
 - the speed menu is open,
 - the settings page is open,
-- the screen is being held for [fast playback](speed-and-hold-gesture.md).
+- the screen is being held for [fast playback](speed-and-hold-gesture.md),
+- the video cannot play (`PlayerModel.playbackError`), so the way back to the library stays in sight.
 
 When it ends, the countdown starts again from zero.
 

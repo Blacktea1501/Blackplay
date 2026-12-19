@@ -177,7 +177,8 @@ class PlayerController(
     /** True once the user has left the controls alone long enough, and nothing is holding them open. */
     private fun isIdle(): Boolean {
         if (!model.autoHideControls) return false
-        val busy = scrubbing || speedMenuVisible || tracks.menuVisible || settingsVisible || holdSpeed != null
+        // A video that cannot play keeps the controls, so the way back to the library stays in sight.
+        val busy = scrubbing || speedMenuVisible || tracks.menuVisible || settingsVisible || holdSpeed != null || model.playbackError != null
         return !busy && clock() - lastInteractionMs >= model.autoHideSeconds * 1000L
     }
 
@@ -277,16 +278,19 @@ class PlayerController(
         return videos.getOrNull(index + offset)
     }
 
-    /** A video chosen in the system file picker. The video that is open already only closes the library, so it carries on where it was. */
+    /**
+     * A video chosen in the system file picker. The video that is open already only closes the library, so it carries on
+     * where it was, unless it failed to play: then it opens again, as a retry.
+     */
     fun onVideoPicked(uri: Uri) {
         interacted()
-        if (uri == model.videoUri) onLibraryClosed() else startVideo(uri)
+        if (uri == model.videoUri && model.playbackError == null) onLibraryClosed() else startVideo(uri)
     }
 
-    /** A video tapped in the library. The video that is open already only closes the library, so it carries on where it was. */
+    /** A video tapped in the library. Like [onVideoPicked], the open video only closes the library, unless it failed to play. */
     fun onLibraryVideoChosen(video: VideoItem) {
         interacted()
-        if (video.id == model.videoId) onLibraryClosed() else startVideo(video)
+        if (video.id == model.videoId && model.playbackError == null) onLibraryClosed() else startVideo(video)
     }
 
     /**

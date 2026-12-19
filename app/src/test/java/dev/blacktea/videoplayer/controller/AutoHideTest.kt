@@ -1,5 +1,6 @@
 package dev.blacktea.videoplayer.controller
 
+import dev.blacktea.videoplayer.model.PlaybackError
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.*
 import org.junit.Assert.*
@@ -78,6 +79,14 @@ class AutoHideTest {
     fun `controls stay while the settings page is open`() = runTest {
         val controller = newController()
         controller.onSettingsButtonClicked()
+        waitMs(20_000)
+        assertTrue(controller.controlsVisible)
+    }
+
+    @Test
+    fun `controls stay while the video cannot play`() = runTest {
+        model.playbackError = PlaybackError.UNSUPPORTED
+        val controller = newController()
         waitMs(20_000)
         assertTrue(controller.controlsVisible)
     }

@@ -67,6 +67,8 @@ class ExoPlayerModel(context: Context) : PlayerModel {
         private set
     override var hasEnded by mutableStateOf(false)
         private set
+    override var playbackError by mutableStateOf<PlaybackError?>(null)
+        private set
     override var audioTracks by mutableStateOf<List<TrackOption>>(emptyList())
         private set
     override var subtitleTracks by mutableStateOf<List<TrackOption>>(emptyList())
@@ -101,6 +103,10 @@ class ExoPlayerModel(context: Context) : PlayerModel {
         override fun onPlaybackParametersChanged(playbackParameters: PlaybackParameters) {
             playbackSpeed = playbackParameters.speed
         }
+
+        override fun onPlayerError(error: PlaybackException) {
+            playbackError = error.toPlaybackError()
+        }
     }
 
     init {
@@ -118,10 +124,11 @@ class ExoPlayerModel(context: Context) : PlayerModel {
     }
 
     override fun open(uri: Uri) {
-        if (uri == videoUri) return
+        if (uri == videoUri && playbackError == null) return
         stepper.cancelPendingSteps()
         forgetSubtitleFiles()
         videoUri = uri
+        playbackError = null
         positionMs = 0L
         durationMs = 0L
         videoPlayer.setMediaItem(MediaItem.fromUri(uri))
@@ -139,6 +146,7 @@ class ExoPlayerModel(context: Context) : PlayerModel {
         positionMs = 0L
         durationMs = 0L
         hasEnded = false
+        playbackError = null
     }
 
     override fun play() {
@@ -340,6 +348,13 @@ class ExoPlayerModel(context: Context) : PlayerModel {
             audioChannels = audio?.channelCount?.takeIf { it > 0 },
             audioSampleRate = audio?.sampleRate?.takeIf { it > 0 },
         )
+    }
+
+    /** Media3 groups its error codes by thousands: 2xxx reading the input, 3xxx parsing it, 4xxx decoding it. */
+    private fun PlaybackException.toPlaybackError(): PlaybackError = when (errorCode / 1000) {
+        2 -> PlaybackError.UNREADABLE
+        3, 4 -> PlaybackError.UNSUPPORTED
+        else -> PlaybackError.OTHER
     }
 
     private fun Format.dynamicRange(): DynamicRange = when (colorInfo?.colorTransfer) {

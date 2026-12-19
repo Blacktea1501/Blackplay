@@ -1,6 +1,9 @@
 <resources>
     <string name="app_name">Blackplay</string>
     <string name="storage_permission_needed">Erlaube den Zugriff auf Videos, um diese Datei abzuspielen.</string>
+    <string name="playback_error_unreadable">Dieses Video kann nicht gelesen werden. Vielleicht wurde es verschoben oder gelöscht.</string>
+    <string name="playback_error_unsupported">Dieses Video kann auf diesem Gerät nicht abgespielt werden. Das Format wird nicht unterstützt, oder die Datei ist beschädigt.</string>
+    <string name="playback_error_other">Dieses Video kann nicht abgespielt werden.</string>
     <string name="pip_play">Wiedergabe</string>
     <string name="pip_pause">Pause</string>
     <string name="play">Abspielen</string>

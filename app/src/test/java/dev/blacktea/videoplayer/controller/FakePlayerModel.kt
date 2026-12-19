@@ -14,6 +14,7 @@ class FakePlayerModel : PlayerModel {
     override var playbackSpeed = 1f
     override var isLooping = false
     override var hasEnded = false
+    override var playbackError: PlaybackError? = null
     override val videoInfo: VideoInfo? = null
     override var videoAspectRatio: Float? = 16f / 9f
     override var skipSeconds = 10
