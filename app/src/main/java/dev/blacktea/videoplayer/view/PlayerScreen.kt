@@ -129,11 +129,13 @@ fun PlayerScreen(
         if (model.videoUri != null) {
             VideoSurface(
                 player = player,
-                onTap = controller::onSurfaceTapped,
+                onTap = controller::onPictureTapped,
+                canStartHold = controller::canStartHold,
                 onHoldStart = controller::onHoldStarted,
                 onHoldDrag = controller::onHoldDragged,
                 onHoldEnd = controller::onHoldEnded,
-                seekEnabled = controller.zoom <= 1f,
+                canStartSeek = controller::canStartSwipeSeek,
+                seekVerdict = controller::swipeVerdict,
                 onSeekStart = controller::onSwipeSeekStarted,
                 onSeekDrag = controller::onSwipeSeekDragged,
                 onSeekEnd = controller::onSwipeSeekEnded,
@@ -141,7 +143,6 @@ fun PlayerScreen(
                 panX = controller.panX,
                 panY = controller.panY,
                 onZoomGesture = controller::onZoomGesture,
-                onDoubleTap = controller::onDoubleTapped,
             )
             controller.skipFlash?.let { flash ->
                 SkipFlashLabel(

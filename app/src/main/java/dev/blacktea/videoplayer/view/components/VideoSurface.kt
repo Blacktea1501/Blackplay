@@ -9,33 +9,24 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.PlayerView
-import kotlin.math.abs
-
-/** Holding the right part of the screen starts the hold gesture: this is where it begins. */
-private const val HOLD_ZONE_START = 0.5f
-
-/** A swipe that starts this close to the left or right edge never seeks, so the system back gesture still works. */
-private val SEEK_EDGE_DEADZONE = 40.dp
-
-/** Two taps count as a double tap when they come this close together in time and place. */
-private const val DOUBLE_TAP_WINDOW_MS = 300L
-private const val DOUBLE_TAP_MAX_DISTANCE_PX = 100f
+import dev.blacktea.videoplayer.controller.SwipeVerdict
 
 /** The video picture, with a transparent layer on top that reports taps, holds, pinches and drags. */
 @OptIn(UnstableApi::class)
 @Composable
 fun VideoSurface(
     player: Player,
-    onTap: (x: Float, width: Float) -> Unit,
+    onTap: (downX: Float, downY: Float, upX: Float, upTimeMs: Long, width: Float, height: Float) -> Boolean,
+    canStartHold: (downX: Float, width: Float) -> Boolean,
     onHoldStart: () -> Unit,
     onHoldDrag: (rightFraction: Float) -> Unit,
     onHoldEnd: () -> Unit,
-    seekEnabled: Boolean,
+    canStartSeek: (downX: Float, width: Float, density: Float) -> Boolean,
+    seekVerdict: (totalX: Float, totalY: Float, touchSlop: Float) -> SwipeVerdict,
     onSeekStart: () -> Unit,
     onSeekDrag: (rightFraction: Float) -> Unit,
     onSeekEnd: () -> Unit,
@@ -43,7 +34,6 @@ fun VideoSurface(
     panX: Float,
     panY: Float,
     onZoomGesture: (centroidX: Float, centroidY: Float, panX: Float, panY: Float, zoomChange: Float, width: Float, height: Float) -> Unit,
-    onDoubleTap: (x: Float, width: Float, height: Float) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Box(modifier = modifier.fillMaxSize()) {
@@ -73,24 +63,16 @@ fun VideoSurface(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                // Tells a tap from a double tap. The first tap is reported as a tap, the second one only as a double tap.
+                // Reports each tap; the controller tells a tap from a double tap. A double tap is consumed, so nothing else sees its second tap.
                 .pointerInput(Unit) {
-                    var lastTapTime = 0L
-                    var lastTapPosition = Offset.Zero
                     awaitEachGesture {
                         val down = awaitFirstDown(requireUnconsumed = false)
                         val up = waitForUpOrCancellation() ?: return@awaitEachGesture
-                        val isSecondTap = up.uptimeMillis - lastTapTime <= DOUBLE_TAP_WINDOW_MS &&
-                            (down.position - lastTapPosition).getDistance() <= DOUBLE_TAP_MAX_DISTANCE_PX
-                        if (isSecondTap) {
-                            lastTapTime = 0L
-                            onDoubleTap(up.position.x, size.width.toFloat(), size.height.toFloat())
-                            up.consume()
-                        } else {
-                            lastTapTime = up.uptimeMillis
-                            lastTapPosition = down.position
-                            onTap(up.position.x, size.width.toFloat())
-                        }
+                        val isDoubleTap = onTap(
+                            down.position.x, down.position.y, up.position.x, up.uptimeMillis,
+                            size.width.toFloat(), size.height.toFloat(),
+                        )
+                        if (isDoubleTap) up.consume()
                     }
                 }
                 .pointerInput(Unit) {
@@ -98,14 +80,11 @@ fun VideoSurface(
                         onZoomGesture(centroid.x, centroid.y, pan.x, pan.y, zoomChange, size.width.toFloat(), size.height.toFloat())
                     }
                 }
-                // A horizontal swipe seeks. It ignores pinches and vertical drags, and stays off while zoomed in, where a drag moves the picture.
-                .pointerInput(seekEnabled) {
-                    if (!seekEnabled) return@pointerInput
+                // A horizontal swipe seeks. The controller decides where one may start and which way a drag goes.
+                .pointerInput(Unit) {
                     awaitEachGesture {
                         val down = awaitFirstDown(requireUnconsumed = false)
-                        // A swipe that starts at the screen edge belongs to the system back gesture.
-                        val edge = SEEK_EDGE_DEADZONE.toPx()
-                        if (down.position.x < edge || down.position.x > size.width - edge) return@awaitEachGesture
+                        if (!canStartSeek(down.position.x, size.width.toFloat(), density)) return@awaitEachGesture
                         var total = Offset.Zero
                         var seeking = false
                         try {
@@ -116,10 +95,14 @@ fun VideoSurface(
                                 if (!seeking && change.isConsumed) break
                                 total += change.positionChange()
                                 if (!seeking) {
-                                    if (total.getDistance() < viewConfiguration.touchSlop) continue
-                                    if (abs(total.x) <= abs(total.y)) break
-                                    seeking = true
-                                    onSeekStart()
+                                    when (seekVerdict(total.x, total.y, viewConfiguration.touchSlop)) {
+                                        SwipeVerdict.Undecided -> continue
+                                        SwipeVerdict.Reject -> break
+                                        SwipeVerdict.Seek -> {
+                                            seeking = true
+                                            onSeekStart()
+                                        }
+                                    }
                                 }
                                 change.consume()
                                 onSeekDrag(total.x / size.width)
@@ -133,7 +116,7 @@ fun VideoSurface(
                 .pointerInput(Unit) {
                     awaitEachGesture {
                         val down = awaitFirstDown(requireUnconsumed = false)
-                        if (down.position.x < size.width * HOLD_ZONE_START) return@awaitEachGesture
+                        if (!canStartHold(down.position.x, size.width.toFloat())) return@awaitEachGesture
                         val longPress = awaitLongPressOrCancellation(down.id) ?: return@awaitEachGesture
                         longPress.consume()
                         onHoldStart()

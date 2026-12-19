@@ -63,6 +63,8 @@ Theme: [`view/theme/`](../../app/src/main/java/dev/blacktea/videoplayer/view/the
 
 An earlier version used `detectTapGestures` for the double tap. It consumed every tap, so single taps stopped working. See [Known issues](../reference/known-issues.md).
 
+The layer only reports raw touches. The controller makes the decisions, so the unit tests cover them: whether two taps are a double tap (`onPictureTapped`), where a hold may start (`canStartHold`), where a swipe seek may start, which excludes the screen edges for the system back gesture (`canStartSwipeSeek`), and whether a drag is a seek or something else (`swipeVerdict`).
+
 How the gestures behave is described in [Zoom](../features/zoom.md) and [Speed and the hold gesture](../features/speed-and-hold-gesture.md).
 
 ## Platform glue in `PlayerScreen`
