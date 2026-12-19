@@ -1,17 +1,19 @@
 package dev.blacktea.videoplayer.controller
 
+import dev.blacktea.videoplayer.model.MemoryPlayerSettings
 import kotlinx.coroutines.test.*
 import org.junit.Assert.*
 import org.junit.Test
 
 class ZoomTest {
     private val model = FakePlayerModel()
+    private val settings = MemoryPlayerSettings()
 
     // A portrait phone screen.
     private val width = 1080f
     private val height = 2400f
 
-    private fun TestScope.newController() = PlayerController(model, backgroundScope, clock = { 0L })
+    private fun TestScope.newController() = PlayerController(model, backgroundScope, settings, clock = { 0L })
 
     private fun PlayerController.pinch(zoomChange: Float, x: Float = width / 2, y: Float = height / 2) =
         zoom.onGesture(x, y, 0f, 0f, zoomChange, width, height)
@@ -83,7 +85,7 @@ class ZoomTest {
 
     @Test
     fun `double tap on the right skips forward by the skip time`() = runTest {
-        model.skipSeconds = 15
+        settings.skipSeconds = 15
         model.videoAspectRatio = 16f / 9f
         val controller = newController()
         controller.doubleTap(width * 0.9f, width, height)
@@ -93,7 +95,7 @@ class ZoomTest {
 
     @Test
     fun `double tap on the left skips back by the skip time`() = runTest {
-        model.skipSeconds = 5
+        settings.skipSeconds = 5
         val controller = newController()
         controller.doubleTap(width * 0.1f, width, height)
         assertEquals(listOf(-5_000L), model.skips)
@@ -162,7 +164,7 @@ class ZoomTest {
 
     @Test
     fun `a skip by double tap shows its label for a moment`() = runTest {
-        model.skipSeconds = 10
+        settings.skipSeconds = 10
         val controller = newController()
         controller.doubleTap(width * 0.9f, width, height)
         assertTrue(controller.taps.skipFlash!!.forward)

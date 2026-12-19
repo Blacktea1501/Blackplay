@@ -17,11 +17,6 @@ class FakePlayerModel : PlayerModel {
     override var playbackError: PlaybackError? = null
     override val videoInfo: VideoInfo? = null
     override var videoAspectRatio: Float? = 16f / 9f
-    override var skipSeconds = 10
-    override var autoHideControls = true
-    override var autoHideSeconds = 5
-    override var fadeControls = true
-    override var storagePermissionAsked = false
     override var audioTracks: List<TrackOption> = emptyList()
     override var subtitleTracks: List<TrackOption> = emptyList()
 
@@ -57,10 +52,6 @@ class FakePlayerModel : PlayerModel {
         closes++
         hasVideo = false
         isPlaying = false
-    }
-
-    override fun markStoragePermissionAsked() {
-        storagePermissionAsked = true
     }
 
     override fun play() {
@@ -105,22 +96,6 @@ class FakePlayerModel : PlayerModel {
     override fun addSubtitleFile(uri: Uri): Boolean {
         if (acceptsSubtitleFiles) addedSubtitleFiles += uri
         return acceptsSubtitleFiles
-    }
-
-    override fun changeSkipSeconds(seconds: Int) {
-        skipSeconds = seconds
-    }
-
-    override fun changeAutoHideControls(enabled: Boolean) {
-        autoHideControls = enabled
-    }
-
-    override fun changeAutoHideSeconds(seconds: Int) {
-        autoHideSeconds = seconds
-    }
-
-    override fun changeFadeControls(enabled: Boolean) {
-        fadeControls = enabled
     }
 
     override fun changeScrubbingMode(enabled: Boolean, exact: Boolean) {

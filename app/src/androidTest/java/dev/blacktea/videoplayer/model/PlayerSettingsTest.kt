@@ -18,26 +18,29 @@ class PlayerSettingsTest {
 
     @Test
     fun startsWithDefaults() {
-        val settings = PlayerSettings(context)
+        val settings = PreferencesPlayerSettings(context)
         assertEquals(PlayerSettings.DEFAULT_SKIP_SECONDS, settings.skipSeconds)
         assertTrue(settings.autoHideControls)
         assertEquals(PlayerSettings.DEFAULT_AUTO_HIDE_SECONDS, settings.autoHideSeconds)
         assertTrue(settings.fadeControls)
+        assertFalse(settings.storagePermissionAsked)
     }
 
     @Test
     fun changesSurviveARestart() {
-        PlayerSettings(context).apply {
+        PreferencesPlayerSettings(context).apply {
             changeSkipSeconds(30)
             changeAutoHideControls(false)
             changeAutoHideSeconds(15)
             changeFadeControls(false)
+            markStoragePermissionAsked()
         }
         // A new instance reads what the first one saved, like after the app restarts.
-        val reloaded = PlayerSettings(context)
+        val reloaded = PreferencesPlayerSettings(context)
         assertEquals(30, reloaded.skipSeconds)
         assertFalse(reloaded.autoHideControls)
         assertEquals(15, reloaded.autoHideSeconds)
         assertFalse(reloaded.fadeControls)
+        assertTrue(reloaded.storagePermissionAsked)
     }
 }

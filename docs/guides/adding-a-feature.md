@@ -19,11 +19,11 @@ A checklist that keeps the [MVC split](../architecture/overview.md) intact. The 
 
 ## 2. The steps
 
-1. **State.** Add the state to the controller (interaction) or the model (video or settings) as `mutableStateOf` with a `private set`.
+1. **State.** Add the state to the controller (interaction), the model (video) or the settings as `mutableStateOf` with a `private set`.
 2. **Interface.** If the model changed, add the function or property to `PlayerModel`, implement it in `ExoPlayerModel`, and add it to `FakePlayerModel` in the tests.
 3. **Action.** Add an `on...` function to the controller named after the user's action. Call `interacted()` if it should restart the [auto-hide](../features/auto-hide-controls.md) countdown.
 4. **View.** Add a stateless component in `view/components/` that takes values and callbacks. Wire it in `PlayerScreen` or `SettingsScreen` by passing controller state in and controller functions out. Components do not import the model or controller.
-5. **Settings.** For a new setting, add it to `PlayerSettings` with a default, a `KEY_...` and a `change...` function, expose it through `PlayerModel`, add a controller function, and add a row in `SettingsScreen`. See [Settings and video info](../features/settings-and-video-info.md).
+5. **Settings.** For a new setting, add it to the `PlayerSettings` interface with a `change...` function, implement it in `PreferencesPlayerSettings` (with a default and a `KEY_...`) and in `MemoryPlayerSettings`, add a controller function, and add a row in `SettingsScreen`. See [Settings and video info](../features/settings-and-video-info.md).
 6. **Tests.** Write unit tests for the controller logic. See [Testing](testing.md).
 7. **Docs.** Update the feature page, or add one under `docs/features/`, and link it from the [docs home](../README.md). Update [Controls and gestures](../reference/controls-and-gestures.md) when the user's controls change.
 

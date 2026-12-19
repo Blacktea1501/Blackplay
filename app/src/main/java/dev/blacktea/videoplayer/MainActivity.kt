@@ -76,6 +76,7 @@ private fun PlayerApp(externalVideoUri: Uri?, onExternalVideoHandled: () -> Unit
     val viewModel: PlayerViewModel = viewModel()
     PlayerScreen(
         model = viewModel.model,
+        settings = viewModel.settings,
         player = viewModel.model.videoPlayer,
         controller = viewModel.controller,
         library = viewModel.library,

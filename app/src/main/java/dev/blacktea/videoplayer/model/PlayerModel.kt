@@ -47,16 +47,6 @@ interface PlayerModel {
     /** True while no subtitle track is shown. */
     val subtitlesOff: Boolean get() = subtitleTracks.none { it.selected }
 
-    // Settings, kept on the device.
-    /** How far the skip buttons jump, in seconds. */
-    val skipSeconds: Int
-    val autoHideControls: Boolean
-    val autoHideSeconds: Int
-    val fadeControls: Boolean
-
-    /** True once the app has asked for the video permission, so it does not ask again on every start. */
-    val storagePermissionAsked: Boolean
-
     /** Opens a video and plays it. The video that is open already carries on, unless it failed to play: then it is tried again. */
     fun open(uri: Uri)
 
@@ -93,12 +83,6 @@ interface PlayerModel {
      * Returns false, and changes nothing, when no video is open or the file is not a subtitle format the player reads.
      */
     fun addSubtitleFile(uri: Uri): Boolean
-
-    fun changeSkipSeconds(seconds: Int)
-    fun changeAutoHideControls(enabled: Boolean)
-    fun changeAutoHideSeconds(seconds: Int)
-    fun changeFadeControls(enabled: Boolean)
-    fun markStoragePermissionAsked()
 
     /**
      * Scrubbing mode makes rapid seeks cheap, so the picture follows a dragged seek bar:

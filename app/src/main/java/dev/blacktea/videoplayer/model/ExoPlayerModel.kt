@@ -15,8 +15,8 @@ import dev.blacktea.videoplayer.util.subtitleMimeType
 /**
  * The real [PlayerModel], playing videos with ExoPlayer.
  *
- * It holds the observable playback state and owns the [ExoPlayer], the frame stepper and the
- * saved settings. It knows nothing about screens or user gestures. Call from the main thread.
+ * It holds the observable playback state and owns the [ExoPlayer] and the frame stepper.
+ * It knows nothing about screens, user gestures or settings. Call from the main thread.
  */
 @OptIn(UnstableApi::class)
 class ExoPlayerModel(context: Context) : PlayerModel {
@@ -26,7 +26,6 @@ class ExoPlayerModel(context: Context) : PlayerModel {
         field = ExoPlayer.Builder(appContext).build()
 
     private val stepper = FrameStepper(videoPlayer)
-    private val settings = PlayerSettings(appContext)
     private var decoderName: String? = null
 
     // For measuring the real frame rate: the rendered-frame count at the last sample.
@@ -50,12 +49,6 @@ class ExoPlayerModel(context: Context) : PlayerModel {
         private set
     override var durationMs by mutableLongStateOf(0L)
         private set
-    /** How far the skip buttons jump, in seconds. */
-    override val skipSeconds: Int get() = settings.skipSeconds
-    override val autoHideControls: Boolean get() = settings.autoHideControls
-    override val autoHideSeconds: Int get() = settings.autoHideSeconds
-    override val fadeControls: Boolean get() = settings.fadeControls
-    override val storagePermissionAsked: Boolean get() = settings.storagePermissionAsked
 
     override var playbackSpeed by mutableFloatStateOf(PlayerModel.DEFAULT_SPEED)
         private set
@@ -172,16 +165,6 @@ class ExoPlayerModel(context: Context) : PlayerModel {
         this.positionMs = positionMs
         videoPlayer.seekTo(positionMs)
     }
-
-    override fun changeSkipSeconds(seconds: Int) = settings.changeSkipSeconds(seconds)
-
-    override fun changeAutoHideControls(enabled: Boolean) = settings.changeAutoHideControls(enabled)
-
-    override fun changeAutoHideSeconds(seconds: Int) = settings.changeAutoHideSeconds(seconds)
-
-    override fun changeFadeControls(enabled: Boolean) = settings.changeFadeControls(enabled)
-
-    override fun markStoragePermissionAsked() = settings.markStoragePermissionAsked()
 
     /** Jumps [deltaMs] from the current position, staying inside the video. */
     override fun skipBy(deltaMs: Long) {

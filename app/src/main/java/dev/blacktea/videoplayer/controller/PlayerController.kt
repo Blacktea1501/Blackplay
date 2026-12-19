@@ -3,7 +3,9 @@ package dev.blacktea.videoplayer.controller
 import android.net.Uri
 import android.os.SystemClock
 import androidx.compose.runtime.*
+import dev.blacktea.videoplayer.model.MemoryPlayerSettings
 import dev.blacktea.videoplayer.model.PlayerModel
+import dev.blacktea.videoplayer.model.PlayerSettings
 import dev.blacktea.videoplayer.model.VideoItem
 import kotlinx.coroutines.*
 import kotlin.time.Duration.Companion.milliseconds
@@ -28,6 +30,8 @@ private const val MAX_PIP_ASPECT = 2.39f
 class PlayerController(
     private val model: PlayerModel,
     private val scope: CoroutineScope,
+    /** The user's settings. The app passes ones kept on the device. */
+    private val settings: PlayerSettings = MemoryPlayerSettings(),
     /** The time in milliseconds, for the auto-hide countdown. Tests pass their own. */
     private val clock: () -> Long = SystemClock::elapsedRealtime,
     /** The videos Next and Previous move through: the open video's folder in the library, in its order. */
@@ -86,7 +90,7 @@ class PlayerController(
 
     /** Taps and double taps on the picture: showing or hiding the controls, skipping and zooming. */
     val taps = PictureTaps(
-        model = model,
+        settings = settings,
         scope = scope,
         interacted = ::interacted,
         controlsVisible = { controlsVisible },
@@ -176,17 +180,17 @@ class PlayerController(
 
     /** True once the user has left the controls alone long enough, and nothing is holding them open. */
     private fun isIdle(): Boolean {
-        if (!model.autoHideControls) return false
+        if (!settings.autoHideControls) return false
         // A video that cannot play keeps the controls, so the way back to the library stays in sight.
         val busy = scrubber.scrubbing || speedMenuVisible || tracks.menuVisible || settingsVisible || hold.speed != null ||
             model.playbackError != null
-        return !busy && clock() - lastInteractionMs >= model.autoHideSeconds * 1000L
+        return !busy && clock() - lastInteractionMs >= settings.autoHideSeconds * 1000L
     }
 
     /** The app opened. Asks for the video permission once, so file paths from other apps can be read too. */
     fun onAppStarted(hasStoragePermission: Boolean) {
-        if (hasStoragePermission || model.storagePermissionAsked) return
-        model.markStoragePermissionAsked()
+        if (hasStoragePermission || settings.storagePermissionAsked) return
+        settings.markStoragePermissionAsked()
         permissionRequested = true
     }
 
@@ -375,7 +379,7 @@ class PlayerController(
 
     fun onSkipClicked(forward: Boolean) {
         interacted()
-        val deltaMs = model.skipSeconds * 1000L
+        val deltaMs = settings.skipSeconds * 1000L
         model.skipBy(if (forward) deltaMs else -deltaMs)
     }
 
@@ -413,20 +417,20 @@ class PlayerController(
         settingsVisible = false
     }
 
-    fun onSkipSecondsSelected(seconds: Int) = model.changeSkipSeconds(seconds)
+    fun onSkipSecondsSelected(seconds: Int) = settings.changeSkipSeconds(seconds)
 
     fun onFadeToggled(enabled: Boolean) {
-        model.changeFadeControls(enabled)
+        settings.changeFadeControls(enabled)
         interacted()
     }
 
     fun onAutoHideSecondsSelected(seconds: Int) {
-        model.changeAutoHideSeconds(seconds)
+        settings.changeAutoHideSeconds(seconds)
         interacted()
     }
 
     fun onAutoHideToggled(enabled: Boolean) {
-        model.changeAutoHideControls(enabled)
+        settings.changeAutoHideControls(enabled)
         interacted()
     }
 

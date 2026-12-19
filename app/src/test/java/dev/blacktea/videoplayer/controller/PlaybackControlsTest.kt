@@ -1,17 +1,19 @@
 package dev.blacktea.videoplayer.controller
 
+import dev.blacktea.videoplayer.model.MemoryPlayerSettings
 import kotlinx.coroutines.test.*
 import org.junit.Assert.*
 import org.junit.Test
 
 class PlaybackControlsTest {
     private val model = FakePlayerModel()
+    private val settings = MemoryPlayerSettings()
 
-    private fun TestScope.newController() = PlayerController(model, backgroundScope, clock = { 0L })
+    private fun TestScope.newController() = PlayerController(model, backgroundScope, settings, clock = { 0L })
 
     @Test
     fun `skip buttons jump by the skip interval`() = runTest {
-        model.skipSeconds = 15
+        settings.skipSeconds = 15
         val controller = newController()
         controller.onSkipClicked(forward = true)
         controller.onSkipClicked(forward = false)
@@ -109,16 +111,16 @@ class PlaybackControlsTest {
     }
 
     @Test
-    fun `settings choices reach the model`() = runTest {
+    fun `settings choices reach the settings`() = runTest {
         val controller = newController()
         controller.onSkipSecondsSelected(30)
         controller.onAutoHideToggled(false)
         controller.onAutoHideSecondsSelected(10)
         controller.onFadeToggled(false)
-        assertEquals(30, model.skipSeconds)
-        assertFalse(model.autoHideControls)
-        assertEquals(10, model.autoHideSeconds)
-        assertFalse(model.fadeControls)
+        assertEquals(30, settings.skipSeconds)
+        assertFalse(settings.autoHideControls)
+        assertEquals(10, settings.autoHideSeconds)
+        assertFalse(settings.fadeControls)
     }
 
     @Test

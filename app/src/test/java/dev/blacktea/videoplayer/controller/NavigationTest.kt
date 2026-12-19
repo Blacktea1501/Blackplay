@@ -1,5 +1,6 @@
 package dev.blacktea.videoplayer.controller
 
+import dev.blacktea.videoplayer.model.MemoryPlayerSettings
 import kotlinx.coroutines.test.*
 import org.junit.Assert.*
 import org.junit.Test
@@ -7,15 +8,16 @@ import org.junit.Test
 /** The first-start permission request, the library pausing the video, and the back gesture. */
 class NavigationTest {
     private val model = FakePlayerModel()
+    private val settings = MemoryPlayerSettings()
 
-    private fun TestScope.newController() = PlayerController(model, backgroundScope, clock = { 0L })
+    private fun TestScope.newController() = PlayerController(model, backgroundScope, settings, clock = { 0L })
 
     @Test
     fun `the first start asks for the permission, once`() = runTest {
         val controller = newController()
         controller.onAppStarted(hasStoragePermission = false)
         assertTrue(controller.permissionRequested)
-        assertTrue(model.storagePermissionAsked)
+        assertTrue(settings.storagePermissionAsked)
 
         controller.onPermissionResult(granted = false)
         controller.onAppStarted(hasStoragePermission = false)
@@ -27,7 +29,7 @@ class NavigationTest {
         val controller = newController()
         controller.onAppStarted(hasStoragePermission = true)
         assertFalse(controller.permissionRequested)
-        assertFalse(model.storagePermissionAsked)
+        assertFalse(settings.storagePermissionAsked)
     }
 
     @Test

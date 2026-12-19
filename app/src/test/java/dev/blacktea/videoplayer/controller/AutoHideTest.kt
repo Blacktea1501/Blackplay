@@ -1,5 +1,6 @@
 package dev.blacktea.videoplayer.controller
 
+import dev.blacktea.videoplayer.model.MemoryPlayerSettings
 import dev.blacktea.videoplayer.model.PlaybackError
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.*
@@ -9,9 +10,10 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class AutoHideTest {
     private val model = FakePlayerModel()
+    private val settings = MemoryPlayerSettings()
 
     /** A controller whose clock is the test's virtual time, so waiting costs nothing. */
-    private fun TestScope.newController() = PlayerController(model, backgroundScope, clock = { currentTime })
+    private fun TestScope.newController() = PlayerController(model, backgroundScope, settings, clock = { currentTime })
 
     private suspend fun TestScope.waitMs(ms: Long) {
         advanceTimeBy(ms)
@@ -29,7 +31,7 @@ class AutoHideTest {
 
     @Test
     fun `uses the delay from the settings`() = runTest {
-        model.autoHideSeconds = 15
+        settings.autoHideSeconds = 15
         val controller = newController()
         waitMs(14_900)
         assertTrue(controller.controlsVisible)
@@ -39,7 +41,7 @@ class AutoHideTest {
 
     @Test
     fun `controls stay when auto-hide is off`() = runTest {
-        model.autoHideControls = false
+        settings.autoHideControls = false
         val controller = newController()
         waitMs(60_000)
         assertTrue(controller.controlsVisible)

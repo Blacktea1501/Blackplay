@@ -29,7 +29,8 @@ All state is Compose state, so views redraw when it changes. The setters are pri
 | `playbackSpeed`, `isLooping` | Set through the player's listener, so they always match the engine. |
 | `videoAspectRatio` | Width over height of the shown picture, or null until known. Used by [zoom](../features/zoom.md). |
 | `videoInfo` | Details for the [settings page](../features/settings-and-video-info.md), or null. |
-| `skipSeconds`, `autoHideControls`, `autoHideSeconds`, `fadeControls` | Saved settings, read from `PlayerSettings`. |
+
+The saved settings are not part of `PlayerModel`. See [Settings](#settings) below.
 
 ## Operations
 
@@ -45,20 +46,27 @@ All state is Compose state, so views redraw when it changes. The setters are pri
 | `toggleLoop()` | Switches between repeat-one and no repeat. |
 | `stepFrame(forward)` | See [Frame stepping](../features/frame-stepping.md). |
 | `changeScrubbingMode(enabled)` | On: rapid seeks are cheap, for dragging the seek bar. Off: frame-exact seeks. See [Seek bar](../features/seek-bar.md). |
-| `change...(...)` for settings | Saves a setting. See below. |
 | `refreshProgress()` | Copies position and duration into state. The controller calls it while the controls are visible. |
 | `refreshVideoInfo()` | Reads format details and measures the real frame rate. Called while the settings page is open. |
 | `release()` | On `ExoPlayerModel` only. Frees the player. |
 
+## Settings
+
+`PlayerSettings` ([file](../../app/src/main/java/dev/blacktea/videoplayer/model/PlayerSettings.kt)) is an interface of its own, next to `PlayerModel`: `skipSeconds`, `autoHideControls`, `autoHideSeconds`, `fadeControls` and `storagePermissionAsked`, each with a `change...` or `mark...` function. The values are Compose state.
+
+- `PreferencesPlayerSettings` keeps them in `SharedPreferences` (file `player_settings`). `PlayerViewModel` makes it and hands it to `PlayerController`, which changes the settings, and to `PlayerScreen` and `SettingsScreen`, which read them. Covered by an instrumented test because it needs a `Context`.
+- `MemoryPlayerSettings` keeps them only while the app runs. It is the controller's default, so unit tests set the values directly.
+
+The same split as the library's stores (`PreferencesSortStore` and `MemorySortStore`, and so on).
+
 ## Helpers owned by the model
 
-- **`PlayerSettings`** ([file](../../app/src/main/java/dev/blacktea/videoplayer/model/PlayerSettings.kt)) keeps user settings in `SharedPreferences` (file `player_settings`) and exposes them as Compose state. Covered by an instrumented test because it needs a `Context`.
 - **`FrameStepper`** ([file](../../app/src/main/java/dev/blacktea/videoplayer/model/FrameStepper.kt)) steps one frame at a time.
 - **`VideoInfo`** ([file](../../app/src/main/java/dev/blacktea/videoplayer/model/VideoInfo.kt)) is a plain data class with resolution, frame rates, codecs, decoder, bitrate, dynamic range, duration and audio details. `DynamicRange` is SDR, HDR10 or HLG.
 
 ## Constants
 
-`PlayerModel.AVAILABLE_SPEEDS` (0.25x to 2x for the speed menu) and `PlayerModel.DEFAULT_SPEED` live in the interface's companion object, so views and the model share them.
+`PlayerModel.AVAILABLE_SPEEDS` (0.25x to 2x for the speed menu) and `PlayerModel.DEFAULT_SPEED` live in the interface's companion object, so views and the model share them. The settings' option lists and defaults live in `PlayerSettings`' companion object the same way.
 
 ## Threading
 

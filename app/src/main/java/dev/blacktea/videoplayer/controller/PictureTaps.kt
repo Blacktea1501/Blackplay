@@ -3,7 +3,7 @@ package dev.blacktea.videoplayer.controller
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import dev.blacktea.videoplayer.model.PlayerModel
+import dev.blacktea.videoplayer.model.PlayerSettings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -37,7 +37,7 @@ class SkipFlash(val forward: Boolean, val seconds: Int)
  * [controlsVisible], [skip] and [zoomToggle].
  */
 class PictureTaps internal constructor(
-    private val model: PlayerModel,
+    private val settings: PlayerSettings,
     private val scope: CoroutineScope,
     private val interacted: () -> Unit,
     private val controlsVisible: () -> Boolean,
@@ -132,7 +132,7 @@ class PictureTaps internal constructor(
 
     private fun skipByDoubleTap(forward: Boolean) {
         skip(forward)
-        skipFlash = SkipFlash(forward, model.skipSeconds)
+        skipFlash = SkipFlash(forward, settings.skipSeconds)
         skipFlashJob?.cancel()
         skipFlashJob = scope.launch {
             delay(SKIP_FLASH_TIME)

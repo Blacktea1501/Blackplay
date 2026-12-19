@@ -30,6 +30,7 @@ import dev.blacktea.videoplayer.R
 import dev.blacktea.videoplayer.controller.*
 import dev.blacktea.videoplayer.model.PlaybackError
 import dev.blacktea.videoplayer.model.PlayerModel
+import dev.blacktea.videoplayer.model.PlayerSettings
 import dev.blacktea.videoplayer.model.TrackOption
 import dev.blacktea.videoplayer.util.trackTitle
 import dev.blacktea.videoplayer.view.components.*
@@ -38,10 +39,11 @@ import dev.blacktea.videoplayer.view.components.*
 private const val CONTROLS_FADE_IN_MS = 200
 private const val CONTROLS_FADE_OUT_MS = 800
 
-/** The player screen. It draws the model's state and forwards every action to the controller. */
+/** The player screen. It draws the model's state and the settings, and forwards every action to the controller. */
 @Composable
 fun PlayerScreen(
     model: PlayerModel,
+    settings: PlayerSettings,
     player: Player,
     controller: PlayerController,
     library: LibraryController,
@@ -195,8 +197,8 @@ fun PlayerScreen(
             }
             AnimatedVisibility(
                 visible = controller.controlsVisible,
-                enter = if (model.fadeControls) fadeIn(tween(CONTROLS_FADE_IN_MS)) else EnterTransition.None,
-                exit = if (model.fadeControls) fadeOut(tween(CONTROLS_FADE_OUT_MS)) else ExitTransition.None,
+                enter = if (settings.fadeControls) fadeIn(tween(CONTROLS_FADE_IN_MS)) else EnterTransition.None,
+                exit = if (settings.fadeControls) fadeOut(tween(CONTROLS_FADE_OUT_MS)) else ExitTransition.None,
                 modifier = Modifier.fillMaxSize(),
             ) {
                 Box(modifier = Modifier.fillMaxSize()) {
@@ -232,7 +234,7 @@ fun PlayerScreen(
                         durationMs = model.durationMs,
                         isPlaying = model.isPlaying,
                         hasEnded = model.hasEnded,
-                        skipSeconds = model.skipSeconds,
+                        skipSeconds = settings.skipSeconds,
                         hasNext = controller.hasNextVideo,
                         onPreviousClick = controller::onPreviousClicked,
                         onNextClick = controller::onNextClicked,
@@ -260,7 +262,7 @@ fun PlayerScreen(
             )
         }
         // The video keeps playing underneath, so the live frame rate on the page is meaningful.
-        if (controller.settingsVisible) SettingsScreen(model = model, controller = controller)
+        if (controller.settingsVisible) SettingsScreen(model = model, settings = settings, controller = controller)
     }
 }
 

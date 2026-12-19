@@ -36,7 +36,7 @@ Without an open video the list shows "No video loaded".
 - While the page is open, the [controller's loop](../architecture/controller.md#the-background-loop) calls `model.refreshVideoInfo()` every 100 ms. It reads the player's video and audio formats and decoder counters into a `VideoInfo`.
 - The playing frame rate is measured by `ExoPlayerModel`: every second or more it compares the decoder's rendered-buffer count with the last sample. A count that goes down (the decoder restarted) counts as zero frames.
 - Formatting is done by pure functions in [VideoInfoFormat.kt](../../app/src/main/java/dev/blacktea/videoplayer/util/VideoInfoFormat.kt), which have unit tests.
-- Setting changes go through the controller (`onSkipSecondsSelected`, `onAutoHideToggled`, ...) to `PlayerSettings`, which saves them in `SharedPreferences` and exposes them as Compose state.
+- Setting changes go through the controller (`onSkipSecondsSelected`, `onAutoHideToggled`, ...) to `PlayerSettings`. The app's `PreferencesPlayerSettings` saves them in `SharedPreferences` and exposes them as Compose state, which `SettingsScreen` and `PlayerScreen` read. The settings are kept apart from `PlayerModel`, which only plays videos. See [Model](../architecture/model.md#settings).
 
 The system bars are shown on this page. See [System bars and screen on](system-bars-and-screen-on.md). The video keeps playing underneath, so the live frame rate is meaningful.
 

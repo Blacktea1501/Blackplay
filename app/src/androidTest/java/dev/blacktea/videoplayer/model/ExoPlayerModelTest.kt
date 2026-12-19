@@ -28,8 +28,6 @@ class ExoPlayerModelTest {
 
     @Before
     fun setUp() {
-        // Settings live in SharedPreferences, so start from the defaults.
-        context.getSharedPreferences("player_settings", Context.MODE_PRIVATE).edit().clear().commit()
         clip = copyAsset("clip.mkv")
         subtitleFile = copyAsset("loaded.srt")
         // The player must be created on the main thread.
@@ -312,22 +310,6 @@ class ExoPlayerModelTest {
         onMain { model.open(clip) }
         onMain { model.refreshProgress() }
         assertTrue("stayed at 1.5 s, was ${model.positionMs}", model.positionMs in 1450..1550)
-    }
-
-    @Test
-    fun settingsChangesAreKept() {
-        onMain {
-            model.changeSkipSeconds(30)
-            model.changeAutoHideSeconds(12)
-            model.changeAutoHideControls(false)
-            model.changeFadeControls(false)
-            model.markStoragePermissionAsked()
-        }
-        assertEquals(30, model.skipSeconds)
-        assertEquals(12, model.autoHideSeconds)
-        assertFalse(model.autoHideControls)
-        assertFalse(model.fadeControls)
-        assertTrue(model.storagePermissionAsked)
     }
 
     /** Opens the clip, waits until it is ready, and pauses it so positions stay put. */

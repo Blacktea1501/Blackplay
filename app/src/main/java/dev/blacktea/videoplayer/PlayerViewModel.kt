@@ -14,7 +14,7 @@ import dev.blacktea.videoplayer.controller.PlayerController
 import dev.blacktea.videoplayer.model.*
 
 /**
- * Creates the model and the controllers and keeps them alive while Android recreates the activity
+ * Creates the model, the settings and the controllers and keeps them alive while Android recreates the activity
  * (dark mode, language or font size changes), so the video carries on instead of starting again.
  *
  * When Android ends the whole process in the background, the open video and its position are saved
@@ -22,6 +22,7 @@ import dev.blacktea.videoplayer.model.*
  */
 class PlayerViewModel(app: Application, saved: SavedStateHandle) : AndroidViewModel(app) {
     val model = ExoPlayerModel(app)
+    val settings = PreferencesPlayerSettings(app)
     val library = LibraryController(
         MediaStoreVideoLibrary(app),
         viewModelScope,
@@ -29,7 +30,7 @@ class PlayerViewModel(app: Application, saved: SavedStateHandle) : AndroidViewMo
         PreferencesFavoriteStore(app),
         PreferencesSortStore(app),
     ) { name -> folderLabel(app, name) }
-    val controller = PlayerController(model, viewModelScope, playlist = { library.playlistAround(model.videoId) })
+    val controller = PlayerController(model, viewModelScope, settings, playlist = { library.playlistAround(model.videoId) })
         .also {
             library.onVideosTrashed = it::onVideosRemoved
             library.onVideoChosen = it::onLibraryVideoChosen

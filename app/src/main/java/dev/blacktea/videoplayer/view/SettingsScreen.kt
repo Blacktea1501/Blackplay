@@ -19,9 +19,9 @@ import dev.blacktea.videoplayer.model.*
 import dev.blacktea.videoplayer.util.*
 import dev.blacktea.videoplayer.view.components.*
 
-/** The settings page: a scrolling list of settings, then information about the open video. */
+/** The settings page: a scrolling list of the [settings], then information about the open video from the [model]. */
 @Composable
-fun SettingsScreen(model: PlayerModel, controller: PlayerController, modifier: Modifier = Modifier) {
+fun SettingsScreen(model: PlayerModel, settings: PlayerSettings, controller: PlayerController, modifier: Modifier = Modifier) {
     BackHandler(onBack = controller::onSettingsClosed)
 
     Column(
@@ -48,23 +48,23 @@ fun SettingsScreen(model: PlayerModel, controller: PlayerController, modifier: M
             item {
                 SwitchRow(
                     label = stringResource(R.string.settings_hide_controls),
-                    checked = model.autoHideControls,
+                    checked = settings.autoHideControls,
                     onCheckedChange = controller::onAutoHideToggled,
                 )
             }
             item {
                 SwitchRow(
                     label = stringResource(R.string.settings_fade_controls),
-                    checked = model.fadeControls,
+                    checked = settings.fadeControls,
                     onCheckedChange = controller::onFadeToggled,
                 )
             }
-            if (model.autoHideControls) {
+            if (settings.autoHideControls) {
                 item { SettingsSectionHeader(stringResource(R.string.settings_hide_after)) }
                 items(PlayerSettings.AUTO_HIDE_OPTIONS) { seconds ->
                     RadioRow(
                         label = pluralStringResource(R.plurals.seconds_count, seconds, seconds),
-                        selected = seconds == model.autoHideSeconds,
+                        selected = seconds == settings.autoHideSeconds,
                         onClick = { controller.onAutoHideSecondsSelected(seconds) },
                     )
                 }
@@ -74,7 +74,7 @@ fun SettingsScreen(model: PlayerModel, controller: PlayerController, modifier: M
             items(PlayerSettings.SKIP_OPTIONS) { seconds ->
                 RadioRow(
                     label = pluralStringResource(R.plurals.seconds_count, seconds, seconds),
-                    selected = seconds == model.skipSeconds,
+                    selected = seconds == settings.skipSeconds,
                     onClick = { controller.onSkipSecondsSelected(seconds) },
                 )
             }

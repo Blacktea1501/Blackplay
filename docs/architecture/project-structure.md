@@ -19,10 +19,11 @@ Use this page to find the file for a thing. For how the pieces fit together, rea
 
 | Path | Layer | What it is |
 |---|---|---|
-| `MainActivity.kt` | Wiring | Creates the models and controllers, reads "Open with" intents, counts resumes. See [Open with and permissions](../features/open-with-and-permissions.md). |
+| `MainActivity.kt` | Wiring | Reads "Open with" intents and shows `PlayerScreen`. See [Open with and permissions](../features/open-with-and-permissions.md). |
+| `PlayerViewModel.kt` | Wiring | Creates the model, the settings and the controllers, and keeps them while Android recreates the activity. |
 | `model/PlayerModel.kt` | Model | The interface. See [Model](model.md). |
 | `model/ExoPlayerModel.kt` | Model | The real implementation on ExoPlayer. |
-| `model/PlayerSettings.kt` | Model | Saved settings. |
+| `model/PlayerSettings.kt` | Model | Saved settings: the interface, the `SharedPreferences` one and the in-memory one. |
 | `model/FrameStepper.kt` | Model | [Frame stepping](../features/frame-stepping.md). |
 | `model/TrackOption.kt` | Model | One audio or subtitle track the user can pick. [Audio and subtitles](../features/audio-and-subtitles.md). |
 | `model/VideoInfo.kt` | Model | Data for the [settings page](../features/settings-and-video-info.md). |

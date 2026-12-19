@@ -24,7 +24,7 @@ Put pure logic in unit tests. Put anything that needs a `Context` (such as saved
 | Controller rules: auto-hide, hold speed, zoom, skip, seek bar, settings, system bars, navigation, library search, folders and sort, select mode, move, delete and share | Unit | `app/src/test/.../controller/` |
 | Formatting helpers | Unit | `app/src/test/.../util/` |
 | Saved settings | Instrumented | `app/src/androidTest/.../model/PlayerSettingsTest.kt` |
-| `ExoPlayerModel` and `FrameStepper`: opening, play and pause, seeking, skipping, ending and replay, loop, speed, frame stepping, audio and subtitle tracks, loaded subtitle files, video details, closing, settings | Instrumented | `app/src/androidTest/.../model/ExoPlayerModelTest.kt` |
+| `ExoPlayerModel` and `FrameStepper`: opening, play and pause, seeking, skipping, ending and replay, loop, speed, frame stepping, audio and subtitle tracks, loaded subtitle files, video details, closing | Instrumented | `app/src/androidTest/.../model/ExoPlayerModelTest.kt` |
 | `MediaStoreVideoLibrary`: listing a video with its details, thumbnails and their cache, moving to another folder, trash and write dialogs | Instrumented | `app/src/androidTest/.../model/MediaStoreVideoLibraryTest.kt` |
 | Compose screens and components | Not tested | Drawing code, checked by looking at it. |
 | `Uri`-based opening and permission flow | Not tested | Plain unit tests cannot create a `Uri`. |
@@ -33,7 +33,9 @@ Put pure logic in unit tests. Put anything that needs a `Context` (such as saved
 
 The controller works against the `PlayerModel` interface. Tests give it `FakePlayerModel`, a model with plain fields and a log of calls, so no ExoPlayer or Android runtime is needed. See [Model](../architecture/model.md) and [Design decisions](../architecture/decisions.md).
 
-`FakePlayerModel` lives in `app/src/test/.../controller/FakePlayerModel.kt`. Set its fields (`isPlaying`, `skipSeconds`, `videoAspectRatio`, ...) to arrange a test, and read its logs (`skips`, `seeks`, `steps`, `plays`, `pauses`) to check what the controller asked for.
+`FakePlayerModel` lives in `app/src/test/.../controller/FakePlayerModel.kt`. Set its fields (`isPlaying`, `durationMs`, `videoAspectRatio`, ...) to arrange a test, and read its logs (`skips`, `seeks`, `steps`, `plays`, `pauses`) to check what the controller asked for.
+
+Settings work the same way: a test that needs a setting makes a `MemoryPlayerSettings`, sets its fields (`skipSeconds`, `autoHideSeconds`, ...) and passes it to the controller. Tests that do not care get the defaults.
 
 ## Virtual time
 
