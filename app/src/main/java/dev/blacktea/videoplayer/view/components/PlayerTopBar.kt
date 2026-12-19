@@ -5,7 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.*
 import androidx.compose.ui.unit.dp
 
-/** The top bar: loop, speed, share, open another file, and the settings button. Holds no state. */
+/** The top bar: loop, speed, audio and subtitles, share, open another file, and the settings button. Holds no state. */
 @Composable
 fun PlayerTopBar(
     looping: Boolean,
@@ -16,6 +16,15 @@ fun PlayerTopBar(
     onSpeedButtonClick: () -> Unit,
     onSpeedSelected: (Float) -> Unit,
     onSpeedMenuDismiss: () -> Unit,
+    tracksMenuVisible: Boolean,
+    audioTracks: List<TrackItem>,
+    subtitleTracks: List<TrackItem>,
+    subtitlesOff: Boolean,
+    onTracksButtonClick: () -> Unit,
+    onAudioSelected: (String) -> Unit,
+    onSubtitleSelected: (String?) -> Unit,
+    onLoadSubtitleFileClick: () -> Unit,
+    onTracksMenuDismiss: () -> Unit,
     onShareClick: () -> Unit,
     onOpenClick: () -> Unit,
     onSettingsClick: () -> Unit,
@@ -34,6 +43,17 @@ fun PlayerTopBar(
             onButtonClick = onSpeedButtonClick,
             onSpeedSelected = onSpeedSelected,
             onMenuDismiss = onSpeedMenuDismiss,
+        )
+        TracksControl(
+            menuVisible = tracksMenuVisible,
+            audioTracks = audioTracks,
+            subtitleTracks = subtitleTracks,
+            subtitlesOff = subtitlesOff,
+            onButtonClick = onTracksButtonClick,
+            onAudioSelected = onAudioSelected,
+            onSubtitleSelected = onSubtitleSelected,
+            onLoadFileClick = onLoadSubtitleFileClick,
+            onMenuDismiss = onTracksMenuDismiss,
         )
         ShareButton(onClick = onShareClick)
         OpenButton(onClick = onOpenClick)

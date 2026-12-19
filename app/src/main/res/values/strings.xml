@@ -13,6 +13,13 @@
     <string name="skip_back">Skip back %1$s</string>
     <string name="loop_on">Loop on</string>
     <string name="loop_off">Loop off</string>
+    <string name="audio_and_subtitles">Audio and subtitles</string>
+    <string name="audio">Audio</string>
+    <string name="subtitles">Subtitles</string>
+    <string name="subtitles_off">Off</string>
+    <string name="load_subtitle_file">Load subtitle file…</string>
+    <string name="track_number">Track %1$d</string>
+    <string name="subtitle_file_not_supported">This is not a subtitle file the player can read.</string>
     <string name="library">Library</string>
     <string name="settings">Settings</string>
     <string name="back">Back</string>

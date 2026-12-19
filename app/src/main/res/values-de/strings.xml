@@ -13,6 +13,13 @@
     <string name="skip_back">%1$s zurückspulen</string>
     <string name="loop_on">Wiederholen an</string>
     <string name="loop_off">Wiederholen aus</string>
+    <string name="audio_and_subtitles">Ton und Untertitel</string>
+    <string name="audio">Ton</string>
+    <string name="subtitles">Untertitel</string>
+    <string name="subtitles_off">Aus</string>
+    <string name="load_subtitle_file">Untertitel-Datei laden…</string>
+    <string name="track_number">Spur %1$d</string>
+    <string name="subtitle_file_not_supported">Diese Datei ist keine Untertitel-Datei, die der Player lesen kann.</string>
     <string name="library">Mediathek</string>
     <string name="settings">Einstellungen</string>
     <string name="back">Zurück</string>

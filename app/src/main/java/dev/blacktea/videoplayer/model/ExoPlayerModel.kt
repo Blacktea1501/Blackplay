@@ -3,12 +3,14 @@ package dev.blacktea.videoplayer.model
 import android.content.Context
 import android.net.Uri
 import android.os.SystemClock
+import android.provider.OpenableColumns
 import androidx.compose.runtime.*
 import androidx.annotation.OptIn
 import androidx.media3.common.*
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.*
 import androidx.media3.exoplayer.analytics.AnalyticsListener
+import dev.blacktea.videoplayer.util.subtitleMimeType
 
 /**
  * The real [PlayerModel], playing videos with ExoPlayer.
@@ -65,8 +67,24 @@ class ExoPlayerModel(context: Context) : PlayerModel {
         private set
     override var hasEnded by mutableStateOf(false)
         private set
+    override var audioTracks by mutableStateOf<List<TrackOption>>(emptyList())
+        private set
+    override var subtitleTracks by mutableStateOf<List<TrackOption>>(emptyList())
+        private set
+
+    /** Subtitle files added to the open video, in the order they were added. */
+    private val subtitleFiles = mutableListOf<MediaItem.SubtitleConfiguration>()
+
+    /** The id of a subtitle file that was just added and should be shown as soon as the player lists it. */
+    private var subtitleToShow: String? = null
 
     private val playerListener = object : Player.Listener {
+        override fun onTracksChanged(tracks: Tracks) {
+            audioTracks = trackOptions(tracks, C.TRACK_TYPE_AUDIO)
+            subtitleTracks = trackOptions(tracks, C.TRACK_TYPE_TEXT)
+            showAddedSubtitle(tracks)
+        }
+
         override fun onIsPlayingChanged(isPlaying: Boolean) {
             this@ExoPlayerModel.isPlaying = isPlaying
         }
@@ -101,6 +119,7 @@ class ExoPlayerModel(context: Context) : PlayerModel {
     override fun open(uri: Uri) {
         if (uri == videoUri) return
         stepper.cancelPendingSteps()
+        forgetSubtitleFiles()
         videoUri = uri
         positionMs = 0L
         durationMs = 0L
@@ -111,6 +130,7 @@ class ExoPlayerModel(context: Context) : PlayerModel {
 
     override fun close() {
         stepper.cancelPendingSteps()
+        forgetSubtitleFiles()
         videoPlayer.stop()
         videoPlayer.clearMediaItems()
         videoUri = null
@@ -164,6 +184,89 @@ class ExoPlayerModel(context: Context) : PlayerModel {
 
     override fun stepFrame(forward: Boolean) = stepper.step(forward)
 
+    override fun selectAudioTrack(id: String) = selectTrack(C.TRACK_TYPE_AUDIO, id)
+
+    override fun selectSubtitleTrack(id: String?) {
+        if (id != null) return selectTrack(C.TRACK_TYPE_TEXT, id)
+        subtitleToShow = null
+        videoPlayer.trackSelectionParameters = videoPlayer.trackSelectionParameters.buildUpon()
+            .clearOverridesOfType(C.TRACK_TYPE_TEXT)
+            .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
+            .build()
+    }
+
+    override fun addSubtitleFile(uri: Uri): Boolean {
+        val video = videoUri ?: return false
+        val name = displayNameOf(uri)
+        val mimeType = subtitleMimeType(name) ?: return false
+        val id = "$ADDED_SUBTITLE_ID_PREFIX${subtitleFiles.size}"
+        subtitleFiles += MediaItem.SubtitleConfiguration.Builder(uri).setMimeType(mimeType).setLabel(name).setId(id).build()
+        subtitleToShow = id
+        // The player only reads subtitle files when it prepares a media item, so it prepares the same video again, at the same spot.
+        videoPlayer.setMediaItem(mediaItemWithSubtitles(video), videoPlayer.currentPosition)
+        videoPlayer.prepare()
+        return true
+    }
+
+    private fun mediaItemWithSubtitles(video: Uri) =
+        MediaItem.Builder().setUri(video).setSubtitleConfigurations(subtitleFiles.toList()).build()
+
+    private fun forgetSubtitleFiles() {
+        subtitleFiles.clear()
+        subtitleToShow = null
+        audioTracks = emptyList()
+        subtitleTracks = emptyList()
+        // A new video starts from the player's own choice of tracks, but a subtitle switched off stays off.
+        videoPlayer.trackSelectionParameters = videoPlayer.trackSelectionParameters.buildUpon().clearOverrides().build()
+    }
+
+    /** Makes the player use track [trackId] of [type], and turns that type on if it was switched off. */
+    private fun selectTrack(type: Int, trackId: String) {
+        val (groupIndex, trackIndex) = trackId.split(':').mapNotNull(String::toIntOrNull).takeIf { it.size == 2 } ?: return
+        val group = videoPlayer.currentTracks.groups.getOrNull(groupIndex) ?: return
+        if (group.type != type || trackIndex !in 0 until group.length) return
+        videoPlayer.trackSelectionParameters = videoPlayer.trackSelectionParameters.buildUpon()
+            .setTrackTypeDisabled(type, false)
+            .setOverrideForType(TrackSelectionOverride(group.mediaTrackGroup, trackIndex))
+            .build()
+    }
+
+    /** Lists the tracks of [type] that the device can play. The id is the group and track position, which stays valid while these tracks are current. */
+    private fun trackOptions(tracks: Tracks, type: Int): List<TrackOption> =
+        tracks.groups.withIndex()
+            .filter { (_, group) -> group.type == type }
+            .flatMap { (groupIndex, group) ->
+                (0 until group.length).filter(group::isTrackSupported).map { trackIndex ->
+                    val format = group.getTrackFormat(trackIndex)
+                    TrackOption(
+                        id = "$groupIndex:$trackIndex",
+                        language = format.language,
+                        label = format.label,
+                        channelCount = format.channelCount.takeIf { type == C.TRACK_TYPE_AUDIO && it > 0 },
+                        selected = group.isTrackSelected(trackIndex),
+                    )
+                }
+            }
+
+    /** Once the player lists a subtitle file that was just added, shows it. */
+    private fun showAddedSubtitle(tracks: Tracks) {
+        val wanted = subtitleToShow ?: return
+        val groupIndex = tracks.groups.indexOfFirst { it.type == C.TRACK_TYPE_TEXT && it.length > 0 && it.getTrackFormat(0).id == wanted }
+        if (groupIndex < 0) return
+        subtitleToShow = null
+        selectTrack(C.TRACK_TYPE_TEXT, "$groupIndex:0")
+    }
+
+    /** The name of the file at [uri], for its extension and for the menu. */
+    private fun displayNameOf(uri: Uri): String {
+        val fromProvider = runCatching {
+            appContext.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
+                if (cursor.moveToFirst()) cursor.getString(0) else null
+            }
+        }.getOrNull()
+        return fromProvider ?: uri.lastPathSegment.orEmpty()
+    }
+
     override fun changeScrubbingMode(enabled: Boolean, exact: Boolean) {
         if (enabled) {
             // Tuned for a dragged seek bar: no audio, no waiting for frames that will be replaced.
@@ -189,6 +292,7 @@ class ExoPlayerModel(context: Context) : PlayerModel {
 
     private companion object {
         const val FPS_SAMPLE_MS = 1000L
+        const val ADDED_SUBTITLE_ID_PREFIX = "added-subtitle-"
     }
 
     /** Reads the video's details and the real frame rate from the player. Cheap enough to call often. */

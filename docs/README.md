@@ -34,6 +34,7 @@ Each page says what the user sees, which classes are involved and how it works.
 | Feature | Page |
 |---|---|
 | Play, pause, loop, skip, speed menu | [Playback controls](features/playback-controls.md) |
+| Audio tracks and subtitles | [Audio and subtitles](features/audio-and-subtitles.md) |
 | Frame by frame stepping | [Frame stepping](features/frame-stepping.md) |
 | Seek bar | [Seek bar](features/seek-bar.md) |
 | Hold to play faster | [Speed and the hold gesture](features/speed-and-hold-gesture.md) |

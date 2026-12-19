@@ -79,6 +79,9 @@ class PlayerController(
         zoomToggle = zoomState::onDoubleTapped,
     )
 
+    /** The audio and subtitle menu: its state, the choices it lists and the file picker for subtitle files. */
+    val tracks = TrackChoices(model, ::interacted)
+
     /** How far the video is zoomed in. 1 is the normal, whole picture. */
     val zoom: Float get() = zoomState.zoom
 
@@ -167,7 +170,7 @@ class PlayerController(
     /** True once the user has left the controls alone long enough, and nothing is holding them open. */
     private fun isIdle(): Boolean {
         if (!model.autoHideControls) return false
-        val busy = scrubbing || speedMenuVisible || settingsVisible || holdSpeed != null
+        val busy = scrubbing || speedMenuVisible || tracks.menuVisible || settingsVisible || holdSpeed != null
         return !busy && clock() - lastInteractionMs >= model.autoHideSeconds * 1000L
     }
 
@@ -232,6 +235,7 @@ class PlayerController(
         if (!model.hasVideo) return
         hold.cancel()
         speedMenuVisible = false
+        tracks.close()
         scrubber.cancel()
         wasPlayingBeforeLibrary = false
         libraryRequested = false
@@ -306,6 +310,7 @@ class PlayerController(
         pictureInPictureActive = active
         if (active) {
             speedMenuVisible = false
+            tracks.close()
             controlsVisible = false
             zoomState.reset()
         } else {

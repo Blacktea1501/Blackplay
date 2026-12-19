@@ -10,6 +10,7 @@ There are two controllers. `LibraryController` ([LibraryController.kt](../../app
 |---|---|---|
 | `ZoomState` | [ZoomState.kt](../../app/src/main/java/dev/blacktea/videoplayer/controller/ZoomState.kt) | Zoom and pan, pinch, drag and double tap zoom. |
 | `HoldGesture` | [HoldGesture.kt](../../app/src/main/java/dev/blacktea/videoplayer/controller/HoldGesture.kt) | The temporary speed while the screen is held, and where a hold may start. |
+| `TrackChoices` | [TrackChoices.kt](../../app/src/main/java/dev/blacktea/videoplayer/controller/TrackChoices.kt) | The audio and subtitle menu, and loading a subtitle file. Reached as `controller.tracks`. |
 | `Scrubber` | [Scrubber.kt](../../app/src/main/java/dev/blacktea/videoplayer/controller/Scrubber.kt) | Dragging the seek bar and swiping across the picture, and where a swipe may start. |
 | `PictureTaps` | [PictureTaps.kt](../../app/src/main/java/dev/blacktea/videoplayer/controller/PictureTaps.kt) | Telling a tap from a double tap, showing or hiding the controls, and skipping. |
 

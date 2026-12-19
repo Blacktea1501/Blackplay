@@ -36,6 +36,7 @@ All in [`view/components/`](../../app/src/main/java/dev/blacktea/videoplayer/vie
 | `ShareButton` | ShareButton.kt | The share icon in the top bar. |
 | `LoopButton` | LoopButton.kt | The Loop button: a repeat icon, filled white when on. |
 | `SpeedControl` | SpeedControl.kt | The speed pill and its dropdown. |
+| `TracksControl` | TracksControl.kt | The audio and subtitles button and its menu. |
 | `StyledMenu`, `StyledMenuItem` | StyledMenu.kt | The look shared by the speed and sort menus: a rounded dark panel, the selected option highlighted and ticked. |
 | `OpenButton` | OpenButtons.kt | The Library button in the top bar: a four-squares icon. |
 | `VideoCard` | VideoCard.kt | One video in the library grid: thumbnail, length, title, details. |

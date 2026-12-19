@@ -20,6 +20,7 @@ Quirks of the emulator, the tools and the app, with what to do about each. Add a
 | Reinstalling clears the storage permission | Android removes grants on uninstall | Grant again with `adb shell pm grant dev.blacktea.videoplayer android.permission.READ_MEDIA_VIDEO`. The app restarts when the permission changes. |
 | Pinch cannot be tested with adb | `adb shell input` has no two-finger gesture | Test pinch by hand. Double tap and the zoom math are covered; see [Zoom](../features/zoom.md). |
 | Double tap with adb is flaky | Two `input tap` commands can be more than 300 ms apart | Send both in one shell call, with the first in the background. |
+| A subtitle file in an old text encoding (for example Latin-1 German) shows broken umlauts | The player reads loaded subtitle files as UTF-8 | Save the file as UTF-8. |
 
 ## Things that broke before and why
 

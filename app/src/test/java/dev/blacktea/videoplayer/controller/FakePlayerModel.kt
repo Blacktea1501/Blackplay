@@ -21,6 +21,8 @@ class FakePlayerModel : PlayerModel {
     override var autoHideSeconds = 5
     override var fadeControls = true
     override var storagePermissionAsked = false
+    override var audioTracks: List<TrackOption> = emptyList()
+    override var subtitleTracks: List<TrackOption> = emptyList()
 
     var playPauseToggles = 0
     var loopToggles = 0
@@ -33,6 +35,12 @@ class FakePlayerModel : PlayerModel {
     var lastScrubWasExact = false
     val openedUris = mutableListOf<Uri>()
     val openedVideoIds = mutableListOf<Long>()
+    val selectedAudioIds = mutableListOf<String>()
+    val selectedSubtitleIds = mutableListOf<String?>()
+    val addedSubtitleFiles = mutableListOf<Uri>()
+
+    /** What [addSubtitleFile] answers: false plays a file the player cannot read. */
+    var acceptsSubtitleFiles = true
 
     override fun open(uri: Uri) {
         openedUris += uri
@@ -77,6 +85,19 @@ class FakePlayerModel : PlayerModel {
 
     override fun stepFrame(forward: Boolean) {
         steps += forward
+    }
+
+    override fun selectAudioTrack(id: String) {
+        selectedAudioIds += id
+    }
+
+    override fun selectSubtitleTrack(id: String?) {
+        selectedSubtitleIds += id
+    }
+
+    override fun addSubtitleFile(uri: Uri): Boolean {
+        if (acceptsSubtitleFiles) addedSubtitleFiles += uri
+        return acceptsSubtitleFiles
     }
 
     override fun changeSkipSeconds(seconds: Int) {

@@ -30,6 +30,15 @@ interface PlayerModel {
     /** Width divided by height of the picture as shown, or null until the video size is known. */
     val videoAspectRatio: Float?
 
+    /** The audio tracks of the open video that can be played. Empty when none is open. */
+    val audioTracks: List<TrackOption>
+
+    /** The subtitle tracks of the open video, including files added with [addSubtitleFile]. */
+    val subtitleTracks: List<TrackOption>
+
+    /** True while no subtitle track is shown. */
+    val subtitlesOff: Boolean get() = subtitleTracks.none { it.selected }
+
     // Settings, kept on the device.
     /** How far the skip buttons jump, in seconds. */
     val skipSeconds: Int
@@ -57,6 +66,18 @@ interface PlayerModel {
     fun changePlaybackSpeed(speed: Float)
     fun toggleLoop()
     fun stepFrame(forward: Boolean)
+
+    /** Plays the audio track named [id], one of [audioTracks]. */
+    fun selectAudioTrack(id: String)
+
+    /** Shows the subtitle track named [id], one of [subtitleTracks], or no subtitles for null. */
+    fun selectSubtitleTrack(id: String?)
+
+    /**
+     * Adds the subtitle file at [uri] to the open video and shows it. The video carries on from where it was.
+     * Returns false, and changes nothing, when no video is open or the file is not a subtitle format the player reads.
+     */
+    fun addSubtitleFile(uri: Uri): Boolean
 
     fun changeSkipSeconds(seconds: Int)
     fun changeAutoHideControls(enabled: Boolean)

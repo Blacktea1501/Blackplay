@@ -24,6 +24,8 @@ import androidx.media3.common.Player
 import dev.blacktea.videoplayer.R
 import dev.blacktea.videoplayer.controller.*
 import dev.blacktea.videoplayer.model.PlayerModel
+import dev.blacktea.videoplayer.model.TrackOption
+import dev.blacktea.videoplayer.util.trackTitle
 import dev.blacktea.videoplayer.view.components.*
 
 /** How long the controls take to fade in and out. Out is slower, so it reads as a gentle fade. */
@@ -56,6 +58,16 @@ fun PlayerScreen(
             controller.onPickerLaunched()
         }
     }
+    // Platform glue only: the controller decides when the subtitle file picker opens and what the chosen file means.
+    val tracks = controller.tracks
+    val subtitlePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> tracks.onFilePicked(uri) }
+    LaunchedEffect(tracks.pickerRequested) {
+        if (tracks.pickerRequested) {
+            // Subtitle files have no reliable MIME type, so the picker lists everything.
+            subtitlePicker.launch(arrayOf("*/*"))
+            tracks.onPickerLaunched()
+        }
+    }
     // Back from a video shows the library; back from the library over a video returns to the video.
     // The settings page handles its own back.
     BackHandler(enabled = model.hasVideo && !controller.libraryVisible, onBack = controller::onBackPressed)
@@ -75,6 +87,12 @@ fun PlayerScreen(
     }
     LaunchedEffect(controller.permissionRequested) {
         if (controller.permissionRequested) permissionLauncher.launch(VideoReadPermission)
+    }
+    LaunchedEffect(tracks.fileRejected) {
+        if (tracks.fileRejected) {
+            Toast.makeText(context, R.string.subtitle_file_not_supported, Toast.LENGTH_LONG).show()
+            tracks.onFileRejectionShown()
+        }
     }
     LaunchedEffect(controller.permissionDenied) {
         if (controller.permissionDenied) {
@@ -186,6 +204,15 @@ fun PlayerScreen(
                         onSpeedButtonClick = controller::onSpeedButtonClicked,
                         onSpeedSelected = controller::onSpeedSelected,
                         onSpeedMenuDismiss = controller::onSpeedMenuDismissed,
+                        tracksMenuVisible = tracks.menuVisible,
+                        audioTracks = tracks.audioChoices.map { it.toItem() },
+                        subtitleTracks = tracks.subtitleChoices.map { it.toItem() },
+                        subtitlesOff = tracks.subtitlesOff,
+                        onTracksButtonClick = tracks::onButtonClicked,
+                        onAudioSelected = tracks::onAudioSelected,
+                        onSubtitleSelected = tracks::onSubtitleSelected,
+                        onLoadSubtitleFileClick = tracks::onLoadFileClicked,
+                        onTracksMenuDismiss = tracks::onMenuDismissed,
                         onShareClick = controller::onShareClicked,
                         onOpenClick = controller::onLibraryClicked,
                         onSettingsClick = controller::onSettingsButtonClicked,
@@ -232,3 +259,5 @@ fun PlayerScreen(
         if (controller.settingsVisible) SettingsScreen(model = model, controller = controller)
     }
 }
+
+private fun TrackOption.toItem() = TrackItem(id = id, title = trackTitle(this), selected = selected)
