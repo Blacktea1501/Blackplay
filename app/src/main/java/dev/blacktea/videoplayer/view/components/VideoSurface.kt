@@ -9,6 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
@@ -17,6 +18,9 @@ import kotlin.math.abs
 
 /** Holding the right part of the screen starts the hold gesture: this is where it begins. */
 private const val HOLD_ZONE_START = 0.5f
+
+/** A swipe that starts this close to the left or right edge never seeks, so the system back gesture still works. */
+private val SEEK_EDGE_DEADZONE = 40.dp
 
 /** Two taps count as a double tap when they come this close together in time and place. */
 private const val DOUBLE_TAP_WINDOW_MS = 300L
@@ -99,6 +103,9 @@ fun VideoSurface(
                     if (!seekEnabled) return@pointerInput
                     awaitEachGesture {
                         val down = awaitFirstDown(requireUnconsumed = false)
+                        // A swipe that starts at the screen edge belongs to the system back gesture.
+                        val edge = SEEK_EDGE_DEADZONE.toPx()
+                        if (down.position.x < edge || down.position.x > size.width - edge) return@awaitEachGesture
                         var total = Offset.Zero
                         var seeking = false
                         try {
