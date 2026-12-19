@@ -24,7 +24,8 @@ Put pure logic in unit tests. Put anything that needs a `Context` (such as saved
 | Controller rules: auto-hide, hold speed, zoom, skip, seek bar, settings, system bars, navigation, library search, folders and sort, select mode, move, delete and share | Unit | `app/src/test/.../controller/` |
 | Formatting helpers | Unit | `app/src/test/.../util/` |
 | Saved settings | Instrumented | `app/src/androidTest/.../model/PlayerSettingsTest.kt` |
-| ExoPlayer code (`ExoPlayerModel`, `FrameStepper`), `MediaStoreVideoLibrary` | Not tested | Needs a real player or Android storage. |
+| `ExoPlayerModel` and `FrameStepper`: opening, play and pause, seeking, skipping, ending and replay, loop, speed, frame stepping, audio and subtitle tracks, loaded subtitle files, video details, closing, settings | Instrumented | `app/src/androidTest/.../model/ExoPlayerModelTest.kt` |
+| `MediaStoreVideoLibrary` | Not tested | Needs Android storage. |
 | Compose screens and components | Not tested | Drawing code, checked by looking at it. |
 | `Uri`-based opening and permission flow | Not tested | Plain unit tests cannot create a `Uri`. |
 
@@ -60,7 +61,25 @@ Name tests with backticks as sentences: ``fun `controls stay while the seek bar 
 
 ## When to use an instrumented test
 
-Use one when the code needs an Android `Context` or a real device feature, like `PlayerSettings` with `SharedPreferences`. Instrumented tests need an emulator or phone and are slower.
+Use one when the code needs an Android `Context` or a real device feature, like `PlayerSettings` with `SharedPreferences`, or a real player. Instrumented tests need an emulator or phone and are slower. Start the emulator first (see [Setup](setup.md)); it runs on the same computer.
+
+Two rules for instrumented tests:
+
+- Name test functions in camelCase. Backtick names with spaces fail to build for `minSdk` 26.
+- The player only works on the main thread. `ExoPlayerModelTest` creates the model inside `runOnMainSync`, and its `waitUntil` helper polls the state on the main thread until it holds or a timeout fails the test.
+
+### The test clip
+
+`ExoPlayerModelTest` plays `app/src/androidTest/assets/clip.mkv`: 3 seconds, 192x108 at 25 fps, with two audio tracks (English "First audio", German "Second audio") and one embedded subtitle track. `loaded.srt` next to it is a separate subtitle file. If you need to make the clip again, with `ffmpeg` and a file `embedded.srt`:
+
+```
+ffmpeg -f lavfi -i testsrc2=size=192x108:rate=25:duration=3 -f lavfi -i sine=frequency=440:duration=3 -f lavfi -i sine=frequency=880:duration=3 -i embedded.srt \
+  -map 0:v -map 1:a -map 2:a -map 3:s -c:v libx264 -pix_fmt yuv420p -profile:v baseline -g 25 -c:a aac -b:a 32k -c:s srt \
+  -metadata:s:a:0 language=eng -metadata:s:a:0 title="First audio" -metadata:s:a:1 language=deu -metadata:s:a:1 title="Second audio" \
+  -metadata:s:s:0 language=eng -metadata:s:s:0 title="Embedded subtitle" clip.mkv
+```
+
+The player only reports a picture size once it has a surface, so a test that needs `videoAspectRatio` gives the player one with `setVideoSurface`.
 
 ## Coverage
 
