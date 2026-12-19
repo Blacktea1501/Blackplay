@@ -19,9 +19,20 @@ class NavigationTest {
         assertTrue(controller.permissionRequested)
         assertTrue(settings.storagePermissionAsked)
 
+        controller.onPermissionDialogLaunched()
         controller.onPermissionResult(granted = false)
         controller.onAppStarted(hasStoragePermission = false)
         assertFalse("already asked, so not again", controller.permissionRequested)
+    }
+
+    @Test
+    fun `the permission dialog is asked for until it is shown, then no more`() = runTest {
+        val controller = newController()
+        controller.onAllowAccessClicked()
+        assertTrue(controller.permissionRequested)
+        // A screen drawn again while the dialog is open must not open a second one.
+        controller.onPermissionDialogLaunched()
+        assertFalse(controller.permissionRequested)
     }
 
     @Test
@@ -36,6 +47,7 @@ class NavigationTest {
     fun `refusing the start-up request shows no message`() = runTest {
         val controller = newController()
         controller.onAppStarted(hasStoragePermission = false)
+        controller.onPermissionDialogLaunched()
         controller.onPermissionResult(granted = false)
         assertFalse(controller.permissionRequested)
         assertFalse(controller.permissionDenied)

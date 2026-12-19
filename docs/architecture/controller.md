@@ -60,7 +60,7 @@ The view calls these. Each starts with `on` and is named after the user's action
 
 | Group | Functions |
 |---|---|
-| Opening | `onVideoPicked`, `onLibraryVideoChosen`, `onExternalVideoReceived`, `onPermissionResult`, `onPermissionMessageShown`, `onExternalRequestDropped`, `onAppStarted` |
+| Opening | `onVideoPicked`, `onLibraryVideoChosen`, `onExternalVideoReceived`, `onPermissionDialogLaunched`, `onPermissionResult`, `onPermissionMessageShown`, `onExternalRequestDropped`, `onAppStarted` |
 | App visibility | `onAppVisible`, `onAppHidden` (start and stop the background loop) |
 | Library | `onLibraryClicked`, `onLibraryClosed`, `onBrowseFilesClicked`, `onPickerLaunched`, `onAllowAccessClicked`, `onBackPressed`, `onVideosRemoved` (closes the open video when the library trashed it) |
 | Surface | `taps.onPictureTapped` (tells a tap from a double tap), `hold.canStart`, `hold.onStarted`, `hold.onDragged`, `hold.onEnded`, `scrubber.canStartSwipeSeek`, `scrubber.swipeVerdict`, `scrubber.onSwipeSeekStarted`, `scrubber.onSwipeSeekDragged`, `scrubber.onSwipeSeekEnded`, `zoom.onGesture` |

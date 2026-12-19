@@ -95,7 +95,10 @@ fun PlayerScreen(
         controller.onPermissionResult(granted)
     }
     LaunchedEffect(controller.permissionRequested) {
-        if (controller.permissionRequested) permissionLauncher.launch(VideoReadPermission)
+        if (controller.permissionRequested) {
+            permissionLauncher.launch(VideoReadPermission)
+            controller.onPermissionDialogLaunched()
+        }
     }
     LaunchedEffect(tracks.fileRejected) {
         if (tracks.fileRejected) {

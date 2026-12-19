@@ -37,7 +37,7 @@ The manifest has an intent filter for `SEND` with MIME type `video/*`, for the S
 | `Browse files` pressed | `onBrowseFilesClicked()` | Sets `pickerRequested`. |
 | Back gesture from a video | `onBackPressed()` | Resets hold, zoom, scrubbing and menus, calls `model.close()`. The library shows because no video is open. |
 
-`PlayerScreen` opens the picker when `pickerRequested` is set and then calls `onPickerLaunched()`. It also forgets the saved video URI when the video closes, so choosing the same file again opens it again.
+`PlayerScreen` opens the picker when `pickerRequested` is set and then calls `onPickerLaunched()`. The permission dialog works the same way: after showing it, `PlayerScreen` calls `onPermissionDialogLaunched()`, which clears `permissionRequested`. A flag left set would open a second dialog when the activity is recreated (a rotation, say) while the first one is still open. The answer still arrives after a recreation, because the activity result launcher is registered again under the same key. It also forgets the saved video URI when the video closes, so choosing the same file again opens it again.
 
 ## Permission rule
 
@@ -46,7 +46,7 @@ The manifest has an intent filter for `SEND` with MIME type `video/*`, for the S
 The controller makes the decision in `onExternalVideoReceived`:
 
 1. If the video is a `file` URI and there is no permission: remember the URI and set `permissionRequested`.
-2. `PlayerScreen` sees that and shows the system dialog.
+2. `PlayerScreen` sees that, shows the system dialog and calls `onPermissionDialogLaunched()`.
 3. The result goes to `onPermissionResult(granted)`. If granted, the video opens; otherwise `permissionDenied` is set. Either way `externalRequestFinished` is set.
 4. For `permissionDenied`, `PlayerScreen` shows a toast and calls `onPermissionMessageShown()`.
 

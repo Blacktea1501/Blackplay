@@ -45,7 +45,10 @@ class PlayerController(
     var settingsVisible by mutableStateOf(false)
         private set
 
-    /** True while a video waits for the storage permission. The view shows the system dialog. */
+    /**
+     * True after the storage permission was asked for, until the view has shown the system dialog and called
+     * [onPermissionDialogLaunched]. Cleared at once, so a screen drawn again (after a rotation) does not show it twice.
+     */
     var permissionRequested by mutableStateOf(false)
         private set
 
@@ -312,8 +315,12 @@ class PlayerController(
         }
     }
 
-    fun onPermissionResult(granted: Boolean) {
+    /** The view has shown the system's permission dialog. The answer comes in through [onPermissionResult]. */
+    fun onPermissionDialogLaunched() {
         permissionRequested = false
+    }
+
+    fun onPermissionResult(granted: Boolean) {
         val uri = uriWaitingForPermission ?: return
         uriWaitingForPermission = null
         if (granted) {
