@@ -36,6 +36,12 @@ private val DOUBLE_TAP_WAIT = 350.milliseconds
 /** How long the "skipped" label stays on screen. */
 private val SKIP_FLASH_TIME = 700.milliseconds
 
+/**
+ * Swiping across the picture seeks by a fixed time per screen width, however long the video is.
+ * That keeps it precise on long videos, where the seek bar jumps over many frames per pixel.
+ */
+private const val SWIPE_SEEK_MS_PER_SCREEN = 60_000L
+
 /** Dragging right this share of the screen width goes from the base speed to the max speed. */
 private const val HOLD_DRAG_RANGE = 0.3f
 
@@ -119,6 +125,12 @@ class PlayerController(
     /** The skip a double tap just made, shown as a label for a moment, or null. */
     var skipFlash by mutableStateOf<SkipFlash?>(null)
         private set
+
+    /** While a swipe on the picture seeks: how far it has moved the position, in milliseconds (negative is back). Otherwise null. */
+    var swipeSeekDeltaMs by mutableStateOf<Long?>(null)
+        private set
+
+    private var swipeSeekStartMs = 0L
 
     private var skipFlashJob: Job? = null
 
@@ -262,6 +274,7 @@ class PlayerController(
         holdSpeed = null
         speedMenuVisible = false
         scrubbing = false
+        swipeSeekDeltaMs = null
         wasPlayingBeforeScrub = false
         model.changeScrubbingMode(false)
         wasPlayingBeforeLibrary = false
@@ -592,14 +605,41 @@ class PlayerController(
         zoom = newZoom
     }
 
+    /** A horizontal swipe on the picture began. It works like dragging the seek bar: the video pauses and follows the finger. */
+    fun onSwipeSeekStarted() {
+        // The position is only kept current while the controls show.
+        model.refreshProgress()
+        swipeSeekStartMs = model.positionMs
+        swipeSeekDeltaMs = 0L
+        beginScrub(exact = true)
+    }
+
+    /** [rightFraction] is how far the finger moved right from where the swipe began, as a share of the screen width. */
+    fun onSwipeSeekDragged(rightFraction: Float) {
+        if (swipeSeekDeltaMs == null) return
+        val duration = model.durationMs
+        if (duration <= 0L) return
+        val target = (swipeSeekStartMs + (rightFraction * SWIPE_SEEK_MS_PER_SCREEN).toLong()).coerceIn(0L, duration)
+        swipeSeekDeltaMs = target - swipeSeekStartMs
+        onScrubChanged(target.toFloat() / duration)
+    }
+
+    fun onSwipeSeekEnded() {
+        if (swipeSeekDeltaMs == null) return
+        swipeSeekDeltaMs = null
+        onScrubFinished()
+    }
+
     /** The video pauses while the bar is dragged, and the picture follows the finger. */
-    fun onScrubStarted() {
+    fun onScrubStarted() = beginScrub(exact = false)
+
+    private fun beginScrub(exact: Boolean) {
         interacted()
         scrubbing = true
         wasPlayingBeforeScrub = model.isPlaying
         if (wasPlayingBeforeScrub) model.togglePlayPause()
         // Scrubbing mode makes seeks quick enough to keep up with a drag.
-        model.changeScrubbingMode(true)
+        model.changeScrubbingMode(true, exact)
     }
 
     fun onScrubChanged(fraction: Float) {

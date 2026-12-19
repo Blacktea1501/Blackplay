@@ -7,11 +7,13 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.PlayerView
+import kotlin.math.abs
 
 /** Holding the right part of the screen starts the hold gesture: this is where it begins. */
 private const val HOLD_ZONE_START = 0.5f
@@ -29,6 +31,10 @@ fun VideoSurface(
     onHoldStart: () -> Unit,
     onHoldDrag: (rightFraction: Float) -> Unit,
     onHoldEnd: () -> Unit,
+    seekEnabled: Boolean,
+    onSeekStart: () -> Unit,
+    onSeekDrag: (rightFraction: Float) -> Unit,
+    onSeekEnd: () -> Unit,
     zoom: Float,
     panX: Float,
     panY: Float,
@@ -86,6 +92,34 @@ fun VideoSurface(
                 .pointerInput(Unit) {
                     detectTransformGestures { centroid, pan, zoomChange, _ ->
                         onZoomGesture(centroid.x, centroid.y, pan.x, pan.y, zoomChange, size.width.toFloat(), size.height.toFloat())
+                    }
+                }
+                // A horizontal swipe seeks. It ignores pinches and vertical drags, and stays off while zoomed in, where a drag moves the picture.
+                .pointerInput(seekEnabled) {
+                    if (!seekEnabled) return@pointerInput
+                    awaitEachGesture {
+                        val down = awaitFirstDown(requireUnconsumed = false)
+                        var total = Offset.Zero
+                        var seeking = false
+                        try {
+                            while (true) {
+                                val event = awaitPointerEvent()
+                                val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                                if (!change.pressed || event.changes.count { it.pressed } > 1) break
+                                if (!seeking && change.isConsumed) break
+                                total += change.positionChange()
+                                if (!seeking) {
+                                    if (total.getDistance() < viewConfiguration.touchSlop) continue
+                                    if (abs(total.x) <= abs(total.y)) break
+                                    seeking = true
+                                    onSeekStart()
+                                }
+                                change.consume()
+                                onSeekDrag(total.x / size.width)
+                            }
+                        } finally {
+                            if (seeking) onSeekEnd()
+                        }
                     }
                 }
                 // Last, so that it sees events first and can consume a hold, which stops the others.

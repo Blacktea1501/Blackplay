@@ -67,9 +67,10 @@ interface PlayerModel {
     /**
      * Scrubbing mode makes rapid seeks cheap, so the picture follows a dragged seek bar:
      * seeks land on the nearest keyframe and the player does not wait for each one to finish.
-     * Turn it off again for frame-exact seeks.
+     * Turn it off again for frame-exact seeks. With [exact] the seeks stay frame-exact while scrubbing,
+     * slower but the picture shown is the one the position names, so nothing jumps when the drag ends.
      */
-    fun changeScrubbingMode(enabled: Boolean)
+    fun changeScrubbingMode(enabled: Boolean, exact: Boolean = false)
 
     /** Copies the engine's position and duration into the observable state. */
     fun refreshProgress()

@@ -30,6 +30,7 @@ class FakePlayerModel : PlayerModel {
     var progressRefreshes = 0
     var closes = 0
     val scrubbingModeChanges = mutableListOf<Boolean>()
+    var lastScrubWasExact = false
     val openedUris = mutableListOf<Uri>()
     val openedVideoIds = mutableListOf<Long>()
 
@@ -94,8 +95,9 @@ class FakePlayerModel : PlayerModel {
         fadeControls = enabled
     }
 
-    override fun changeScrubbingMode(enabled: Boolean) {
+    override fun changeScrubbingMode(enabled: Boolean, exact: Boolean) {
         scrubbingModeChanges += enabled
+        if (enabled) lastScrubWasExact = exact
     }
 
     override fun refreshProgress() {

@@ -133,6 +133,10 @@ fun PlayerScreen(
                 onHoldStart = controller::onHoldStarted,
                 onHoldDrag = controller::onHoldDragged,
                 onHoldEnd = controller::onHoldEnded,
+                seekEnabled = controller.zoom <= 1f,
+                onSeekStart = controller::onSwipeSeekStarted,
+                onSeekDrag = controller::onSwipeSeekDragged,
+                onSeekEnd = controller::onSwipeSeekEnded,
                 zoom = controller.zoom,
                 panX = controller.panX,
                 panY = controller.panY,
@@ -147,6 +151,13 @@ fun PlayerScreen(
                         .align(if (flash.forward) Alignment.CenterEnd else Alignment.CenterStart)
                         .displayCutoutPadding()
                         .padding(horizontal = 48.dp),
+                )
+            }
+            controller.swipeSeekDeltaMs?.let { delta ->
+                SwipeSeekLabel(
+                    positionMs = controller.displayedPositionMs,
+                    deltaMs = delta,
+                    modifier = Modifier.align(Alignment.Center),
                 )
             }
             controller.holdSpeed?.let { speed ->

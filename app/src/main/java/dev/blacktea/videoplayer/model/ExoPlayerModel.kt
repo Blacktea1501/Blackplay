@@ -164,7 +164,7 @@ class ExoPlayerModel(context: Context) : PlayerModel {
 
     override fun stepFrame(forward: Boolean) = stepper.step(forward)
 
-    override fun changeScrubbingMode(enabled: Boolean) {
+    override fun changeScrubbingMode(enabled: Boolean, exact: Boolean) {
         if (enabled) {
             // Tuned for a dragged seek bar: no audio, no waiting for frames that will be replaced.
             videoPlayer.scrubbingModeParameters =
@@ -177,8 +177,8 @@ class ExoPlayerModel(context: Context) : PlayerModel {
                     .build()
         }
         videoPlayer.isScrubbingModeEnabled = enabled
-        // Scrubbing seeks land on the nearest keyframe. Frame-exact again once it ends.
-        videoPlayer.setSeekParameters(if (enabled) SeekParameters.CLOSEST_SYNC else SeekParameters.EXACT)
+        // Scrubbing seeks land on the nearest keyframe, unless asked to stay exact. Frame-exact again once it ends.
+        videoPlayer.setSeekParameters(if (enabled && !exact) SeekParameters.CLOSEST_SYNC else SeekParameters.EXACT)
     }
 
     /** Copies the engine's position and duration into the observable state. */
