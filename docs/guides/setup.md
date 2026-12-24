@@ -43,7 +43,7 @@ On the first start, or after a boot loop, add `-wipe-data` to reset the emulator
 
 ## Linux
 
-The commands above are for Windows. On Linux, set up and run the same things like this. These are untested; adjust paths and package names to your distribution.
+The commands above are for Windows. On Linux, set up and run the same things like this. These steps were run on Arch Linux; adjust paths and package names to your distribution.
 
 1. Install JDK 25, for example Temurin through [SDKMAN](https://sdkman.io) (`sdk list java` shows the 25.x identifiers), and set `JAVA_HOME`.
 
@@ -63,11 +63,11 @@ The commands above are for Windows. On Linux, set up and run the same things lik
 
    Add the `export` lines to your shell profile to keep them.
 
-3. Allow hardware acceleration for the emulator. KVM must be available, and your user must be in the `kvm` group (log out and in again after this):
+3. Allow hardware acceleration for the emulator. KVM must be available: `ls -l /dev/kvm` must show a file your user can read and write. On Arch it is open to everyone. If it is not, add your user to the `kvm` group and log out and in again:
 
    ```bash
-   sudo adduser "$USER" kvm
    ls -l /dev/kvm
+   sudo usermod -aG kvm "$USER"
    ```
 
 4. Create and start the emulator. Edit `~/.android/avd/Pixel_API36.avd/config.ini` with the same values as in the Emulator section:
@@ -77,7 +77,7 @@ The commands above are for Windows. On Linux, set up and run the same things lik
    emulator -avd Pixel_API36
    ```
 
-   If the picture is broken, try software rendering with `-gpu swangle_indirect`.
+   Without a Vulkan driver for your GPU the emulator falls back to slow software rendering. On Arch with an AMD GPU, install `vulkan-radeon` (`vulkan-intel` for Intel), then start with `emulator -avd Pixel_API36 -gpu host`. If the picture is broken, try software rendering with `-gpu swangle_indirect`.
 
 5. Build, install and start the app from the project root:
 
