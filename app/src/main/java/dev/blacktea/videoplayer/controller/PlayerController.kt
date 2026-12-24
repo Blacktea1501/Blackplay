@@ -301,11 +301,19 @@ class PlayerController(
         if (video.id == model.videoId && model.playbackError == null) onLibraryClosed() else startVideo(video)
     }
 
+    // shortcut: forgotten if Android ends the process, then back shows the library. Save it with the player state if that bothers.
+    private var externalVideo: Uri? = null
+
+    /** Whether back should return to the app that sent the open video, not to the library. */
+    val backLeavesApp: Boolean
+        get() = model.videoUri != null && model.videoUri == externalVideo
+
     /**
      * A video opened from another app. A plain file path can only be read with the storage
      * permission, so those wait for it; content links already come with access.
      */
     fun onExternalVideoReceived(uri: Uri, hasStoragePermission: Boolean) {
+        externalVideo = uri
         if (uri.scheme == "file" && !hasStoragePermission) {
             uriWaitingForPermission = uri
             permissionRequested = true

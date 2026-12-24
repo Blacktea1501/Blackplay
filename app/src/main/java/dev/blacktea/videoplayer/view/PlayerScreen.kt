@@ -71,9 +71,12 @@ fun PlayerScreen(
             tracks.onPickerLaunched()
         }
     }
-    // Back from a video shows the library; back from the library over a video returns to the video.
+    val view = LocalView.current
+    // Back from a video shows the library, or returns to the app that sent the video; back from the library over a video returns to the video.
     // The settings page handles its own back.
-    BackHandler(enabled = model.hasVideo && !controller.libraryVisible, onBack = controller::onBackPressed)
+    BackHandler(enabled = model.hasVideo && !controller.libraryVisible, onBack = {
+        if (controller.backLeavesApp) (view.context as? Activity)?.finish() else controller.onBackPressed()
+    })
     BackHandler(enabled = model.hasVideo && controller.libraryRequested, onBack = controller::onLibraryClosed)
     // Platform glue only: the controller decides when the permission is needed and what follows.
     val context = LocalContext.current
@@ -125,7 +128,6 @@ fun PlayerScreen(
     }
 
     // Platform glue only: the controller decides when the bars are hidden.
-    val view = LocalView.current
     LaunchedEffect(controller.systemBarsHidden) {
         val window = (view.context as? Activity)?.window ?: return@LaunchedEffect
         val bars = WindowCompat.getInsetsController(window, view)

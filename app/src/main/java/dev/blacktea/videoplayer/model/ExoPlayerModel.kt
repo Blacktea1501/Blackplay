@@ -23,12 +23,7 @@ class ExoPlayerModel(context: Context) : PlayerModel {
     private val appContext = context.applicationContext
     /** The player, read-only for the view to render its picture. Inside this class it is the full [ExoPlayer]. */
     val videoPlayer: Player
-        field = ExoPlayer.Builder(
-            appContext,
-            // Speed changes go to the audio output, so they also apply to audio already buffered at the old speed.
-            // Otherwise that audio plays first: after a hold ends paused, the next play starts at the hold speed for a moment.
-            DefaultRenderersFactory(appContext).setEnableAudioTrackPlaybackParams(true),
-        ).build()
+        field = ExoPlayer.Builder(appContext).build()
 
     private val stepper = FrameStepper(videoPlayer)
     private var decoderName: String? = null

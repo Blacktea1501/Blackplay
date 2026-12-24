@@ -55,7 +55,11 @@ class HoldGesture internal constructor(
         interacted()
         speed = null
         model.changePlaybackSpeed(speedBeforeHold)
-        if (wasPausedBeforeHold) model.pause()
+        if (wasPausedBeforeHold) {
+            model.pause()
+            // Drops audio buffered at the hold speed. Not 0: the player ignores a seek to where it already is.
+            model.skipBy(-1)
+        }
     }
 
     /** Gives the speed back without any other effect, for when the video closes in the middle of a hold. */
